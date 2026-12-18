@@ -1,0 +1,43 @@
+/* ===== 18/12: menu trang chủ "light đậm lên" =====
+   Mục đang chọn luôn sáng (vòng sáng + chữ đậm), mục đang rê chuột sáng mạnh hơn trước.
+   Tiền tố :root để thắng các luật cũ trong index.html dù tệp này được chèn ở đâu. */
+:root{--m18:var(--brand);--m18-nen:color-mix(in srgb,var(--brand) 14%,var(--surface));--m18-vong:color-mix(in srgb,var(--brand) 55%,transparent);--m18-sang:color-mix(in srgb,var(--brand) 42%,transparent)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--m18-nen:color-mix(in srgb,var(--brand) 20%,var(--surface));--m18-vong:color-mix(in srgb,var(--brand) 70%,transparent);--m18-sang:color-mix(in srgb,var(--brand) 55%,transparent)}}
+:root[data-theme="dark"]{--m18-nen:color-mix(in srgb,var(--brand) 20%,var(--surface));--m18-vong:color-mix(in srgb,var(--brand) 70%,transparent);--m18-sang:color-mix(in srgb,var(--brand) 55%,transparent)}
+
+/* --- Máy tính (thanh menu ngang) --- */
+:root #menu .top-a,:root #menu .caret{transition:color .18s,transform .18s,text-shadow .2s,background .2s,box-shadow .2s}
+/* viên nền chạy theo chuột: sáng hơn, có vòng sáng */
+:root .ind{background:var(--m18-nen);box-shadow:inset 0 0 0 1.5px var(--m18-vong),0 0 16px var(--m18-sang),0 0 34px color-mix(in srgb,var(--brand) 18%,transparent)}
+/* mục đang rê chuột: chữ sẫm, "đậm" bằng bóng chữ để không xô lệch menu */
+:root #menu>li.hot>.top-a,:root #menu>li.hot>.caret,:root #menu .top-a:hover,:root #menu .caret:hover{color:var(--m18);text-shadow:0 0 .6px currentColor,0 0 .6px currentColor,0 0 12px var(--m18-sang)}
+/* mục đang chọn: luôn sáng, kể cả khi chuột ở mục khác */
+:root #menu>li.active>.top-a{color:var(--m18);font-weight:800;text-shadow:0 0 .4px currentColor,0 0 14px var(--m18-sang);background:color-mix(in srgb,var(--brand) 9%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brand) 30%,transparent)}
+:root #menu>li.active>.caret{color:var(--m18);text-shadow:0 0 10px var(--m18-sang)}
+:root #menu>li.active>.top-a::after{height:3.5px;width:22px;margin-left:-11px;background:var(--m18);box-shadow:0 0 8px var(--m18),0 0 16px var(--m18-sang)}
+:root #menu>li.has-sub.active>.top-a::after{margin-left:-9px}
+/* vòng sáng khi dùng bàn phím (Tab) */
+:root #menu .top-a:focus-visible,:root #menu .caret:focus-visible{outline:2.5px solid var(--m18);outline-offset:2px;box-shadow:0 0 0 5px color-mix(in srgb,var(--brand) 22%,transparent),0 0 16px var(--m18-sang)}
+
+/* --- Menu sổ xuống (mục con) --- */
+:root .sub button,:root .sub li.row{transition:background .15s,box-shadow .15s,color .15s,text-shadow .15s}
+:root .sub button:hover,:root .sub button:focus-visible,:root .sub li.row:hover,:root .sub li.row:focus-within{background:color-mix(in srgb,var(--brand) 22%,var(--surface));color:var(--ink);text-shadow:0 0 .5px currentColor;box-shadow:inset 3px 0 0 var(--m18),0 0 0 1.5px var(--m18-vong),0 0 18px var(--m18-sang)}
+:root .sub button:focus-visible{outline:2.5px solid var(--m18);outline-offset:1px}
+:root .sub .mini:hover,:root .sub .mini:focus-visible{box-shadow:0 0 0 1px var(--m18-vong),0 0 14px var(--m18-sang)}
+
+/* --- Máy tính bảng, điện thoại (menu thả từ nút ☰) --- */
+@media (max-width:1200px){
+  :root #menu>li>.top-a{transition:background .18s,color .18s,padding .18s,box-shadow .18s}
+  :root #menu>li:not(.active)>.top-a:hover,:root #menu>li:not(.active)>.top-a:focus-visible{background:color-mix(in srgb,var(--brand) 12%,var(--surface));color:var(--m18);box-shadow:inset 3px 0 0 color-mix(in srgb,var(--brand) 60%,transparent),0 0 14px color-mix(in srgb,var(--brand) 22%,transparent)}
+  :root #menu>li.active>.top-a{background:var(--m18-nen);color:var(--m18);font-weight:800;box-shadow:inset 4px 0 0 var(--m18),0 0 0 1.5px var(--m18-vong),0 0 18px var(--m18-sang)}
+  :root #menu>li.active>.top-a::after{display:none}
+  :root .sub button:hover,:root .sub button:focus-visible,:root .sub li.row:hover,:root .sub li.row:focus-within{background:color-mix(in srgb,var(--brand) 16%,var(--surface))}
+}
+
+/* --- Menu Hỗ trợ nổi (góc phải dưới) --- */
+:root .hs-it{transition:background .15s,box-shadow .15s}
+:root .hs-it:hover,:root .hs-it:focus-visible{background:color-mix(in srgb,var(--brand) 14%,var(--surface));box-shadow:0 0 0 1.5px var(--m18-vong),0 0 16px var(--m18-sang)}
+:root .hs-it:hover b,:root .hs-it:focus-visible b{color:var(--m18)}
+
+@media (prefers-reduced-motion:reduce){:root #menu .top-a,:root #menu .caret,:root .sub button,:root .sub li.row,:root .hs-it{transition:none}}
+@media (forced-colors:active){:root #menu>li.active>.top-a{outline:2px solid CanvasText}}
