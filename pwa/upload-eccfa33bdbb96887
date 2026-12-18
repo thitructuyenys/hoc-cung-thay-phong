@@ -1,0 +1,84 @@
+{
+  "name": "Học cùng Thầy Phong",
+  "short_name": "Thầy Phong",
+  "description": "Bài giảng, luyện tập, thi trắc nghiệm và trò chơi học tập Tin học, Toán cùng thầy Phong.",
+  "lang": "vi",
+  "dir": "ltr",
+  "start_url": "../",
+  "scope": "../",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "theme_color": "#0f5a3c",
+  "background_color": "#f5f8f4",
+  "categories": [
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "upload-f61414d5309582d8.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "upload-3213fb03ed977692.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "upload-3ec14715fbc787af.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "upload-04abcc26f95d1256.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Thi trắc nghiệm",
+      "short_name": "Thi",
+      "url": "../thi.html",
+      "icons": [
+        {
+          "src": "upload-f61414d5309582d8.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Bài giảng",
+      "short_name": "Bài giảng",
+      "url": "../#bai-giang",
+      "icons": [
+        {
+          "src": "upload-f61414d5309582d8.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Hướng dẫn cài ứng dụng",
+      "short_name": "Cài ứng dụng",
+      "url": "../cai-app.html",
+      "icons": [
+        {
+          "src": "upload-f61414d5309582d8.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}
