@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5a3c">
+<title>Cài ứng dụng Học cùng Thầy Phong</title>
+<meta name="description" content="Hướng dẫn cài trang Học cùng Thầy Phong thành ứng dụng trên điện thoại Android, iPhone, iPad và máy tính. Miễn phí.">
+<link rel="manifest" href="pwa/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="pwa/upload-f61414d5309582d8.png">
+<link rel="apple-touch-icon" sizes="180x180" href="pwa/upload-5f3e5a958323301e.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Thầy Phong">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>try{var t=localStorage.getItem('hctp-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+:root{
+  --bg:#eef7f1; --surface:#ffffff; --ink:#14261c; --muted:#56685d; --line:#d9e4dc;
+  --brand:#0f5a3c; --brand-ink:#ffffff; --accent:#e9801a; --soft:#e5f1e9; --glow:#2563eb;
+  --font:system-ui,-apple-system,'Segoe UI',Roboto,'Inter',sans-serif; color-scheme:light;
+  --khung:#1f2d26; --man:#f7fbf8; --hl:#e9801a;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1511;--surface:#13211a;--ink:#e8f1ec;--muted:#9bb0a4;--line:#233a2e;--brand:#4cc38a;--brand-ink:#08140e;--accent:#ffa94d;--soft:#173023;--glow:#3b82f6;--khung:#7d948a;--man:#0f1a14;--hl:#ffa94d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1511;--surface:#13211a;--ink:#e8f1ec;--muted:#9bb0a4;--line:#233a2e;--brand:#4cc38a;--brand-ink:#08140e;--accent:#ffa94d;--soft:#173023;--glow:#3b82f6;--khung:#7d948a;--man:#0f1a14;--hl:#ffa94d;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);padding-bottom:env(safe-area-inset-bottom,0px)}
+a{color:var(--brand)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+.dau{background:var(--brand);color:var(--brand-ink);padding:14px 16px}
+.dau-in{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.dau .logo{width:42px;height:42px;flex:none;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.dau b{flex:1;min-width:0;font-size:1.05rem;line-height:1.25}
+.dau b small{display:block;font-weight:500;opacity:.85;font-size:.82rem}
+.ve{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--brand-ink) 45%,transparent);color:inherit;text-decoration:none;font-weight:700;font-size:.9rem;flex:none}
+.ve:hover{background:color-mix(in srgb,var(--brand-ink) 14%,transparent)}
+main{max-width:960px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(1.45rem,4.5vw,2rem);line-height:1.2;margin:4px 0 8px}
+.mo{color:var(--muted);margin:0 0 16px;max-width:720px}
+.loi{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}
+.loi li{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.88rem;font-weight:600}
+.cai-ngay{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:var(--surface);border:1.5px solid color-mix(in srgb,var(--brand) 45%,var(--line));border-radius:18px;padding:14px 16px;margin:0 0 20px;box-shadow:0 0 0 1px color-mix(in srgb,var(--brand) 18%,transparent),0 0 22px color-mix(in srgb,var(--brand) 18%,transparent)}
+.cai-ngay p{margin:0;flex:1 1 240px}
+.nut{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border:0;border-radius:999px;background:var(--brand);color:var(--brand-ink);font:700 1rem var(--font);cursor:pointer;text-decoration:none}
+.nut:hover{filter:brightness(1.08)}
+.da-app{background:var(--soft);border-radius:14px;padding:12px 14px;margin:0 0 18px;font-weight:600}
+.tabs{display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px;margin:0 0 18px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:700 .95rem var(--font);padding:0 16px;cursor:pointer;white-space:nowrap}
+.tabs button:hover{color:var(--ink);background:var(--soft)}
+.tabs button[aria-selected="true"]{background:var(--brand);color:var(--brand-ink);box-shadow:0 0 14px color-mix(in srgb,var(--brand) 40%,transparent)}
+.pane h2{font-size:1.2rem;margin:0 0 4px}
+.pane .goi{color:var(--muted);margin:0 0 14px;font-size:.95rem}
+.buoc{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;counter-reset:b}
+.buoc>li{counter-increment:b;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.buoc>li::before{content:counter(b);width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--brand);color:var(--brand-ink);font-weight:800}
+.buoc p{margin:0;font-size:.95rem}
+.buoc b{color:var(--ink)}
+.minh{display:block;width:100%;max-width:220px;height:auto;margin:auto auto 0;align-self:center}
+.minh .k{fill:none;stroke:var(--khung);stroke-width:2.5}
+.minh .m{fill:var(--man)}
+.minh .t{fill:var(--line)}
+.minh .c{fill:var(--muted);font:600 9px var(--font)}
+.minh .cb{fill:var(--ink);font:700 9.5px var(--font)}
+.minh .h{fill:none;stroke:var(--hl);stroke-width:2.5}
+.minh .hf{fill:color-mix(in srgb,var(--hl) 22%,transparent);stroke:var(--hl);stroke-width:2}
+.minh .b{fill:var(--brand)}
+.minh .bi{fill:var(--brand-ink)}
+.minh .ic{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ghi{margin:14px 0 0;background:var(--soft);border-radius:14px;padding:12px 14px;font-size:.93rem}
+.ghi p{margin:0 0 6px}.ghi p:last-child{margin:0}
+.hoi{margin-top:28px}
+.hoi h2{font-size:1.2rem;margin:0 0 10px}
+.hoi details{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:0 16px;margin:0 0 10px}
+.hoi summary{cursor:pointer;font-weight:700;padding:13px 0;list-style:none}
+.hoi summary::-webkit-details-marker{display:none}
+.hoi details[open]{border-color:color-mix(in srgb,var(--brand) 45%,var(--line))}
+.hoi details>div{padding:0 0 14px;color:var(--muted)}
+.hoi details>div p{margin:0 0 6px}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 28px}
+.tb{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);border-radius:14px;padding:10px 16px;font-weight:600;max-width:calc(100vw - 32px);box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:9}
+.mo-ngoai{background:color-mix(in srgb,var(--accent) 14%,var(--surface));border:1.5px solid var(--accent);border-radius:18px;padding:14px 16px;margin:0 0 18px}
+.mo-ngoai p{margin:0 0 10px}
+.mo-ngoai-n{display:flex;flex-wrap:wrap;gap:10px}
+.mo-ngoai-goi{margin:10px 0 0!important;font-size:.9rem;color:var(--muted)}
+.mo-ngoai-goi:empty{display:none}
+.nut.phu{background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}
+a.nut{text-decoration:none}
+.apk{background:var(--surface);border:1.5px solid color-mix(in srgb,var(--brand) 45%,var(--line));border-radius:20px;padding:16px;margin:0 0 22px;box-shadow:0 0 18px color-mix(in srgb,var(--brand) 14%,transparent)}
+.apk-dau{display:flex;gap:12px;align-items:flex-start;margin:0 0 12px}
+.apk-ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--soft);font-size:1.5rem}
+.apk h2{margin:0 0 4px}
+.apk .goi{margin:0}
+.nut-apk{margin:0 0 16px;min-height:52px;font-size:1.05rem;box-shadow:0 0 18px color-mix(in srgb,var(--brand) 35%,transparent)}
+.apk .buoc>li{background:var(--bg)}
+.cach2{margin-top:6px!important}
+.canh-bao{background:color-mix(in srgb,var(--accent) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:.95rem}
+.canh-bao p{margin:0 0 6px}.canh-bao p:last-child{margin:0}
+@media (max-width:520px){.nut-apk{width:100%}.mo-ngoai-n .nut{flex:1 1 100%}.dau b small{display:none}.ve span+span{display:none}.ve{padding:0 12px;font-size:1.1rem}.buoc{grid-template-columns:1fr}.minh{max-width:200px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{.tabs,.cai-ngay,.ve{display:none}.pane[hidden]{display:block!important}}
+</style>
+</head>
+<body>
+<header class="dau">
+  <div class="dau-in">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect x="2.25" y="2.25" width="59.5" height="59.5" rx="15" fill="#f0f8f2" stroke="#e9801a" stroke-width="2.5"/><path d="M10 26Q21 22 31 27.5V52Q21 46.5 10 50Z" fill="#0f5a3c"/><path d="M54 26Q43 22 33 27.5V52Q43 46.5 54 50Z" fill="#1a7a52"/><path d="M14.5 32Q21 30.2 27 33M14.5 37.5Q21 35.7 27 38.5M37 33Q43 30.2 49.5 32M37 38.5Q43 35.7 49.5 37.5" stroke="#8cbea5" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M22 9.5L30 15 22 20.5" fill="none" stroke="#e9801a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="33" y="17.2" width="10" height="3.8" rx="1.9" fill="#e9801a"/></svg>
+    <b>Học cùng Thầy Phong<small>Hướng dẫn cài ứng dụng</small></b>
+    <a class="ve" href="./" aria-label="Về trang chủ"><span aria-hidden="true">←</span><span>Về trang chủ</span></a>
+  </div>
+</header>
+
+<main>
+  <h1>📲 Cài ứng dụng Học cùng Thầy Phong</h1>
+  <p class="mo">Em cài trang web thành một ứng dụng trên điện thoại hoặc máy tính để mở nhanh bằng một chạm, giống như app thật: có biểu tượng riêng trên màn hình, mở toàn màn hình, không có thanh địa chỉ.</p>
+  <ul class="loi" aria-label="Lợi ích">
+    <li>✅ Miễn phí</li><li>📦 Không cần CH Play, App Store</li><li>🪶 Rất nhẹ, gần như không tốn bộ nhớ</li><li>🔄 Tự cập nhật</li>
+  </ul>
+
+  <p class="da-app" id="daApp" hidden>✅ Em đang mở trang dưới dạng ứng dụng rồi, không cần cài thêm.</p>
+  <div class="mo-ngoai" id="moNgoai" role="alert" hidden>
+    <p id="moNgoaiTx"><b>Em đang mở trang trong Zalo hoặc Facebook.</b> Ở đây không cài app được.</p>
+    <div class="mo-ngoai-n">
+      <a class="nut" id="moNgoaiNut" href="#">Mở bằng trình duyệt</a>
+      <button class="nut phu" type="button" id="chepLink">📋 Sao chép đường dẫn</button>
+    </div>
+    <p class="mo-ngoai-goi" id="moNgoaiGoi"></p>
+  </div>
+  <div class="cai-ngay" id="caiNgay" hidden>
+    <p><b>Máy của em cài được ngay.</b> Bấm nút bên cạnh, rồi chọn <b>Cài đặt</b> trong hộp hiện ra.</p>
+    <button class="nut" type="button" id="nutCai">📲 Cài ngay</button>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Chọn thiết bị">
+    <button type="button" role="tab" id="t-android" aria-controls="android" aria-selected="true">🤖 Điện thoại Android</button>
+    <button type="button" role="tab" id="t-may-tinh" aria-controls="may-tinh" aria-selected="false">💻 Máy tính</button>
+    <button type="button" role="tab" id="t-iphone" aria-controls="iphone" aria-selected="false">🍎 iPhone, iPad</button>
+  </div>
+
+  <!-- ANDROID -->
+  <section class="pane" id="android" role="tabpanel" aria-labelledby="t-android">
+    <div class="apk" id="apk">
+      <div class="apk-dau">
+        <span class="apk-ic" aria-hidden="true">🤖</span>
+        <div><h2>Cách 1 (nên dùng): Tải app Android</h2>
+        <p class="goi">App mở thẳng vào trang của thầy, toàn màn hình, nhớ đăng nhập nên lần sau mở là vào học ngay. Miễn phí, không qua CH Play.</p></div>
+      </div>
+      <a class="nut nut-apk" id="nutApk" href="https://github.com/thitructuyenys/hoc-cung-thay-phong/releases/latest/download/hoc-cung-thay-phong.apk" rel="noopener">⤓ Tải app Android (.apk)</a>
+      <ol class="buoc">
+        <li><p>Bấm <b>Tải app Android</b> ở trên. Máy hỏi thì chọn <b>Tải xuống</b>.</p>
+          <svg class="minh" viewBox="0 0 120 150" aria-hidden="true"><rect class="k" x="25" y="4" width="70" height="142" rx="12"/><rect class="m" x="29" y="12" width="62" height="126" rx="6"/><rect class="t" x="33" y="17" width="54" height="8" rx="4"/><text class="cb" x="60" y="48" text-anchor="middle">Cài app</text><text class="c" x="60" y="60" text-anchor="middle">Android</text><rect class="b" x="36" y="72" width="48" height="18" rx="9"/><text x="60" y="84.5" text-anchor="middle" class="c" style="fill:var(--brand-ink)">Tải app ⤓</text><rect class="h" x="33" y="68" width="54" height="26" rx="13"/><path class="ic" d="M60 102v16M53 112l7 7 7-7"/></svg></li>
+        <li><p>Tải xong, bấm <b>Mở</b> trên thông báo (hoặc vào <b>Tệp</b> → <b>Tải xuống</b>, chạm tệp <b>hoc-cung-thay-phong.apk</b>).</p>
+          <svg class="minh" viewBox="0 0 120 150" aria-hidden="true"><rect class="k" x="25" y="4" width="70" height="142" rx="12"/><rect class="m" x="29" y="12" width="62" height="126" rx="6"/><rect class="hf" x="32" y="16" width="56" height="30" rx="6"/><text class="cb" x="36" y="28" textLength="48" lengthAdjust="spacingAndGlyphs">⤓ Đã tải xong</text><text class="c" x="36" y="40" textLength="48" lengthAdjust="spacingAndGlyphs">thay-phong.apk</text><rect class="b" x="66" y="52" width="20" height="12" rx="6"/><text x="76" y="61" text-anchor="middle" class="c" style="fill:var(--brand-ink)">Mở</text><rect class="t" x="33" y="74" width="54" height="6" rx="3"/><rect class="t" x="33" y="86" width="40" height="6" rx="3"/></svg></li>
+        <li><p>Lần đầu máy hỏi <b>Cài ứng dụng không rõ nguồn</b>: bật <b>Cho phép từ nguồn này</b>, rồi bấm quay lại.</p>
+          <svg class="minh" viewBox="0 0 120 150" aria-hidden="true"><rect class="k" x="25" y="4" width="70" height="142" rx="12"/><rect class="m" x="29" y="12" width="62" height="126" rx="6"/><text class="cb" x="33" y="30">Cài ứng dụng</text><text class="cb" x="33" y="42">không rõ nguồn</text><rect class="t" x="33" y="54" width="54" height="1.5"/><text class="c" x="34" y="72" textLength="33" lengthAdjust="spacingAndGlyphs">Cho phép từ</text><text class="c" x="34" y="83" textLength="30" lengthAdjust="spacingAndGlyphs">nguồn này</text><rect class="b" x="70" y="70" width="16" height="9" rx="4.5"/><circle class="bi" cx="81.5" cy="74.5" r="3.2"/><rect class="h" x="31" y="62" width="58" height="26" rx="6"/></svg></li>
+        <li><p>Bấm <b>Cài đặt</b>. Mở app <b>Thầy Phong</b>, đăng nhập một lần là xong.</p>
+          <svg class="minh" viewBox="0 0 120 150" aria-hidden="true"><rect class="k" x="25" y="4" width="70" height="142" rx="12"/><rect class="m" x="29" y="12" width="62" height="126" rx="6"/><rect x="31" y="46" width="58" height="54" rx="8" class="t"/><text class="cb" x="60" y="62" text-anchor="middle">Thầy Phong</text><text class="c" x="60" y="74" text-anchor="middle">Cài đặt app?</text><text class="c" x="42" y="92" text-anchor="middle">Hủy</text><rect class="b" x="60" y="84" width="26" height="12" rx="6"/><text x="73" y="93" text-anchor="middle" class="c" style="fill:var(--brand-ink)" textLength="21" lengthAdjust="spacingAndGlyphs">Cài đặt</text><rect class="h" x="57" y="81" width="32" height="18" rx="9"/></svg></li>
+      </ol>
+      <div class="ghi"><p>🛡️ Máy có thể hiện <b>“Play Protect”</b> hoặc <b>“Ứng dụng chưa được quét”</b> vì app không tải từ CH Play. Em bấm <b>Thông tin chi tiết</b> → <b>Vẫn cài đặt</b>.</p><p>Chỉ tải app từ nút trên trang này của thầy, không cài tệp người khác gửi qua Zalo, Messenger.</p></div>
+    </div>
+    <h2 class="cach2">Cách 2: Cài bằng Chrome (không cần tải tệp)</h2>
+    <p class="goi">Dùng trình duyệt Chrome. Samsung Internet cũng làm tương tự.</p>
+    <ol class="buoc">
+      <li><p>Mở <b>Chrome</b>, vào trang <b>Học cùng Thầy Phong</b> như mọi khi.</p>
+        <svg class="minh" viewBox="0 0 120 150" aria-hidden="true"><rect class="k" x="25" y="4" width="70" height="142" rx="12"/><rect class="m" x="29" y="12" width="62" height="126" rx="6"/><rect class="t" x="33" y="17" width="44" height="10" rx="5"/><text class="c" x="37" y="24.5" style="font-size:6.5px">thitructu…</text><circle cx="84" cy="22" r="1.4" class="b"/><circle cx="84" cy="18" r="1.4" class="b"/><circle cx="84" cy="26" r="1.4" class="b"/><rect class="b" x="33" y="34" width="54" height="22" rx="5"/><text class="bi" x="38" y="48" style="font:700 8px system-ui">Thầy Phong</text><rect class="t" x="33" y="61" width="54" height="6" rx="3"/><rect class="t" x="33" y="71" width="40" height="6" rx="3"/><rect class="t" x="33" y="84" width="25" height="24" rx="5"/><rect class="t" x="62" y="84" width="25" height="24" rx="5"/></svg></li>
+      <li><p>Bấm nút <b>⋮</b> (ba chấm) ở góc trên bên phải.</p>
+        <svg class="minh" viewBox="0 0 120 150" aria-hidden="true"><rect class="k" x="25" y="4" width="70" height="142" rx="12"/><rect class="m" x="29" y="12" width="62" height="126" rx="6"/><rect class="t" x="33" y="17" width="44" height="10" rx="5"/><circle class="hf" cx="84" cy="22" r="7"/><circle cx="84" cy="18.5" r="1.4" class="b"/><circle cx="84" cy="22" r="1.4" class="b"/><circle cx="84" cy="25.5" r="1.4" class="b"/><path class="h" d="M100 40 L90 30"/><path class="h" d="M90 30 l7 1 M90 30 l1 7"/><rect class="t" x="33" y="34" width="54" height="22" rx="5"/><rect class="t" x="33" y="61" width="54" height="6" rx="3"/><rect class="t" x="33" y="71" width="40" height="6" rx="3"/></svg></li>
+      <li><p>Chọn <b>Cài đặt ứng dụng</b> (có máy ghi <b>Thêm vào màn hình chính</b>).</p>
+        <svg class="minh" viewBox="0 0 120 150" aria-hidden="true"><rect class="k" x="25" y="4" width="70" height="142" rx="12"/><rect class="m" x="29" y="12" width="62" height="126" rx="6"/><rect x="34" y="16" width="55" height="84" rx="5" style="fill:var(--surface);stroke:var(--line)"/><rect class="t" x="38" y="22" width="40" height="5" rx="2.5"/><rect class="t" x="38" y="33" width="32" height="5" rx="2.5"/><rect class="t" x="38" y="44" width="36" height="5" rx="2.5"/><rect class="hf" x="35.5" y="53" width="52" height="15" rx="4"/><text class="cb" x="38" y="62.5" style="font-size:5.6px">Cài đặt ứng dụng</text><rect class="t" x="38" y="75" width="30" height="5" rx="2.5"/><rect class="t" x="38" y="86" width="36" height="5" rx="2.5"/></svg></li>
+      <li><p>Bấm <b>Cài đặt</b>. Biểu tượng <b>Thầy Phong</b> hiện trên màn hình chính, chạm để mở.</p>
+        <svg class="minh" viewBox="0 0 120 150" aria-hidden="true"><rect class="k" x="25" y="4" width="70" height="142" rx="12"/><rect class="m" x="29" y="12" width="62" height="126" rx="6"/><g class="t"><rect x="35" y="22" width="14" height="14" rx="4"/><rect x="53" y="22" width="14" height="14" rx="4"/><rect x="71" y="22" width="14" height="14" rx="4"/><rect x="35" y="46" width="14" height="14" rx="4"/><rect x="71" y="46" width="14" height="14" rx="4"/></g><rect x="52" y="45" width="16" height="16" rx="4.5" fill="#f0f8f2" stroke="var(--hl)" stroke-width="2"/><path d="M55 54q2.5-1 5 .5V60q-2.5-1.3-5-.5z" fill="#0f5a3c"/><path d="M65 54q-2.5-1-5 .5V60q2.5-1.3 5-.5z" fill="#1a7a52"/><path d="M56 48.5l2 1.3-2 1.3" fill="none" stroke="#e9801a" stroke-width="1.3" stroke-linecap="round"/><text class="cb" x="47" y="70" style="font-size:6.5px">Thầy Phong</text></svg></li>
+    </ol>
+    <div class="ghi"><p>💡 Nhiều máy tự hiện thanh <b>“Cài đặt ứng dụng”</b> hoặc <b>“Thêm Thầy Phong vào màn hình chính”</b> ở cuối trang: em bấm vào là xong.</p><p>Không thấy mục cài? Em cập nhật Chrome lên bản mới rồi thử lại.</p></div>
+  </section>
+
+  <!-- MÁY TÍNH -->
+  <section class="pane" id="may-tinh" role="tabpanel" aria-labelledby="t-may-tinh" hidden>
+    <h2>Máy tính Windows, Mac (Chrome hoặc Edge)</h2>
+    <p class="goi">Ứng dụng mở trong cửa sổ riêng, có thể ghim vào thanh tác vụ (Windows) hoặc Dock (Mac).</p>
+    <ol class="buoc">
+      <li><p>Mở trang <b>Học cùng Thầy Phong</b> bằng <b>Google Chrome</b> hoặc <b>Microsoft Edge</b>.</p>
+        <svg class="minh" viewBox="0 0 160 110" aria-hidden="true"><rect class="k" x="6" y="6" width="148" height="88" rx="8"/><path class="k" d="M60 94l-6 12h52l-6-12"/><rect class="m" x="10" y="10" width="140" height="80" rx="5"/><rect class="t" x="16" y="15" width="104" height="10" rx="5"/><text class="c" x="21" y="22.5" style="font-size:7px">thitructuyenys.github.io/…</text><rect class="b" x="16" y="31" width="128" height="22" rx="5"/><text class="bi" x="22" y="45" style="font:700 8px system-ui">Học cùng Thầy Phong</text><rect class="t" x="16" y="58" width="60" height="26" rx="5"/><rect class="t" x="82" y="58" width="62" height="26" rx="5"/></svg></li>
+      <li><p>Bấm biểu tượng <b>Cài đặt</b> (màn hình nhỏ có mũi tên ⤓) ở cuối thanh địa chỉ. Edge ghi <b>“Có sẵn ứng dụng”</b>.</p>
+        <svg class="minh" viewBox="0 0 160 110" aria-hidden="true"><rect class="k" x="6" y="6" width="148" height="88" rx="8"/><rect class="m" x="10" y="10" width="140" height="80" rx="5"/><rect class="t" x="16" y="15" width="104" height="10" rx="5"/><circle class="hf" cx="112" cy="20" r="8"/><rect x="107" y="16" width="10" height="7" rx="1.2" class="ic"/><path class="ic" d="M112 17.5v4m-1.6-1.6l1.6 1.6 1.6-1.6"/><path class="h" d="M128 48L118 30"/><path class="h" d="M118 30l1 7m-1-7l6 3"/><rect class="t" x="16" y="31" width="128" height="22" rx="5"/><rect class="t" x="16" y="58" width="60" height="26" rx="5"/></svg></li>
+      <li><p>Hộp thoại hiện ra: bấm <b>Cài đặt</b>.</p>
+        <svg class="minh" viewBox="0 0 160 110" aria-hidden="true"><rect class="k" x="6" y="6" width="148" height="88" rx="8"/><rect class="m" x="10" y="10" width="140" height="80" rx="5"/><rect x="74" y="16" width="70" height="52" rx="6" style="fill:var(--surface);stroke:var(--line)"/><text class="cb" x="80" y="29" style="font-size:6.5px">Cài đặt ứng dụng?</text><text class="c" x="80" y="40" style="font-size:6px">Học cùng Thầy Phong</text><rect class="hf" x="80" y="48" width="30" height="13" rx="6.5"/><text class="cb" x="84" y="57" style="font-size:7px">Cài đặt</text><rect class="t" x="114" y="48" width="26" height="13" rx="6.5"/></svg></li>
+      <li><p>Xong! Ứng dụng tự mở. Lần sau em mở từ <b>Start</b>, màn hình nền hoặc <b>Launchpad</b> trên Mac.</p>
+        <svg class="minh" viewBox="0 0 160 110" aria-hidden="true"><rect class="k" x="6" y="6" width="148" height="88" rx="8"/><rect class="m" x="10" y="10" width="140" height="80" rx="5"/><rect class="t" x="10" y="78" width="140" height="12"/><rect class="t" x="16" y="16" width="16" height="16" rx="4"/><rect class="t" x="16" y="40" width="16" height="16" rx="4"/><rect x="60" y="79" width="10" height="10" rx="2.5" fill="#f0f8f2" stroke="var(--hl)" stroke-width="1.6"/><path d="M62 84q1.5-.6 3 .3V88q-1.5-.8-3-.3z" fill="#0f5a3c"/><path d="M68 84q-1.5-.6-3 .3V88q1.5-.8 3-.3z" fill="#1a7a52"/><circle cx="40" cy="84" r="3" class="t" style="fill:var(--muted)"/><rect class="t" x="76" y="81" width="8" height="6" rx="1.5" style="fill:var(--muted)"/></svg></li>
+    </ol>
+    <div class="ghi"><p>💡 Không thấy biểu tượng trên thanh địa chỉ? Chrome: bấm <b>⋮</b> → <b>Truyền, lưu và chia sẻ</b> → <b>Cài đặt trang…</b>. Edge: bấm <b>…</b> → <b>Ứng dụng</b> → <b>Cài đặt trang web này dưới dạng ứng dụng</b>. Tên mục có thể hơi khác tùy phiên bản.</p><p>Mac dùng Safari (macOS Sonoma trở lên): menu <b>Tệp</b> → <b>Thêm vào Dock</b>.</p></div>
+  </section>
+
+  <!-- IPHONE, IPAD -->
+  <section class="pane" id="iphone" role="tabpanel" aria-labelledby="t-iphone" hidden>
+    <h2>iPhone, iPad (Safari)</h2>
+    <p class="goi">Apple không cho trang web tự hiện nút cài, nên em làm 4 bước sau bằng <b>Safari</b> (biểu tượng la bàn xanh).</p>
+    <div class="canh-bao"><p>⚠️ <b>Phải mở bằng Safari.</b> Nếu em mở trang từ <b>Zalo, Messenger, Facebook</b> hay <b>Chrome</b> rồi cài, biểu tượng trên màn hình sẽ chỉ mở ra trang web thường.</p><p>Đang ở Zalo: bấm <b>•••</b> ở góc trên → <b>Mở bằng trình duyệt</b>, hoặc sao chép đường dẫn rồi dán vào Safari.</p></div>
+    <ol class="buoc">
+      <li><p>Mở trang <b>Học cùng Thầy Phong</b> bằng <b>Safari</b>.</p>
+        <svg class="minh" viewBox="0 0 120 150" aria-hidden="true"><rect class="k" x="25" y="4" width="70" height="142" rx="14"/><rect class="m" x="29" y="10" width="62" height="130" rx="9"/><rect class="b" x="33" y="20" width="54" height="22" rx="5"/><text class="bi" x="38" y="34" style="font:700 8px system-ui">Thầy Phong</text><rect class="t" x="33" y="47" width="54" height="6" rx="3"/><rect class="t" x="33" y="57" width="40" height="6" rx="3"/><rect class="t" x="33" y="108" width="54" height="10" rx="5"/><text class="c" x="37" y="115.5" style="font-size:6px">thitructuyenys…</text><rect class="t" x="29" y="122" width="62" height="14"/></svg></li>
+      <li><p>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên đi lên) ở thanh dưới cùng. iPad: nút này ở trên cùng.</p>
+        <svg class="minh" viewBox="0 0 120 150" aria-hidden="true"><rect class="k" x="25" y="4" width="70" height="142" rx="14"/><rect class="m" x="29" y="10" width="62" height="130" rx="9"/><rect class="t" x="33" y="20" width="54" height="22" rx="5"/><rect class="t" x="33" y="47" width="54" height="6" rx="3"/><rect class="t" x="33" y="108" width="54" height="10" rx="5"/><rect class="t" x="29" y="121" width="62" height="16"/><circle class="hf" cx="60" cy="129" r="8"/><path class="ic" d="M57 128v4.5h6V128M60 131v-7m-2.2 2.2L60 124l2.2 2.2"/><path class="h" d="M80 100L66 121"/><path class="h" d="M66 121l1-7m-1 7l6-3"/></svg></li>
+      <li><p>Kéo xuống, chọn <b>Thêm vào MH chính</b> (tiếng Anh: <b>Add to Home Screen</b>).</p>
+        <svg class="minh" viewBox="0 0 120 150" aria-hidden="true"><rect class="k" x="25" y="4" width="70" height="142" rx="14"/><rect class="m" x="29" y="10" width="62" height="130" rx="9"/><rect x="29" y="60" width="62" height="80" rx="9" style="fill:var(--surface);stroke:var(--line)"/><rect class="t" x="34" y="68" width="52" height="11" rx="3"/><rect class="t" x="34" y="83" width="52" height="11" rx="3"/><rect class="hf" x="33" y="98" width="54" height="14" rx="3.5"/><text class="cb" x="36" y="107" style="font-size:5.5px" textLength="48" lengthAdjust="spacingAndGlyphs">Thêm vào MH chính</text><rect class="t" x="34" y="116" width="52" height="11" rx="3"/></svg></li>
+      <li><p>Để tên <b>Thầy Phong</b>, bấm <b>Thêm</b> ở góc trên bên phải. Biểu tượng hiện trên màn hình chính.</p>
+        <svg class="minh" viewBox="0 0 120 150" aria-hidden="true"><rect class="k" x="25" y="4" width="70" height="142" rx="14"/><rect class="m" x="29" y="10" width="62" height="130" rx="9"/><text class="c" x="33" y="22" style="font-size:7px">Hủy</text><rect class="hf" x="70" y="14" width="18" height="11" rx="4"/><text class="cb" x="79" y="22" style="font-size:7px" text-anchor="middle" textLength="14" lengthAdjust="spacingAndGlyphs">Thêm</text><rect x="34" y="32" width="16" height="16" rx="4.5" fill="#f0f8f2" stroke="var(--line)"/><path d="M37 41q2.5-1 5 .5V47q-2.5-1.3-5-.5z" fill="#0f5a3c"/><path d="M47 41q-2.5-1-5 .5V47q2.5-1.3 5-.5z" fill="#1a7a52"/><path d="M38 35.5l2 1.3-2 1.3" fill="none" stroke="#e9801a" stroke-width="1.3" stroke-linecap="round"/><rect class="t" x="54" y="34" width="32" height="10" rx="3"/><text class="cb" x="56" y="41.3" style="font-size:6px" textLength="28" lengthAdjust="spacingAndGlyphs">Thầy Phong</text></svg></li>
+    </ol>
+    <div class="ghi"><p>💡 Ứng dụng trên màn hình chính có bộ nhớ riêng, nên lần đầu mở có thể em phải <b>đăng nhập lại một lần</b>.</p><p>Không thấy “Thêm vào MH chính”? Em kéo hàng nút xuống dưới cùng, bấm <b>Sửa tác vụ…</b> để bật mục này.</p></div>
+  </section>
+
+  <section class="hoi" aria-labelledby="hHoi">
+    <h2 id="hHoi">Câu hỏi thường gặp</h2>
+    <details><summary>Vì sao bấm biểu tượng lại mở ra trang web, không thành app?</summary><div><p>Thường do lúc cài em đang mở trang trong Zalo, Messenger hoặc Chrome trên iPhone. Em xóa biểu tượng đó, mở trang bằng <b>Safari</b> (iPhone, iPad) rồi làm lại 4 bước.</p><p>Điện thoại Android: em dùng <b>Cách 1, tải app Android</b>, hoặc trong Chrome chọn <b>Cài đặt ứng dụng</b>, đừng chọn “Tạo lối tắt”.</p></div></details>
+    <details><summary>App Android có phải đăng nhập lại mỗi lần mở không?</summary><div><p>Không. Em đăng nhập một lần, app nhớ cho tới khi em bấm Đăng xuất. Máy dùng chung thì nhớ đăng xuất khi học xong.</p><p>Lần đầu mở app mà chưa đăng nhập, khung đăng nhập tự hiện ra.</p></div></details>
+    <details><summary>Vì sao máy Android cảnh báo khi cài app?</summary><div><p>Vì app tải trực tiếp từ trang của thầy, không qua CH Play. App chỉ mở trang Học cùng Thầy Phong, không đọc danh bạ, tin nhắn hay vị trí. App chỉ xin dùng camera khi em chơi trò chơi cần camera.</p><p>Nếu sau này thầy báo có bản mới mà máy báo không cài đè được, em gỡ app cũ rồi cài lại.</p></div></details>
+    <details><summary>Cài ứng dụng có mất tiền không?</summary><div><p>Không. Ứng dụng là chính trang web của thầy, cài miễn phí, không qua CH Play hay App Store, không có quảng cáo. iPhone không có tệp cài riêng vì Apple bắt buộc qua App Store (mất phí), nên em dùng cách Thêm vào MH chính.</p></div></details>
+    <details><summary>Mở ứng dụng có cần mạng không?</summary><div><p>Có. Bài giảng, bài thi và điểm lưu trên mạng nên em cần Wi-Fi hoặc 4G. Khi mất mạng, ứng dụng hiện “Không có mạng”, em bật mạng lại rồi bấm Thử lại.</p></div></details>
+    <details><summary>Thầy thêm chức năng mới thì ứng dụng có tự cập nhật không?</summary><div><p>Có. Mỗi lần mở khi có mạng, ứng dụng tự lấy bản mới nhất, em không phải cài lại.</p></div></details>
+    <details><summary>Làm bài thi trong ứng dụng có khác trên trình duyệt không?</summary><div><p>Không khác. Em vẫn đăng nhập, làm bài, nộp bài như trên trang web. Đang thi em không chuyển sang ứng dụng khác vì vẫn bị tính rời trang.</p></div></details>
+    <details><summary>Gỡ ứng dụng như thế nào?</summary><div><p>Điện thoại: nhấn giữ biểu tượng Thầy Phong → Gỡ cài đặt (Android) hoặc Xóa ứng dụng (iPhone).</p><p>Máy tính: mở ứng dụng, bấm ⋮ hoặc … ở góc trên → Gỡ cài đặt.</p></div></details>
+  </section>
+</main>
+<footer>Học cùng Thầy Phong · <a href="./">Về trang chủ</a></footer>
+
+<script>
+(function () {
+  "use strict";
+  var UA = navigator.userAgent || "";
+  var LA_APK = /HocCungThayPhongApp/.test(UA);
+  var TRONG_APP = /Zalo|FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Line\/|musical_ly|Bytedance|TikTok|MicroMessenger|Snapchat/i.test(UA);
+  function laApp() { if (LA_APK) return true; try { if (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: minimal-ui)").matches) return true; } catch (e) {} return navigator.standalone === true; }
+  function thietBi() {
+    var ua = navigator.userAgent || "";
+    if (/iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) return "iphone";
+    if (/Android/i.test(ua)) return "android";
+    return "may-tinh";
+  }
+  var tabs = [].slice.call(document.querySelectorAll('.tabs [role="tab"]'));
+  function chon(ten, focus) {
+    if (!document.getElementById(ten)) ten = "android";
+    tabs.forEach(function (t) {
+      var on = t.getAttribute("aria-controls") === ten;
+      t.setAttribute("aria-selected", on ? "true" : "false"); t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+      if (on && focus) t.focus();
+    });
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { chon(t.getAttribute("aria-controls")); try { history.replaceState(null, "", "#" + t.getAttribute("aria-controls")); } catch (e) {} });
+    t.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; e.preventDefault();
+      var j = (i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length; chon(tabs[j].getAttribute("aria-controls"), true);
+    });
+  });
+  var h = (location.hash || "").slice(1);
+  chon(document.getElementById(h) && /^(android|may-tinh|iphone)$/.test(h) ? h : thietBi());
+
+  if (laApp()) {
+    var da = document.getElementById("daApp"); da.hidden = false;
+    if (LA_APK) da.textContent = "✅ Em đang dùng app Android Thầy Phong rồi, không cần cài thêm.";
+  }
+  /* Trình duyệt trong Zalo/Facebook, hoặc iPhone mà không phải Safari: nhắc mở bằng trình duyệt đúng */
+  (function () {
+    var tb = thietBi(), iosKhac = tb === "iphone" && /CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|coc_coc|YaBrowser|GSA\//i.test(UA);
+    if (laApp() || !(TRONG_APP || iosKhac)) return;
+    var hop = document.getElementById("moNgoai"), tx = document.getElementById("moNgoaiTx"), nut = document.getElementById("moNgoaiNut"), goi = document.getElementById("moNgoaiGoi");
+    var link = location.href.split("#")[0] + "#" + tb;
+    var noi = /Zalo/i.test(UA) ? "Zalo" : /FBAN|FBAV|FB_IAB|FBIOS|Messenger/i.test(UA) ? "Facebook/Messenger" : /Instagram/i.test(UA) ? "Instagram" : /musical_ly|Bytedance|TikTok/i.test(UA) ? "TikTok" : "";
+    if (tb === "iphone") {
+      tx.innerHTML = iosKhac ? "<b>Em đang dùng trình duyệt khác Safari.</b> Trên iPhone, iPad chỉ Safari mới cài thành app được." : "<b>Em đang mở trang trong " + (noi || "một ứng dụng khác") + ".</b> Ở đây không cài app được, em mở bằng Safari nhé.";
+      nut.textContent = "🧭 Mở bằng Safari";
+      nut.href = "x-safari-" + link;
+      goi.textContent = "Bấm không được? Bấm Sao chép đường dẫn, mở Safari, dán vào ô địa chỉ. Trong Zalo: bấm ••• ở góc trên → Mở bằng trình duyệt.";
+    } else if (tb === "android") {
+      tx.innerHTML = "<b>Em đang mở trang trong " + (noi || "một ứng dụng khác") + ".</b> Em mở bằng Chrome để tải app cho chắc nhé.";
+      nut.textContent = "Mở bằng Chrome";
+      nut.href = "intent://" + link.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(link) + ";end";
+      goi.textContent = "Bấm không được? Bấm ••• ở góc trên → Mở bằng trình duyệt, hoặc sao chép đường dẫn rồi dán vào Chrome.";
+    } else { nut.hidden = true; }
+    document.getElementById("chepLink").addEventListener("click", function () {
+      var xong = function () { goi.textContent = "✅ Đã sao chép. Em mở " + (tb === "iphone" ? "Safari" : "Chrome") + ", chạm vào ô địa chỉ và dán."; };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(xong, function () { window.prompt("Sao chép đường dẫn này:", link); });
+      else window.prompt("Sao chép đường dẫn này:", link);
+    });
+    hop.hidden = false;
+  })();
+  var hoan = null, khung = document.getElementById("caiNgay");
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); hoan = e; khung.hidden = laApp(); });
+  document.getElementById("nutCai").addEventListener("click", function () {
+    if (!hoan) return; var e = hoan; hoan = null; khung.hidden = true;
+    try { e.prompt(); } catch (x) { return; }
+  });
+  window.addEventListener("appinstalled", function () {
+    khung.hidden = true;
+    var n = document.createElement("div"); n.className = "tb"; n.setAttribute("role", "status");
+    n.textContent = "Đã cài xong! Em mở ứng dụng “Thầy Phong” trên màn hình nhé."; document.body.appendChild(n);
+    setTimeout(function () { n.remove(); }, 5000);
+  });
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {}); });
+  }
+})();
+</script>
+</body>
+</html>
