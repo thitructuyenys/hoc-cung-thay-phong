@@ -1,0 +1,18 @@
+/* Giao diện quản trị, tách từ core/qt.css (đợt C 21/12/2026). quan-tri.html nạp các tệp theo đúng thứ tự cũ. */
+/* ===== Lớp học (18/12): ghi chú khách vãn lai, chi tiết lớp, khung thêm người dùng ===== */
+.lop-khach{margin:0 0 14px;padding:10px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--surface));color:var(--ink);font-size:.9rem;line-height:1.5}
+.lop-ds-hs{margin:0 0 10px;color:var(--ink);font-size:.9rem;line-height:1.6;overflow-wrap:anywhere}
+#lopBody .fm-ct .row,#xlFm .fm-chan{gap:8px}
+#xlBody td.hint,#lopBody td.hint{overflow-wrap:anywhere}
+#xlFm .fm-bang table{min-width:520px}
+#lopFm .fm-bang table{min-width:420px}
+.lop-them{margin-top:0}
+.lop-them .upl2{margin-top:12px}
+#tkThem,#ndThem{margin:0 0 12px}
+#tkThem .fm-bang table,#ndThem .fm-bang table{min-width:520px}
+@media (max-width:600px){
+  #xlFm .fm-bang table{min-width:460px}
+  .lop-khach{font-size:.86rem;padding:9px 11px}
+  .lop-them .fm-seg{display:flex}
+  .lop-them .fm-seg button{flex:1 1 auto}
+}
