@@ -203,7 +203,7 @@ function tbaVeTB() {
       ["Ghim", r.ghim ? "📌" : "—"], ["Hết hạn", hetHan], ["Người tạo", tbaNguoi(r.tao_boi)], ["", tbaNutDong(r, (x) => tbaFormTB(x), (x) => tbaXoaTB(x)), "tba-hd"], ["", "", "fm-cuoi"]]);
     const ct = QT.el("div", "tba-ct"); ct.textContent = r.noi_dung || "(Thông báo chỉ có tiêu đề.)";
     const [mui, dong] = tbaMuiTen(tr, ct, r.tieu_de); tr.lastChild.appendChild(mui);
-    tb.append(tr, dong);
+    tb.append(tr, dong); if (TBA.vuaLuu && r.id === TBA.vuaLuu) { TBA.vuaLuu = null; QT.xongLuu("", { cuon: tr }); }
   });
   w.appendChild(t);
 }
@@ -230,7 +230,8 @@ async function tbaLuuTB() {
     const r = TBA.suaTB ? await QT.sb.from("thong_bao").update(row).eq("id", TBA.suaTB).select("id") : await QT.sb.from("thong_bao").insert(row).select("id");
     if (r.error) return QT.toast(tbaBaoLoi(r.error));
     if (TBA.suaTB && Array.isArray(r.data) && !r.data.length) return QT.toast("Chưa lưu được: thầy cô chỉ sửa được thông báo của mình.");
-    QT.toast(TBA.suaTB ? "Đã lưu thông báo." : "Đã đăng thông báo" + (lop ? " cho lớp " + lop : "") + ".");
+    TBA.vuaLuu = (r.data && r.data[0] && r.data[0].id) || TBA.suaTB;
+    QT.toast((TBA.suaTB ? "Đã lưu thông báo “" + tieu + "”." : "Đã đăng thông báo “" + tieu + "”" + (lop ? " cho lớp " + lop : "") + ".") + " Khung soạn đã trống lại, thông báo nằm ở danh sách bên dưới.");
     tbaFormTB(null); await tbaTaiTB();
   } finally { TBA.dangLuu = false; QT.$("#tbaLuuTB").disabled = false; }
 }
@@ -366,7 +367,7 @@ function tbaVeBD() {
     const doc = QT.btn("📖 Đọc toàn bài", "btn alt sm", () => QT.dialog(r.tieu_de, tbaKhungDoc({ ...r, anh: u, ngay: tbaNgay(r.tao_luc), tac_gia: tbaNguoi(r.tao_boi) }), [{ t: "Đóng", v: 0 }], true));
     ct.appendChild(doc);
     const [mui, dong] = tbaMuiTen(tr, ct, r.tieu_de); tr.lastChild.appendChild(mui);
-    tb.append(tr, dong);
+    tb.append(tr, dong); if (TBA.vuaLuu && r.id === TBA.vuaLuu) { TBA.vuaLuu = null; QT.xongLuu("", { cuon: tr }); }
   });
   w.appendChild(t);
 }
@@ -411,7 +412,8 @@ async function tbaLuuBD() {
     if (r.error || (TBA.suaBD && Array.isArray(r.data) && !r.data.length)) { if (moiTai) await tbaXoaAnh(moiTai);
       return QT.toast(r.error ? tbaBaoLoi(r.error) : "Chưa lưu được: thầy cô chỉ sửa được bài của mình."); }
     if (cu && cu !== (anh || "")) await tbaXoaAnh(cu); // ảnh cũ không dùng nữa: xóa cho nhẹ kho
-    QT.toast(TBA.suaBD ? "Đã lưu bài đăng." : row.cong_khai ? "Đã đăng bài lên trang chủ." : "Đã lưu bài (đang ẩn, chưa hiện trên trang chủ).");
+    TBA.vuaLuu = (r.data && r.data[0] && r.data[0].id) || TBA.suaBD;
+    QT.toast((TBA.suaBD ? "Đã lưu bài “" + tieu + "”." : row.cong_khai ? "Đã đăng bài “" + tieu + "” lên trang chủ." : "Đã lưu bài “" + tieu + "” (đang ẩn, chưa hiện trên trang chủ).") + " Khung viết bài đã trống lại, bài nằm ở danh sách bên dưới.");
     if (TBA.anhMoi) try { URL.revokeObjectURL(TBA.anhMoi.url); } catch (e) {}
     tbaFormBD(null); await tbaTaiBD();
   } finally { TBA.dangLuu = false; bL.disabled = false; bL.textContent = TBA.suaBD ? "💾 Lưu thay đổi" : "💾 Đăng bài"; }

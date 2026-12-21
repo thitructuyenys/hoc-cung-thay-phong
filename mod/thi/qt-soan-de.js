@@ -255,8 +255,9 @@ function kiemCau(q, lo) { const e = [];
   if (lo === "tln" && !String(q.dap_an || "").trim()) e.push("thiếu đáp án");
   return e; }
 
-QT.$("#btnSave").addEventListener("click", saveDe);
-async function saveDe() {
+// Bấm “Lưu đề”: lưu xong báo rõ rồi về danh sách đề. Khi gọi từ hộp “Lưu rồi thoát” (o.ve === false) thì nơi gọi tự chuyển trang.
+QT.$("#btnSave").addEventListener("click", () => saveDe());
+async function saveDe(o) { const veDS = !(o && o.ve === false);
   const tieu = QT.$("#fTieuDe").value.trim(); if (!tieu) { QT.msg(QT.$("#saveMsg"), "Thầy đặt tên đề trước nhé."); QT.$("#fTieuDe").focus(); return; }
   const phut = parseInt(QT.$("#fPhut").value, 10); if (!(phut >= 1 && phut <= 180)) { QT.msg(QT.$("#saveMsg"), "Thời gian làm bài từ 1 đến 180 phút."); return; }
   const mo = QT.fromLocalInput(QT.$("#fMoTu").value), dong = QT.fromLocalInput(QT.$("#fDongLuc").value);
@@ -297,14 +298,17 @@ async function saveDe() {
     const ins = QT.qs.map((q, i) => [q, i]).filter(([q]) => !q.id);
     if (ins.length) { const { data, error } = await QT.sb.from("cau_hoi").insert(ins.map(([q, i]) => toRow(q, i))).select("id, thu_tu"); if (error) throw error;
       data.forEach((r) => { QT.qs[r.thu_tu - 1].id = r.id; }); }
-    QT.dirty = false; QT.msg(QT.$("#saveMsg"), "Đã lưu " + QT.qs.length + " câu, tổng " + QT.num(tong) + " điểm.", true); QT.toast("Đã lưu đề");
-    const nb = QT.cur?.bai_lam?.[0]?.count || 0;
+    QT.dirty = false; QT.msg(QT.$("#saveMsg"), "");
+    const baoLuu = "Đã lưu đề “" + tieu + "”: " + QT.qs.length + " câu, tổng " + QT.num(tong) + " điểm.";
+    const nb = QT.cur?.bai_lam?.[0]?.count || 0; let chamLai = "";
     const conLai = QT.urlsCua(QT.qs); QT.donHinh([...hinhGoc].filter((u) => !conLai.has(u) && !nb)); hinhGoc = conLai; renderQs();
     const wasNew = !QT.cur?.id; QT.cur = { ...(QT.cur || {}), ...row, id }; delete QT.qCache[id];
     QT.$("#editEyebrow").textContent = "Sửa đề"; QT.$("#editTitle").textContent = tieu; QT.$("#btnDelDe").hidden = false; QT.$("#btnPreview").hidden = false; QT.$("#btnPreview").href = "thi.html?de=" + id;
     if (wasNew) history.replaceState(null, "", "#edit/" + id);
     if (nb > 0) { const ok = await QT.dialog("Chấm lại các bài đã nộp?", "Đề này đã có " + nb + " bài làm. Nếu thầy vừa sửa đáp án, điểm hoặc cấu trúc, em chấm lại theo đề mới. Điểm thầy đã tự sửa tay và điểm tự luận đã chấm được giữ nguyên.", [{ t: "Để sau", v: 0, cls: "alt" }, { t: "Chấm lại", v: 1 }]);
-      if (ok) { const { data, error } = await QT.sb.rpc("cham_lai", { p_de: id, p_giu_diem_sua: true }); QT.toast(error ? QT.viErr(error) : "Đã chấm lại " + data + " bài"); } }
+      if (ok) { const { data, error } = await QT.sb.rpc("cham_lai", { p_de: id, p_giu_diem_sua: true }); if (error) { QT.toast(QT.viErr(error)); QT.$("#btnSave").disabled = false; return; } chamLai = " Đã chấm lại " + data + " bài."; } }
+    if (veDS) { QT.$("#btnSave").disabled = false; QT.dongEditors(); QT.vuaLuuDe = id; QT.xongLuu(baoLuu + chamLai + " Em đưa thầy về danh sách đề.", { ve: "list" }); return; }
+    QT.toast(baoLuu + chamLai);
   } catch (e) { QT.msg(QT.$("#saveMsg"), QT.viErr(e)); }
   QT.$("#btnSave").disabled = false;
 }
@@ -519,10 +523,10 @@ QT.$("#btnToBank").addEventListener("click", async () => {
 try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.them([
     { t: "Tạo đề mới", go: "new",
       k: "tao de moi them de soan de lam de moi ra de dang de bat dau tao de cac buoc tao de",
-      b: "Các bước:\n1. Bấm “Tạo đề mới” ở cột trái.\n2. Mục 1. Thông tin đề: tên đề, môn, lớp, thời gian, giờ mở và đóng.\n3. Mục 2. Cách thi: chế độ, số lần được làm, trộn đề, mã phòng.\n4. Mục 3. Cấu trúc đề: thêm các phần và điểm.\n5. Mục 4. Nhập câu hỏi nhanh: dán chữ, file Word hoặc Excel.\n6. Mục 5. Câu hỏi: xem lại, sửa từng câu.\n7. Tick “Hiện đề cho học sinh” khi muốn học sinh thấy.\n8. Bấm “Lưu đề” ở thanh dưới cùng." },
+      b: "Các bước:\n1. Bấm “Tạo đề mới” ở cột trái.\n2. Mục 1. Thông tin đề: tên đề, môn, lớp, thời gian, giờ mở và đóng.\n3. Mục 2. Cách thi: chế độ, số lần được làm, trộn đề, mã phòng.\n4. Mục 3. Cấu trúc đề: thêm các phần và điểm.\n5. Mục 4. Nhập câu hỏi nhanh: dán chữ, file Word hoặc Excel.\n6. Mục 5. Câu hỏi: xem lại, sửa từng câu.\n7. Tick “Hiện đề cho học sinh” khi muốn học sinh thấy.\n8. Bấm “Lưu đề” ở thanh dưới cùng. Lưu xong em báo “Đã lưu đề …” kèm số câu, tổng điểm, rồi tự đưa thầy về Danh sách đề; đề vừa lưu được tô vàng vài giây." },
     { t: "Sửa một đề đã có", go: "list",
       k: "sua de chinh sua de doi de mo lai de cu sua cau hoi trong de cap nhat de thay doi de da tao",
-      b: "1. Vào Danh sách đề.\n2. Ở dòng của đề, bấm “Sửa”.\n3. Đổi những gì cần, rồi bấm “Lưu đề”.\nNếu đã có học sinh nộp bài và thầy sửa đáp án, vào Bảng điểm bấm “Chấm lại theo đáp án hiện tại” để tính lại điểm." },
+      b: "1. Vào Danh sách đề.\n2. Ở dòng của đề, bấm “Sửa”.\n3. Đổi những gì cần, rồi bấm “Lưu đề”. Lưu xong em báo rõ và tự đưa thầy về Danh sách đề.\nNếu đã có học sinh nộp bài và thầy sửa đáp án, vào Bảng điểm bấm “Chấm lại theo đáp án hiện tại” để tính lại điểm." },
     { t: "Nhân bản đề (sao chép đề)", go: "list",
       k: "nhan ban de sao chep de copy de tao ban sao dung lai de cu de cho lop khac de giong nhau",
       b: "1. Vào Danh sách đề.\n2. Ở dòng của đề, bấm nút “⋯” > “Nhân bản đề”, rồi bấm “Nhân bản” trong hộp xác nhận.\nBản sao có đủ câu hỏi và cấu trúc, để ở trạng thái ẩn. Thầy sửa tên, giờ mở, lớp, rồi tick “Hiện đề cho học sinh” và lưu." },

@@ -71,6 +71,8 @@ Object.defineProperties(QT, {
   themHinh: { get: () => themHinh, configurable: true, enumerable: true },
   toLocalInput: { get: () => toLocalInput, configurable: true, enumerable: true },
   toast: { get: () => toast, configurable: true, enumerable: true },
+  xongLuu: { get: () => xongLuu, configurable: true, enumerable: true },
+  vuaLuuDe: { get: () => vuaLuuDe, set: (v) => { vuaLuuDe = v; }, configurable: true, enumerable: true },
   tom: { get: () => tom, configurable: true, enumerable: true },
   tongDiem: { get: () => tongDiem, configurable: true, enumerable: true },
   urlsCua: { get: () => urlsCua, configurable: true, enumerable: true },
@@ -108,7 +110,7 @@ const THANG_DS = [0.1, 0.25, 0.5, 1];
 const DIEM_MD = { tn: 0.25, ds: 1, tln: 0.5, tl: 1 };
 const L4 = ["A", "B", "C", "D"];
 const D = window.DocDe, HT = window.HT;
-let laQT = false; let user = null, des = [], cur = null, qs = [], ct = [], impData = null, dirty = false;
+let vuaLuuDe = null; let laQT = false; let user = null, des = [], cur = null, qs = [], ct = [], impData = null, dirty = false;
 
 /* ---------- tiện ích ---------- */
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -172,6 +174,12 @@ function msg(e, t, ok) {
   e.textContent = ""; e.className = "msg"; if (e._daDong && e._daDong !== t) e._daDong = null;
   TB.hien(t, k, e);
 }
+// Lưu xong: báo rõ rồi đưa thầy ra khỏi chỗ đang soạn. o.ve: đổi sang trang (hash); o.cuon: cuộn tới và tô sáng phần tử vừa lưu.
+function toSang(e) { if (!e || !e.classList) return; try { e.scrollIntoView({ block: "center", behavior: "smooth" }); } catch { try { e.scrollIntoView(); } catch {} }
+  e.classList.remove("vua-luu"); void e.offsetWidth; e.classList.add("vua-luu"); setTimeout(() => e.classList.remove("vua-luu"), 2600); }
+function xongLuu(chu, o) { o = o || {}; if (chu) toast(chu);
+  if (o.ve) { const h = "#" + String(o.ve).replace(/^#/, ""); if (location.hash === h) route(); else location.hash = h; return; }
+  const e = typeof o.cuon === "string" ? $(o.cuon) : o.cuon; if (e) setTimeout(() => toSang(e), 60); }
 function toast(t) { t = String(t || ""); if (!t) return; TB.hien(t, /vượt/.test(t) || /^(Chưa|Không|Lỗi|Email|Tài khoản|Giờ|Điểm phải|Mỗi phần|Bài chưa|Chỉ giáo viên)/.test(t) ? "loi" : /^(Đã|Xong)/.test(t) ? "ok" : "tin", null); }
 function viErr(e) { const m = (e && e.message) || String(e);
   if (/Invalid login credentials/i.test(m)) return "Email hoặc mật khẩu chưa đúng.";
@@ -405,7 +413,7 @@ window.addEventListener("hashchange", route);
 function hoiThoatSoan() { return dialog("Thoát khỏi màn soạn đề?", "Đề đang có thay đổi chưa lưu. Thầy muốn làm gì?", [{ t: "Tiếp tục soạn", v: 0, cls: "alt", esc: 1 }, { t: "Bỏ thay đổi", v: 1, cls: "danger" }, { t: "Lưu rồi thoát", v: 2 }]); }
 async function huySoan() { if ($("#vEdit").hidden) return; if (!dirty) { location.hash = "list"; return; }
   const k = await hoiThoatSoan(); if (!k) return;
-  if (k === 2) { await QT.saveDe(); if (dirty) return; }
+  if (k === 2) { await QT.saveDe({ ve: false }); if (dirty) return; }
   dirty = false; dongEditors(); const truoc = location.hash; location.hash = "list"; if (truoc === "#list") route(); }
 async function route() {
   if ($("#app").hidden) return;
@@ -415,7 +423,7 @@ async function route() {
     const dich = location.hash, k = await hoiThoatSoan();
     const oLai = () => { history.replaceState(null, "", cur?.id ? "#edit/" + cur.id : "#new"); setNav(cur?.id ? "list" : "new"); };
     if (!k) return oLai();
-    if (k === 2) { await QT.saveDe(); if (dirty) return oLai(); if (location.hash !== dich) history.replaceState(null, "", dich); }
+    if (k === 2) { await QT.saveDe({ ve: false }); if (dirty) return oLai(); if (location.hash !== dich) history.replaceState(null, "", dich); }
     dirty = false; }
   setNav(v === "edit" ? "list" : v);
   if (v === "new") return QT.openEditor(null).then(() => { if (typeof QT.mBocChoDeMoi === "function") QT.mBocChoDeMoi(); });
@@ -525,7 +533,7 @@ function renderList() {
   capNhatChon(list);
   if (!list.length) return emptyRow(tb, 9, des.length ? "Không có đề nào khớp." : "Thầy chưa có đề nào. Bấm “Tạo đề mới” để bắt đầu.");
   list.forEach((d) => {
-    const tr = el("tr"), st = stateOf(d);
+    const tr = el("tr"), st = stateOf(d); if (vuaLuuDe && d.id === vuaLuuDe) { vuaLuuDe = null; setTimeout(() => toSang(tr), 80); }
     const t = el("td"); const a = el("button", "dtitle", d.tieu_de); a.type = "button"; a.addEventListener("click", () => (location.hash = "edit/" + d.id)); t.appendChild(a);
     const tags = el("div", "row"); tags.style.cssText = "gap:4px;margin-top:3px";
     if (d.che_do === "luyen_tap") tags.appendChild(el("span", "pill", "Luyện tập"));

@@ -621,3 +621,8 @@ body{background-color:#dff1e7;background-image:radial-gradient(circle at 1px 1px
 @keyframes qtCho{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.qt-cho-vong{animation:none}}
 .gate-nut[data-cho]{opacity:.7;cursor:progress}
+
+/* hàng/khung vừa lưu: tô sáng 2,5 giây để thầy thấy chỗ đã lưu */
+.vua-luu{animation:vuaLuu 2.6s ease}
+@keyframes vuaLuu{0%,35%{background:#fff3c4;box-shadow:0 0 0 3px #f3c24f inset}100%{background:transparent;box-shadow:none}}
+@media (prefers-reduced-motion:reduce){.vua-luu{animation:none;outline:3px solid #f3c24f}}

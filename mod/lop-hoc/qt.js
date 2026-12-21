@@ -96,7 +96,7 @@ async function lopTao(ev) {
   try { const { error } = await QT.sb.from("lop_hoc").insert(row);
     if (error) return QT.toast(/duplicate|unique/i.test(error.message) ? "Lớp " + ten + " đã có rồi." : lopChuaCo(error) ? "Máy chủ chưa có bảng Lớp học. Thầy duyệt thẻ Supabase là dùng được." : /check|length/i.test(error.message) ? "Tên lớp từ 1 đến 30 ký tự." : QT.viErr(error));
     QT.$("#lopTen").value = ""; QT.$("#lopGhiChu").value = ""; QT.$("#lopKhoi").value = "";
-    QT.toast("Đã tạo lớp " + ten + ". Bước tiếp theo: xếp học sinh vào lớp."); await lopMoTab(); lopChonDich(ten, true);
+    QT.toast("Đã tạo lớp " + ten + ". Ô tạo lớp đã trống lại. Bước tiếp theo: xếp học sinh vào lớp."); await lopMoTab(); lopChonDich(ten, true);
   } finally { b.disabled = false; }
 }
 async function lopDoiTen(l) {
@@ -278,7 +278,11 @@ function lopKhungThem(host, o) {
       if (di.length) { kq.innerHTML = ""; kq.appendChild(QT.el("p", "fm-nguon", "Đang tạo " + di.length + " tài khoản...")); ket = await lopGoiTao(di.map((k) => k.o)); }
       let j = 0; kiem.forEach((k) => { if (!k.loi) { const r = ket[j++] || {}; k.ok = !!r.ok; k.loi = r.ok ? "" : lopViLoi(r.loi); k.email = r.email || k.o.email || (k.o.ten_dn ? k.o.ten_dn + LOP_DUOI : ""); } });
       veKetQua(kiem, lopMoi); const nOk = kiem.filter((k) => k.ok).length;
-      if (nOk) { QT.toast("Đã tạo " + nOk + "/" + kiem.length + " tài khoản."); xong && xong(); o.sau && o.sau(); }
+      if (nOk === kiem.length) { // tạo đủ: đóng phần nhập, chỉ để lại kết quả và nút tải danh sách
+        xong && xong(); o.sau && o.sau(); than.hidden = true;
+        const r = QT.el("div", "fm-chan lop-xong"); r.append(QT.btn("➕ Thêm tiếp", "btn sm", () => { than.hidden = false; kq.innerHTML = ""; (mot.hidden ? ta : iT).focus(); }), QT.btn("Đóng khung này", "btn alt sm", () => lopDongThem(host))); kq.appendChild(r);
+        QT.xongLuu("Đã tạo đủ " + nOk + " tài khoản. Khung nhập đã đóng lại; danh sách tài khoản và nút tải Excel ở ngay bên dưới.", { cuon: kq }); }
+      else if (nOk) { QT.toast("Đã tạo " + nOk + "/" + kiem.length + " tài khoản. Các dòng chưa tạo được ghi lý do ở cột Kết quả, khung nhập vẫn mở để thầy cô sửa."); xong && xong(); o.sau && o.sau(); }
       else QT.toast("Chưa tạo được tài khoản nào. Thầy cô xem cột Kết quả.");
     } catch (e) { kq.innerHTML = ""; kq.appendChild(QT.el("p", "msg err", e.message || String(e))); if (e.chuaCo) QT.toast(LOP_CHUA_HAM); else QT.toast(QT.viErr(e)); }
     finally { dang = false; [bTao, bTao2].forEach((b) => (b.disabled = false)); }

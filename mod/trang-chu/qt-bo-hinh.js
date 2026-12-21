@@ -130,7 +130,7 @@ async function bhLuu(x, v, c, nut) {
   nut.disabled = false;
   if (r.error) return QT.msg(m, QT.viErr(r.error));
   if (!r.data || !r.data.length) return QT.msg(m, "Chưa lưu được: mục này do giáo viên khác tạo, chỉ người tạo sửa được.");
-  BH.sua = null; QT.toast(x ? "Đã lưu “" + tieu_de + "”." : "Đã thêm “" + tieu_de + "” lên trang chủ."); bhTai();
+  BH.sua = null; QT.toast((x ? "Đã lưu “" + tieu_de + "”." : "Đã thêm “" + tieu_de + "” lên trang chủ.") + " Khung sửa đã đóng."); bhTai();
 }
 async function bhDoiHinh(x, file) {
   if (!QT.laQT) return; const m = QT.$("#bhMsg");

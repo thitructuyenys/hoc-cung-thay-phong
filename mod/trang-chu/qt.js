@@ -152,7 +152,9 @@ QT.$("#tcLuu").addEventListener("click", async () => {
   b.disabled = false;
   if (error) return QT.toast(QT.viErr(error)); if (!data?.length) return QT.toast("Chỉ quản trị mới lưu được trang chủ.");
   await tcGhiCu(tcLuu, tcLuuLuc);
-  tcLuu = v; tcLuuLuc = luc; tcCfg = TC.gop(v); tcDirty = false; veTC(); QT.toast("Đã lưu trang chủ. Học sinh tải lại trang là thấy bản mới.");
+  tcLuu = v; tcLuuLuc = luc; tcCfg = TC.gop(v); tcDirty = false; tcMo.clear(); veTC(); // lưu xong: thu gọn các khối đang sửa, về đầu trang
+  try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
+  QT.toast("Đã lưu trang chủ. Em đã thu gọn các khối đang sửa. Học sinh tải lại trang là thấy bản mới.");
   QT.msg(QT.$("#tcMsg"), "Bản đang dùng lưu lúc " + new Date().toLocaleString("vi-VN") + ".", true);
 });
 QT.$("#tcXem").addEventListener("click", () => {
