@@ -1,0 +1,63 @@
+name: Sắp xếp tệp đợt C
+# Chạy một lần: đổi tên các tệp vừa tải lên (upload-*) thành đúng tên, đúng thư mục module (đợt C 21/12/2026),
+# kiểm mã từng tệp trước khi đổi, rồi tự xóa tệp này. Không đụng tệp khác.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sap-xep-dot-c.yml']
+permissions:
+  contents: write
+concurrency:
+  group: sap-xep-dot-c
+  cancel-in-progress: false
+jobs:
+  sapxep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Đổi tên tệp
+        run: |
+          set -euo pipefail
+          chuyen() {
+            test -f "$1" || { echo "Thiếu $1"; exit 1; }
+            h=$(git hash-object "$1"); case "$h" in "$3"*) ;; *) echo "Sai mã $1 -> $2 ($h)"; exit 1;; esac
+            mkdir -p "$(dirname "$2")"
+            git mv -f "$1" "$2"
+          }
+          chuyen upload-2fec3dbd6fc4a9c5.css core/qt-form.css ef3e29fa
+          chuyen upload-cda20044ded2b7fb.js core/qt-nap.js 0d2b6a76
+          chuyen upload-98b29cda43c8cd2c.css core/qt.css 9ef1d88a
+          chuyen upload-201bd594a6cd3d91.js core/tro-ly.js 3dd17787
+          chuyen upload-a3e533d0cb1da0cc.js dem_luot.js 2e8c03c3
+          chuyen upload-341e5d090254c0f3.js idx_chat.js ebd0f02e
+          chuyen upload-3a1d89d722afc55e.js idx_faq18.js 908b4e76
+          chuyen upload-a864c263bccb3886.js idx_pwa.js 4df03b07
+          chuyen upload-082a8d9c978828bb.js idx_tb.js ccb62172
+          chuyen upload-29dd83a30709dab2.html index.html a2a17675
+          chuyen upload-791f84e3a2689154.css mod/chat/qt.css bde1d350
+          chuyen upload-6db1626a55d14ace.js mod/chat/qt.js d6a17126
+          chuyen upload-ae914034e0afe8e7.css mod/he-thong/qt-dung-luong.css 8ad4cf3c
+          chuyen upload-1a28430e2e826adb.js mod/he-thong/qt-dung-luong.js 814b543c
+          chuyen upload-18ffc2569c93fc7f.js mod/he-thong/qt-nguoi-dung.js 1b728ea0
+          chuyen upload-6321845d8d5aa301.css mod/lop-hoc/qt.css fdfdbcff
+          chuyen upload-232bc2a1df6bb7cf.js mod/lop-hoc/qt.js c9dfb17f
+          chuyen upload-706f0aebde41cf31.css mod/so-diem/qt.css 7b56b160
+          chuyen upload-3cffeb4fa714cd56.js mod/thi/qt-quan-ly.js 908f0df4
+          chuyen upload-67122a6489d04741.js mod/thi/qt-soan-de.js 8a8fbbf4
+          chuyen upload-5c0b7b04ba00b94c.css mod/thong-bao/qt.css 237202af
+          chuyen upload-ef1df107898976d9.js mod/thong-bao/qt.js 706e3658
+          chuyen upload-377edbe985a46ec4.css mod/trang-chu/qt-bo-hinh.css 90d39547
+          chuyen upload-7d186231aac33783.js mod/trang-chu/qt-bo-hinh.js b6abcf6a
+          chuyen upload-ec6aa69580b7b2c1.js mod/trang-chu/qt-dem-luot.js 937bfdca
+          chuyen upload-107b088c9be2d3da.js mod/trang-chu/qt.js 73152437
+          chuyen upload-d140c034aeaf4ed4.js online.js dbb2899c
+          chuyen upload-3dbb77894606160b.json phien.json 4e92edf4
+          chuyen upload-f7b77ad732236b2c.html quan-tri.html 5a081130
+          chuyen upload-f9807ac65a21ac30.js sw.js 5e54d6ae
+          chuyen upload-1f55b8fe92bca424.html thi.html 53f814a6
+          git rm -q .github/workflows/sap-xep-dot-c.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Đợt C: quản trị mở nhanh, giao diện và hỏi đáp theo module (31 tệp)"
+          git push
