@@ -47,5 +47,25 @@
   window.hctpDemLuot = { taiLai: function () { chay().catch(function () {}); } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", batDau); else batDau();
 })();
-/* tách module B3: đăng ký với lõi (core/hctp.js); trang chưa có lõi thì bỏ qua */
-try { if (window.HCTP && typeof window.HCTP.dangKyModule === "function") window.HCTP.dangKyModule({ id: "dem-luot", ten: "Bộ đếm lượt ghé" }); } catch (e) {}
+/* Đăng ký với lõi (core/hctp.js) kèm mục hỏi đáp của module này (đợt C 21/12/2026, chuyển từ idx_faq18.js).
+   Sửa chức năng module này thì sửa luôn mục hỏi đáp ở đây; Trung tâm trợ giúp và Trợ lý tự học lại.
+   Lõi chưa sẵn (tệp nạp trước lõi) thì chờ sự kiện "hctp:da-nap" của nap.js rồi đăng ký. */
+(function () {
+  var M = { id: "dem-luot", ten: "Bộ đếm lượt ghé", faq: [
+    { h: "Số lượt ghé thăm ở chân trang chủ đếm thế nào?",
+      tu: "luot ghe tham luot xem bo dem dem luot truy cap so nguoi vao trang luot truy cap hom nay",
+      a: ["Số ở chân trang chủ là tổng lượt ghé thăm. Mỗi trình duyệt được đếm một lượt mỗi ngày, nên tải lại trang không làm tăng số.",
+          "Trang chỉ lưu tổng số theo ngày, không lưu ai ghé thăm."] },
+    { vai: "gv", h: "Quản trị: bật tắt, chỉnh bộ đếm lượt ghé thăm?",
+      tu: "bat tat bo dem an bo dem chinh luot ghe tham cong them luot cu dat lai bo dem luot truy cap",
+      a: ["Quản trị → “Thông báo & bài đăng” → thẻ “Bộ đếm lượt ghé thăm trên trang chủ”.",
+          "Gạt “Hiện bộ đếm ở chân trang chủ” để bật tắt; tích “Hiện cả số lượt hôm nay” nếu muốn; ô “Cộng thêm số lượt” dùng để thêm lượt cũ (số âm để bớt). Bấm “Lưu bộ đếm”."] }
+  ] };
+  function dk() { var H = window.HCTP; if (H && typeof H.dangKyModule === "function") { H.dangKyModule(M); return true; } return false; }
+  function duPhong() {
+    try { if (dk()) return; var H = (window.HCTP = window.HCTP || {}); H._faqTam = H._faqTam || {}; if (H._faqTam[M.id]) return; H._faqTam[M.id] = 1;
+      H.faqDs = H.faqDs || []; M.faq.forEach(function (x) { var y = {}; for (var k in x) y[k] = x[k]; y.module = M.id; H.faqDs.push(y); });
+      dispatchEvent(new CustomEvent("hctp:faq", { detail: { id: M.id } })); } catch (e) {}
+  }
+  try { if (!dk()) addEventListener("hctp:da-nap", duPhong, { once: true }); } catch (e) {}
+})();

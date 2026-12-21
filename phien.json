@@ -5,32 +5,32 @@
       "ten": "Nén ảnh, người online",
       "tep": {
         "nen_anh.js": "18",
-        "online.js": "20261220a"
+        "online.js": "20261221c"
       }
     },
     "thong-bao": {
       "ten": "Thông báo & bài đăng",
       "tep": {
-        "idx_tb.js": "20261220a"
+        "idx_tb.js": "20261221c"
       }
     },
     "chat": {
       "ten": "Nhắn tin",
       "tep": {
         "chat18_core.js": "18",
-        "idx_chat.js": "20261220a"
+        "idx_chat.js": "20261221c"
       }
     },
     "tro-giup": {
       "ten": "Câu hỏi thường gặp",
       "tep": {
-        "idx_faq18.js": "20261220a"
+        "idx_faq18.js": "20261221c"
       }
     },
     "dem-luot": {
       "ten": "Bộ đếm lượt ghé",
       "tep": {
-        "dem_luot.js": "20261220a"
+        "dem_luot.js": "20261221c"
       }
     }
   },
@@ -55,25 +55,25 @@
       "id": "thi-soan-de",
       "ten": "Soạn đề: trình soạn, nhập Word/Excel, mã phòng",
       "tep": "mod/thi/qt-soan-de.js",
-      "v": "20261221b"
+      "v": "20261221c"
     },
     {
       "id": "chat-qt",
       "ten": "Tin nhắn của giáo viên",
       "tep": "mod/chat/qt.js",
-      "v": "20261221b"
+      "v": "20261221c"
     },
     {
       "id": "thi-quan-ly",
       "ten": "Ngân hàng câu hỏi, giám sát, chấm, thống kê, học sinh, dung lượng",
       "tep": "mod/thi/qt-quan-ly.js",
-      "v": "20261221b"
+      "v": "20261221c"
     },
     {
       "id": "nguoi-dung",
       "ten": "Người dùng và phân quyền",
       "tep": "mod/he-thong/qt-nguoi-dung.js",
-      "v": "20261221b"
+      "v": "20261221c"
     },
     {
       "id": "mon-hoc",
@@ -85,7 +85,7 @@
       "id": "trang-chu-qt",
       "ten": "Soạn trang chủ",
       "tep": "mod/trang-chu/qt.js",
-      "v": "20261221b"
+      "v": "20261221c"
     },
     {
       "id": "qt-giao-dien",
@@ -103,31 +103,31 @@
       "id": "lop-hoc",
       "ten": "Lớp học và tài khoản học sinh",
       "tep": "mod/lop-hoc/qt.js",
-      "v": "20261221b"
+      "v": "20261221c"
     },
     {
       "id": "dung-luong",
       "ten": "Dung lượng và lưu trữ",
       "tep": "mod/he-thong/qt-dung-luong.js",
-      "v": "20261221b"
+      "v": "20261221c"
     },
     {
       "id": "thong-bao-qt",
       "ten": "Thông báo và bài đăng",
       "tep": "mod/thong-bao/qt.js",
-      "v": "20261221b"
+      "v": "20261221c"
     },
     {
       "id": "dem-luot-qt",
       "ten": "Bộ đếm lượt ghé",
       "tep": "mod/trang-chu/qt-dem-luot.js",
-      "v": "20261221b"
+      "v": "20261221c"
     },
     {
       "id": "bo-hinh-qt",
       "ten": "Hình thẻ trò chơi trang chủ",
       "tep": "mod/trang-chu/qt-bo-hinh.js",
-      "v": "20261221b"
+      "v": "20261221c"
     }
   ]
 }

@@ -15,25 +15,25 @@ const MAC_DINH = [
   "id": "thi-soan-de",
   "ten": "Soạn đề: trình soạn, nhập Word/Excel, mã phòng",
   "tep": "mod/thi/qt-soan-de.js",
-  "v": "20261221b"
+  "v": "20261221c"
  },
  {
   "id": "chat-qt",
   "ten": "Tin nhắn của giáo viên",
   "tep": "mod/chat/qt.js",
-  "v": "20261221b"
+  "v": "20261221c"
  },
  {
   "id": "thi-quan-ly",
   "ten": "Ngân hàng câu hỏi, giám sát, chấm, thống kê, học sinh, dung lượng",
   "tep": "mod/thi/qt-quan-ly.js",
-  "v": "20261221b"
+  "v": "20261221c"
  },
  {
   "id": "nguoi-dung",
   "ten": "Người dùng và phân quyền",
   "tep": "mod/he-thong/qt-nguoi-dung.js",
-  "v": "20261221b"
+  "v": "20261221c"
  },
  {
   "id": "mon-hoc",
@@ -45,7 +45,7 @@ const MAC_DINH = [
   "id": "trang-chu-qt",
   "ten": "Soạn trang chủ",
   "tep": "mod/trang-chu/qt.js",
-  "v": "20261221b"
+  "v": "20261221c"
  },
  {
   "id": "qt-giao-dien",
@@ -63,31 +63,31 @@ const MAC_DINH = [
   "id": "lop-hoc",
   "ten": "Lớp học và tài khoản học sinh",
   "tep": "mod/lop-hoc/qt.js",
-  "v": "20261221b"
+  "v": "20261221c"
  },
  {
   "id": "dung-luong",
   "ten": "Dung lượng và lưu trữ",
   "tep": "mod/he-thong/qt-dung-luong.js",
-  "v": "20261221b"
+  "v": "20261221c"
  },
  {
   "id": "thong-bao-qt",
   "ten": "Thông báo và bài đăng",
   "tep": "mod/thong-bao/qt.js",
-  "v": "20261221b"
+  "v": "20261221c"
  },
  {
   "id": "dem-luot-qt",
   "ten": "Bộ đếm lượt ghé",
   "tep": "mod/trang-chu/qt-dem-luot.js",
-  "v": "20261221b"
+  "v": "20261221c"
  },
  {
   "id": "bo-hinh-qt",
   "ten": "Hình thẻ trò chơi trang chủ",
   "tep": "mod/trang-chu/qt-bo-hinh.js",
-  "v": "20261221b"
+  "v": "20261221c"
  }
 ];
 const KHOA_NHO = "hctp-phien";
@@ -117,13 +117,29 @@ function baoLoi(m, e) {
   try { if (typeof H.loi === "function") H.loi(m.id, e); } catch (x) {}
   oLoi(m.ten || m.id);
 }
+/* đợt C: tải trước ngay theo bản phien.json đã nhớ (hoặc danh sách dự phòng), không chờ đọc phien.json mới */
+const daTai = new Set();
+function taiTruoc(ds, tat) {
+  try { for (const m of ds || []) { if (!m || !hopLe(m.tep) || ((tat || []).indexOf(m.id) >= 0 && m.id !== "qt-khung")) continue;
+    const href = m.tep + "?v=" + encodeURIComponent(m.v || "1"); if (daTai.has(href)) continue; daTai.add(href);
+    const l = document.createElement("link"); l.rel = "modulepreload"; l.href = href; document.head.appendChild(l); } } catch (e) {}
+}
+let nho = null; try { nho = JSON.parse(localStorage.getItem(KHOA_NHO) || "null"); } catch (e) {}
+taiTruoc(nho && Array.isArray(nho.quan_tri) && nho.quan_tri.length ? nho.quan_tri : MAC_DINH, nho && nho.tat);
+function sanSang() {
+  try { window.__qtSan = true;
+    const b = document.querySelector("#fIn .gate-nut"); if (b && b.getAttribute("data-cho")) { b.disabled = false; b.removeAttribute("data-cho"); b.textContent = "Đăng nhập"; }
+    const c = document.getElementById("qtCho"); if (c) c.hidden = true;
+    const g = document.getElementById("gate"), a = document.getElementById("app"); if (g && a && g.hidden && a.hidden) g.hidden = false;
+  } catch (e) {}
+}
 const phien = await docPhien();
 let ds = MAC_DINH, tat = [];
 if (phien && Array.isArray(phien.quan_tri) && phien.quan_tri.length) ds = phien.quan_tri;
 if (phien && Array.isArray(phien.tat)) tat = phien.tat;
 QT.__ds = ds;
-/* tải trước song song mọi tệp (chưa chạy), rồi mới chạy lần lượt theo thứ tự -> trang mở nhanh như cũ */
-try { for (const m of ds) { if (!m || !hopLe(m.tep) || (tat.indexOf(m.id) >= 0 && m.id !== "qt-khung")) continue; const l = document.createElement("link"); l.rel = "modulepreload"; l.href = m.tep + "?v=" + encodeURIComponent(m.v || "1"); document.head.appendChild(l); } } catch (e) {}
+/* tải trước song song mọi tệp (chưa chạy), rồi mới chạy lần lượt theo thứ tự */
+taiTruoc(ds, tat);
 for (const m of ds) {
   if (!m || !hopLe(m.tep)) continue;
   if (tat.indexOf(m.id) >= 0 && m.id !== "qt-khung") continue;
@@ -132,5 +148,6 @@ for (const m of ds) {
 }
 try {
   const { data: { session } } = await QT.sb.auth.getSession();
-  QT.refresh(session);
+  await QT.refresh(session);
 } catch (e) { baoLoi({ id: "qt-khung", ten: "Đăng nhập quản trị" }, e); }
+sanSang();

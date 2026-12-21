@@ -320,3 +320,13 @@ QT.$("#xlDich")?.addEventListener("change", lopNut);
 QT.$("#xlHet")?.addEventListener("change", (e) => { lopLocHs().slice(0, 600).forEach((h) => (e.target.checked ? lopXlChon.add(h.id) : lopXlChon.delete(h.id))); lopVeHs(); });
 QT.$("#xlDua")?.addEventListener("click", () => { const l = QT.$("#xlDich").value; if (!l) return QT.toast("Chưa chọn lớp để đưa các em vào."); lopXep(l); });
 QT.$("#xlBo")?.addEventListener("click", () => lopXep(null));
+/* Trợ lý trang quản trị: mục hỏi đáp của phần này (chuyển từ core/tro-ly.js, đợt C 21/12/2026).
+   Sửa chức năng phần này thì sửa luôn mục hỏi đáp ở đây để Trợ lý trả lời đúng. */
+try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.them([
+    { t: "Tạo lớp và xếp học sinh vào lớp", go: "hs",
+      k: "tao lop them lop moi lop hoc xep lop xep hoc sinh vao lop dua hoc sinh vao lop phan lop chuyen lop bo khoi lop doi ten lop xoa lop 10a1 khoi nam hoc buoc 1 buoc 2 gan lop",
+      b: "Mở “Lớp học & học sinh” (cột trái), thẻ “🏫 Lớp học”:\n1. Bước 1 · Tạo lớp: gõ tên lớp (ví dụ 10A1), khối tự nhận theo tên, năm học điền sẵn; bấm “➕ Tạo lớp”.\n2. Bước 2 · Xếp học sinh vào lớp: chọn lớp đích, tích các em (lọc theo lớp hoặc gõ tên để tìm; ô ở dòng tiêu đề chọn tất cả), bấm “🏫 Đưa … em vào lớp”. Ở một lớp có nút “🧑‍🎓 Xếp học sinh vào lớp này”.\n• “Bỏ khỏi lớp”: em đó thành khách vãn lai (không mất tài khoản, không mất điểm).\n• “✎ Đổi tên”: tên lớp trong tài khoản, danh sách lớp và Sổ điểm đổi theo.\n• “🗑 Xóa lớp”: chỉ xóa tên lớp; học sinh trong lớp thành chưa có lớp.\nXếp vào lớp xong, điểm bài làm của em tự vào Sổ điểm của lớp đó. Giáo viên và quản trị đều làm được." },
+    { t: "Khách vãn lai: học sinh chưa có lớp", go: "hs",
+      k: "khach vang lai khach hoc sinh chua co lop khong co lop khong can lop nguoi chua dang nhap diem khong vao so diem dong bo diem so diem lop tu do hoc sinh truong khac",
+      b: "Học sinh chưa được xếp lớp (hoặc người chưa đăng nhập) là khách vãn lai:\n• Vẫn làm bài, luyện tập, chơi trò chơi và xem điểm của mình.\n• Điểm KHÔNG vào Sổ điểm của lớp nào.\n• Khi thầy cô xếp em vào lớp (Lớp học & học sinh → 🏫 Lớp học → Bước 2), các bài sau tự đồng bộ vào Sổ điểm lớp đó.\nNgười chưa đăng nhập chơi trò chơi vẫn thấy điểm, nhưng điểm không được lưu." }
+]); } catch (e) {}

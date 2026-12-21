@@ -203,3 +203,10 @@ QT.$("#ndChonHet").addEventListener("change", (e) => { ndLocRows().filter(ndXoaD
 QT.$("#ndXoa").addEventListener("click", () => xoaND(ndRows.filter((r) => ndChon.has(r.id))));
 QT.$("#ndDatLai")?.addEventListener("click", () => QT.datLaiMK(ndRows.filter((r) => ndChon.has(r.id) && r.vai_tro === "hoc_sinh"), openUsers));
 QT.$("#ndXuat").addEventListener("click", () => xuatND(ndLocRows(), "nguoi-dung-" + new Date().toISOString().slice(0, 10) + ".xlsx"));
+/* Trợ lý trang quản trị: mục hỏi đáp của phần này (chuyển từ core/tro-ly.js, đợt C 21/12/2026).
+   Sửa chức năng phần này thì sửa luôn mục hỏi đáp ở đây để Trợ lý trả lời đúng. */
+try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.them([
+    { t: "Thêm người dùng: từng người hoặc nhiều người", go: "hs",
+      k: "them nguoi dung them hoc sinh tao tai khoan tao tai khoan hang loat tao nhieu tai khoan cap tai khoan nhap excel csv dan danh sach them mot em them giao vien ten dang nhap khong can email khong co email mat khau dau 123456 tai khoan cho ca lop",
+      b: "Giáo viên: “Lớp học & học sinh” → thẻ “🔑 Tài khoản học sinh” → “➕ Thêm học sinh”. Quản trị: “Người dùng & phân quyền” → “➕ Thêm người dùng” (thêm được cả giáo viên).\n• Thêm một em: điền Họ và tên, Email hoặc tên đăng nhập, Lớp, bấm Tạo tài khoản.\n• Thêm nhiều em: dán danh sách, mỗi dòng “Họ và tên; email hoặc tên đăng nhập; lớp”, hoặc bấm “Tải lên file Excel/CSV” (cột Họ và tên, Lớp, Email hoặc Tên đăng nhập; kéo thả file vào được).\n• Không cần email: chỉ cần tên đăng nhập (chữ thường không dấu, số, dấu chấm, gạch; 3–30 ký tự), ví dụ an.nguyen. Học sinh đăng nhập bằng đúng tên đó.\n• Mật khẩu đầu mặc định 123456; lần đầu đăng nhập các em phải đổi mật khẩu mới.\n• Cột Kết quả báo dòng nào tạo được, dòng nào lỗi (trùng tên đăng nhập, lớp chưa có…). Lớp phải được tạo trước ở thẻ 🏫 Lớp học.\nGiáo viên chỉ tạo được tài khoản học sinh." }
+]); } catch (e) {}

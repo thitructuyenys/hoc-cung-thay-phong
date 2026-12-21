@@ -246,3 +246,13 @@ async function qdlXoaTep(S, bao) {
   for (let i = 0; i < phu.length; i += 500) { try { const { data: r } = await QT.sb.functions.invoke("kho-phu", { body: { hanh_dong: "xoa", paths: phu.slice(i, i + 500) } }); n += r?.da_xoa || 0; } catch (e) {} }
   return n;
 }
+/* Trợ lý trang quản trị: mục hỏi đáp của phần này (chuyển từ core/tro-ly.js, đợt C 21/12/2026).
+   Sửa chức năng phần này thì sửa luôn mục hỏi đáp ở đây để Trợ lý trả lời đúng. */
+try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.them([
+    { t: "Dung lượng đã dùng, cảnh báo 80%", go: "dl",
+      k: "dung luong da dung dung luong con lai canh bao 80 phan tram day bo nho het cho 500mb 1gb goi mien phi kiem tra dung luong csdl anh tep",
+      b: "Mở “Dung lượng & lưu trữ” (cột trái, chỉ quản trị; Tổng quan cũng có ô “Dung lượng đã dùng”). Có hai thanh đo:\n• Dữ liệu (đề, câu hỏi, bài làm, tài khoản): gói miễn phí 500 MB.\n• Ảnh, tệp: gói miễn phí 1 GB.\nKhi một thanh vượt 80%, trang hiện “⚠️ Đã dùng hơn 80%” và nhắc thầy lưu trữ cuối học kỳ rồi dọn dữ liệu kỳ cũ. Ảnh được nén tự động nên dung lượng tăng rất chậm." },
+    { t: "Lưu trữ cuối học kỳ và dọn dữ liệu kỳ cũ", go: "dl",
+      k: "luu tru cuoi hoc ky luu tru bang diem don du lieu ky cu xoa du lieu cu xoa bai lam cu xoa anh cu tai zip xuat excel hoc ky 1 hoc ky 2 cuoi nam giai phong dung luong",
+      b: "Mở “Dung lượng & lưu trữ” → “Lưu trữ cuối học kỳ”:\n1. Chọn mốc lưu trữ (ví dụ Học kỳ I năm học…, hoặc chọn ngày): trang đếm số bài làm, ảnh, tệp nộp trước ngày đó.\n2. Bấm “Xuất bảng điểm ra Excel” và mở file kiểm tra.\n3. Bấm “Tải ảnh, tệp bài làm (.zip)” để giữ ảnh tự luận trên máy.\n4. “Dọn dữ liệu kỳ cũ”: gõ XÓA để xác nhận. Ảnh, tệp và bài làm của kỳ cũ bị xóa vĩnh viễn.\nLuôn giữ nguyên: tài khoản, danh sách lớp, đề thi, ngân hàng câu hỏi, Sổ điểm. Nút dọn chỉ mở khi bước 2 và 3 đã tải xong." }
+]); } catch (e) {}

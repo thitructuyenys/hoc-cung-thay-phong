@@ -306,3 +306,16 @@ function tcBanCu() {
     box.appendChild(ul); }
   return tcPhan("🕘 Các bản lưu trước (" + tcCu.length + "/5)", "ban-cu", box);
 }
+/* Trợ lý trang quản trị: mục hỏi đáp của phần này (chuyển từ core/tro-ly.js, đợt C 21/12/2026).
+   Sửa chức năng phần này thì sửa luôn mục hỏi đáp ở đây để Trợ lý trả lời đúng. */
+try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.them([
+    { t: "Thêm bài giảng hoặc trò chơi lên trang chủ", go: "",
+      k: "them bai giang them tro choi dang bai len trang chu canva google drive youtube wordwall blooket lien ket bai hoc xoa bai giang",
+      b: "1. Đăng nhập trang chủ bằng tài khoản giáo viên.\n2. Vào mục Bài giảng (menu Tin học hoặc Toán).\n3. Ở khung “Thêm bài giảng hoặc trò chơi” (chỉ thầy thấy): nhập tiêu đề, mô tả, loại, lớp, liên kết (Canva, Drive, YouTube, Wordwall, Blooket…).\n4. Bấm “Thêm vào trang”.\nMỗi bài có nút “Xóa” chỉ thầy thấy. Dữ liệu lưu ở bảng bai_hoc." },
+    { t: "Luyện tập, công cụ, hoạt động, liên hệ ở trang chủ", go: "",
+      k: "luyen tap trang chu bo cau hoi 5 cau cong cu doi he dem nhi phan thap luc phan pomodoro hoat dong cong dan so cuoc thi ai mos minecraft lien he hoi thay tin nhan",
+      b: "• Luyện tập: các bộ 5 câu từ Biết đến Vận dụng, có điểm và lời giải, không cần đăng nhập.\n• Công cụ: Đổi hệ đếm (nhị phân, thập phân, thập lục phân) và Đồng hồ Pomodoro (học 25 phút, nghỉ 5 phút).\n• Hoạt động: Hành trình Công dân Số, Ôn luyện cuộc thi AI, Chứng chỉ MOS, CLB Lập trình Minecraft.\n• Liên hệ “Hỏi thầy”: học sinh soạn tin, bấm sao chép rồi tự gửi thầy qua email hoặc Zalo; trang không tự gửi thư." },
+    { t: "Game Hành trình làm muối 3D", go: "",
+      k: "game tro choi lam muoi hanh trinh lam muoi 3d lien hoan phim khoa hoc choi game xoa game du lieu game",
+      b: "Game ở thư mục tro-choi/lam-muoi/ của trang web, ghi kết quả vào một dự án Supabase riêng (không chung với đề thi). Khi học sinh chơi xong, thầy nhắn để xóa game và dữ liệu của game." }
+]); } catch (e) {}

@@ -426,3 +426,13 @@ async function tbaXoaBD(r) {
   if (TBA.suaBD === r.id) tbaFormBD(null);
   QT.toast("Đã xóa bài đăng."); await tbaTaiBD();
 }
+/* Trợ lý trang quản trị: mục hỏi đáp của phần này (chuyển từ core/tro-ly.js, đợt C 21/12/2026).
+   Sửa chức năng phần này thì sửa luôn mục hỏi đáp ở đây để Trợ lý trả lời đúng. */
+try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.them([
+    { t: "Thông báo cho học sinh", go: "tb",
+      k: "thong bao dang thong bao gui thong bao thong bao lop thong bao chung ghim thong bao het han khung thong bao ben phai chuong thong bao tren dien thoai bat tat khung thong bao an khung thong bao sua xoa thong bao nhac lich",
+      b: "Mở “Thông báo & bài đăng” (cột trái), phần Thông báo:\n1. Gõ Tiêu đề (tối đa 150 ký tự) và Nội dung (tối đa 2000 ký tự).\n2. “Gửi cho”: Chung (mọi người) hoặc một lớp.\n3. Tích “Ghim” để thông báo luôn nằm trên cùng; chọn “Hết hạn” nếu muốn tự ẩn sau một ngày.\n4. Bấm Đăng thông báo.\nTrên máy tính, thông báo hiện ở khung bên phải trang chủ; trên điện thoại hiện ở nút chuông 🔔 (có số tin mới). Học sinh chỉ thấy thông báo chung và thông báo của lớp mình.\nQuản trị bật/tắt cả khung bằng ô “Hiện khung thông báo”. Giáo viên sửa, xóa được thông báo của mình; quản trị sửa, xóa được tất cả." },
+    { t: "Bài đăng trên trang chủ (ảnh, tóm tắt, XEM CHI TIẾT)", go: "tb",
+      k: "bai dang viet bai bai viet tin tuc dang bai trang chu anh bai dang tom tat xem chi tiet the bai viet anh ben trai ghim bai cong khai an bai sua bai xoa bai dinh dang in dam chen lien ket",
+      b: "Mở “Thông báo & bài đăng”, chọn Loại nội dung là Bài viết:\n1. Gõ Tiêu đề, Tóm tắt (vài câu hiện trên thẻ) và Nội dung (in đậm, nghiêng, danh sách, liên kết…).\n2. Ảnh: bấm “Chọn ảnh” hoặc “Chụp ảnh” (ảnh tự nén nhỏ), hoặc dán link ảnh https://.\n3. Tích “Công khai” để mọi người xem; “Ghim” để bài nằm đầu.\n4. Bấm Đăng.\nTrên trang chủ mỗi bài là một thẻ: ảnh bên trái, tiêu đề và tóm tắt bên phải, nút “XEM CHI TIẾT” mở toàn bài. Trên điện thoại ảnh nằm trên, chữ ở dưới. Giáo viên và quản trị đều đăng được; chỉ sửa, xóa bài của mình (quản trị sửa được tất cả)." }
+]); } catch (e) {}

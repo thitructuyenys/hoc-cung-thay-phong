@@ -279,3 +279,10 @@ function tnDung() {
 addEventListener("hctp:nguoi", (e) => { const n = e.detail; if (n && n.id && n.vai_tro === "giao_vien") tnBatDau(n.id); else tnDung(); });
 addEventListener("hashchange", () => { if (!/^#tin(\/|$)/.test(location.hash)) tnChonHs(null); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && TN.uid && TN.hs && tnDangMo()) { tnDaXem(TN.hs); tnVeDs(); } });
+/* Trợ lý trang quản trị: mục hỏi đáp của phần này (chuyển từ core/tro-ly.js, đợt C 21/12/2026).
+   Sửa chức năng phần này thì sửa luôn mục hỏi đáp ở đây để Trợ lý trả lời đúng. */
+try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.them([
+    { t: "Học sinh nhắn tin cho giáo viên (ngoài giờ thi)", go: "",
+      k: "nhan tin tin nhan chat hoc sinh nhan giao vien hoi thay co chon giao vien bieu tuong cam xuc emoji tha cam xuc tha tim gui anh dang soan tin da xem tra loi tin nhan chat ngoai gio thi",
+      b: "Học sinh đã đăng nhập bấm 💬 để nhắn giáo viên:\n1. Chọn giáo viên muốn hỏi (danh sách ghi môn dạy).\n2. Gõ tin; bấm 😀 để chèn biểu tượng cảm xúc; bấm 📷 để gửi ảnh (ảnh tự nén nhỏ, tối đa 2 MB).\n3. Giữ hoặc rê chuột lên một tin để thả cảm xúc 👍 ❤️ 😂 😮 😢.\nKhi bên kia đang gõ, khung hiện “đang soạn tin…”; tin đã được đọc có chữ “Đã xem”. Chỉ học sinh và giáo viên trong cuộc trò chuyện đọc được tin. Khung “Hỏi giáo viên” lúc đang thi cũng có biểu tượng cảm xúc, thả cảm xúc và gửi ảnh." }
+]); } catch (e) {}

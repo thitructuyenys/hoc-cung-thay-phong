@@ -157,5 +157,36 @@
 
   window.hctpCaiApp = { cai: cai, laApp: laApp, laAppAndroid: laAppAndroid, laTrinhDuyetTrongApp: laTrinhDuyetTrongApp, laIOSKhongSafari: laIOSKhongSafari, coNutCai: function () { return !!hoan; }, thietBi: thietBi, huongDan: HUONG_DAN };
 })();
-/* tách module B3: đăng ký với lõi (core/hctp.js); trang chưa có lõi thì bỏ qua */
-try { if (window.HCTP && typeof window.HCTP.dangKyModule === "function") window.HCTP.dangKyModule({ id: "ung-dung", ten: "Cài ứng dụng" }); } catch (e) {}
+/* Đăng ký với lõi (core/hctp.js) kèm mục hỏi đáp của module này (đợt C 21/12/2026, chuyển từ idx_faq18.js).
+   Sửa chức năng module này thì sửa luôn mục hỏi đáp ở đây; Trung tâm trợ giúp và Trợ lý tự học lại.
+   Lõi chưa sẵn (tệp nạp trước lõi) thì chờ sự kiện "hctp:da-nap" của nap.js rồi đăng ký. */
+(function () {
+  var M = { id: "ung-dung", ten: "Cài ứng dụng", faq: [
+    { h: "Cài ứng dụng Học cùng Thầy Phong trên điện thoại hoặc máy tính thế nào?",
+      tu: "cai ung dung cai app tai app ung dung dien thoai them vao man hinh chinh them vao mh chinh iphone ipad android may tinh chrome edge safari bieu tuong ch play app store",
+      a: ["Trang cài được thành ứng dụng, miễn phí, không cần CH Play hay App Store.",
+          "Android (nên dùng): tải app Android (.apk) ở trang hướng dẫn, mở tệp → cho phép cài từ nguồn này → Cài đặt. App nhớ đăng nhập, lần sau mở là vào học ngay.",
+          "Android (cách khác, Chrome): bấm ⋮ → “Cài đặt ứng dụng” → Cài đặt.",
+          "Máy tính (Chrome, Edge): bấm biểu tượng cài ở cuối thanh địa chỉ → Cài đặt.",
+          "iPhone, iPad: phải mở bằng Safari, bấm nút Chia sẻ (ô vuông có mũi tên lên) → “Thêm vào MH chính” → Thêm.",
+          "Nhanh nhất: bấm nút Hỗ trợ ở góc phải dưới → “Cài ứng dụng”.",
+          { chu: "Xem hướng dẫn có hình từng bước", href: "cai-app.html" }] },
+    { h: "Vì sao bấm biểu tượng ứng dụng lại mở ra trang web thường?",
+      tu: "bung ra trang web mo ra trang web khong thanh app bieu tuong mo trinh duyet zalo messenger chrome iphone safari loi cai app tao loi tat",
+      a: ["Thường do lúc cài em đang mở trang trong Zalo, Messenger hoặc Chrome trên iPhone. Những chỗ đó chỉ tạo lối tắt, không tạo app.",
+          "iPhone, iPad: xóa biểu tượng cũ, mở trang bằng Safari rồi Chia sẻ → “Thêm vào MH chính”.",
+          "Android: dùng app Android (.apk) ở trang hướng dẫn, hoặc trong Chrome chọn “Cài đặt ứng dụng”, không chọn “Tạo lối tắt”.",
+          { chu: "Xem hướng dẫn có hình", href: "cai-app.html" }] },
+    { h: "Mở ứng dụng mà mất mạng thì sao?",
+      tu: "khong co mang mat mang offline ung dung khong vao duoc wifi 4g",
+      a: ["Bài giảng, bài thi và điểm lưu trên mạng nên em cần Wi-Fi hoặc 4G. Khi mất mạng, ứng dụng hiện “Không có mạng”; em bật mạng lại rồi bấm Thử lại.",
+          "Ứng dụng tự cập nhật bản mới mỗi lần mở khi có mạng."] }
+  ] };
+  function dk() { var H = window.HCTP; if (H && typeof H.dangKyModule === "function") { H.dangKyModule(M); return true; } return false; }
+  function duPhong() {
+    try { if (dk()) return; var H = (window.HCTP = window.HCTP || {}); H._faqTam = H._faqTam || {}; if (H._faqTam[M.id]) return; H._faqTam[M.id] = 1;
+      H.faqDs = H.faqDs || []; M.faq.forEach(function (x) { var y = {}; for (var k in x) y[k] = x[k]; y.module = M.id; H.faqDs.push(y); });
+      dispatchEvent(new CustomEvent("hctp:faq", { detail: { id: M.id } })); } catch (e) {}
+  }
+  try { if (!dk()) addEventListener("hctp:da-nap", duPhong, { once: true }); } catch (e) {}
+})();

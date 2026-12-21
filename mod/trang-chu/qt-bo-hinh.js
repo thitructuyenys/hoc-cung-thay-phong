@@ -150,3 +150,10 @@ async function bhXoa(x) {
   if (!r.data || !r.data.length) return QT.msg(m, "Chưa xóa được: mục này do giáo viên khác tạo.");
   QT.toast("Đã xóa “" + (x.tieu_de || "") + "”."); bhTai();
 }
+/* Trợ lý trang quản trị: mục hỏi đáp của phần này (chuyển từ core/tro-ly.js, đợt C 21/12/2026).
+   Sửa chức năng phần này thì sửa luôn mục hỏi đáp ở đây để Trợ lý trả lời đúng. */
+try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.them([
+    { t: "Hình và thông tin thẻ trò chơi trên trang chủ", go: "tc",
+      k: "hinh tro choi anh tro choi doi hinh the tro choi anh the hinh the game sua tro choi them tro choi xoa tro choi an tro choi vua hoc vua choi bai giang trang chu sua bai giang lien ket choi ngay",
+      b: "Chỉ quản trị: mở tab “Trang chủ”, kéo xuống thẻ “🎮 Trò chơi và bài giảng ở trang chủ”:\n1. Ô lọc chọn Trò chơi, Bài giảng hoặc Tất cả.\n2. Bấm “🖼 Đổi hình” ở dòng trò chơi, chọn ảnh: ảnh tự thu về khung 16:9 (480×270) và lưu ngay.\n3. Bấm ✏️ để sửa tên, loại, lớp, mô tả, liên kết, tích “Hiện trên trang chủ” để ẩn hoặc hiện, chọn hoặc bỏ hình, rồi bấm “💾 Lưu”.\n4. Bấm “➕ Thêm mục mới” để thêm trò chơi hoặc bài giảng; bấm 🗑 để xóa thẻ (trò chơi gốc ở liên kết vẫn còn).\nMỗi mục lưu ngay vào bảng bai_hoc, không cần bấm Lưu trang chủ. Hình hiện ở đầu mỗi thẻ mục “Vừa học vừa chơi”; thẻ chưa có hình vẫn hiện bình thường." }
+]); } catch (e) {}

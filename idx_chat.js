@@ -203,5 +203,23 @@
   document.addEventListener("visibilitychange", () => { if (document.hidden || !IX.uid) return; if (IX.gv && IX.mo) daXem(); else demChuaXem(); });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", dung); else dung();
 })();
-/* tách module B3: đăng ký với lõi (core/hctp.js); trang chưa có lõi thì bỏ qua */
-try { if (window.HCTP && typeof window.HCTP.dangKyModule === "function") window.HCTP.dangKyModule({ id: "chat", ten: "Nhắn tin" }); } catch (e) {}
+/* Đăng ký với lõi (core/hctp.js) kèm mục hỏi đáp của module này (đợt C 21/12/2026, chuyển từ idx_faq18.js).
+   Sửa chức năng module này thì sửa luôn mục hỏi đáp ở đây; Trung tâm trợ giúp và Trợ lý tự học lại.
+   Lõi chưa sẵn (tệp nạp trước lõi) thì chờ sự kiện "hctp:da-nap" của nap.js rồi đăng ký. */
+(function () {
+  var M = { id: "chat", ten: "Nhắn tin", faq: [
+    { h: "Em nhắn tin cho giáo viên như thế nào?",
+      tu: "nhan tin chat hoi giao vien hoi thay co tin nhan chon giao vien emoji bieu tuong cam xuc tha cam xuc gui anh dang soan tin da xem",
+      a: ["Đăng nhập rồi bấm 💬 để mở khung nhắn tin, chọn giáo viên em muốn hỏi.",
+          "Gõ tin và bấm Gửi. Bấm 😀 để chèn biểu tượng cảm xúc, bấm 📷 để gửi ảnh (ảnh tự nén nhỏ). Giữ hoặc rê chuột lên một tin để thả cảm xúc 👍 ❤️ 😂 😮 😢.",
+          "Khi thầy cô đang gõ, em thấy “đang soạn tin…”. Tin em gửi đã được đọc sẽ có chữ “Đã xem”. Chỉ em và thầy cô đó đọc được tin nhắn.",
+          "Em nhắn lịch sự, đúng việc học. Đang thi thì dùng nút “Hỏi giáo viên” trong trang thi."] }
+  ] };
+  function dk() { var H = window.HCTP; if (H && typeof H.dangKyModule === "function") { H.dangKyModule(M); return true; } return false; }
+  function duPhong() {
+    try { if (dk()) return; var H = (window.HCTP = window.HCTP || {}); H._faqTam = H._faqTam || {}; if (H._faqTam[M.id]) return; H._faqTam[M.id] = 1;
+      H.faqDs = H.faqDs || []; M.faq.forEach(function (x) { var y = {}; for (var k in x) y[k] = x[k]; y.module = M.id; H.faqDs.push(y); });
+      dispatchEvent(new CustomEvent("hctp:faq", { detail: { id: M.id } })); } catch (e) {}
+  }
+  try { if (!dk()) addEventListener("hctp:da-nap", duPhong, { once: true }); } catch (e) {}
+})();

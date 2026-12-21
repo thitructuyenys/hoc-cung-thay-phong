@@ -54,3 +54,10 @@ async function demLuu() {
   DEM.v = v; QT.msg(m, ""); QT.toast(v.bat ? "Đã lưu. Bộ đếm hiện ở chân trang chủ." : "Đã lưu. Bộ đếm đang ẩn trên trang chủ.");
   demGan();
 }
+/* Trợ lý trang quản trị: mục hỏi đáp của phần này (chuyển từ core/tro-ly.js, đợt C 21/12/2026).
+   Sửa chức năng phần này thì sửa luôn mục hỏi đáp ở đây để Trợ lý trả lời đúng. */
+try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.them([
+    { t: "Bộ đếm lượt ghé thăm trên trang chủ", go: "tb",
+      k: "bo dem luot ghe tham luot xem luot truy cap dem luot bat tat bo dem an bo dem cong them luot cu chinh so luot hom nay so nguoi vao trang",
+      b: "Chỉ quản trị: mở “Thông báo & bài đăng”, thẻ “Bộ đếm lượt ghé thăm trên trang chủ”:\n1. Gạt “Hiện bộ đếm ở chân trang chủ” để bật hoặc tắt.\n2. Tích “Hiện cả số lượt hôm nay” nếu muốn hiện thêm số hôm nay.\n3. Ô “Cộng thêm số lượt”: thêm lượt cũ trước khi có bộ đếm, số âm để bớt.\n4. Bấm “Lưu bộ đếm”.\nMỗi trình duyệt được đếm một lượt mỗi ngày. Máy chủ chỉ lưu tổng theo ngày, không lưu ai ghé thăm." }
+]); } catch (e) {}

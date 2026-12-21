@@ -10,13 +10,27 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Thầy Phong">
-<script src="idx_pwa.js" defer></script>
+<script src="idx_pwa.js?v=20261221c" defer></script>
 <title>Quản trị đề thi · Học cùng thầy Phong</title><link rel="icon" type="image/svg+xml" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"%3E%3Crect x="2.25" y="2.25" width="59.5" height="59.5" rx="15" fill="%23f0f8f2" stroke="%23e9801a" stroke-width="2.5"/%3E%3Cpath d="M10 26Q21 22 31 27.5V52Q21 46.5 10 50Z" fill="%230f5a3c"/%3E%3Cpath d="M54 26Q43 22 33 27.5V52Q43 46.5 54 50Z" fill="%231a7a52"/%3E%3Cpath d="M14.5 32Q21 30.2 27 33M14.5 37.5Q21 35.7 27 38.5M37 33Q43 30.2 49.5 32M37 38.5Q43 35.7 49.5 37.5" stroke="%238cbea5" stroke-width="1.8" fill="none" stroke-linecap="round"/%3E%3Cpath d="M22 9.5L30 15 22 20.5" fill="none" stroke="%23e9801a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/%3E%3Crect x="33" y="17.2" width="10" height="3.8" rx="1.9" fill="%23e9801a"/%3E%3C/svg%3E'>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://qoigfrlxvkekimkkzydk.supabase.co" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm">
+<link rel="modulepreload" href="core/hctp.js?v=20261220a">
+<link rel="modulepreload" href="core/qt-nap.js?v=20261221c">
+<link rel="modulepreload" href="core/qt-khung.js?v=20261221b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem('hctp-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
-<link rel="stylesheet" href="core/qt.css?v=20261221b">
+<!-- đợt C: giao diện quản trị tách theo phần; giữ đúng thứ tự cũ -->
+<link rel="stylesheet" href="core/qt.css?v=20261221c">
+<link rel="stylesheet" href="mod/so-diem/qt.css?v=20261221c">
+<link rel="stylesheet" href="mod/chat/qt.css?v=20261221c">
+<link rel="stylesheet" href="core/qt-form.css?v=20261221c">
+<link rel="stylesheet" href="mod/lop-hoc/qt.css?v=20261221c">
+<link rel="stylesheet" href="mod/he-thong/qt-dung-luong.css?v=20261221c">
+<link rel="stylesheet" href="mod/thong-bao/qt.css?v=20261221c">
+<link rel="stylesheet" href="mod/trang-chu/qt-bo-hinh.css?v=20261221c">
 </head>
 <body>
 <header class="top"><div class="top-in">
@@ -52,6 +66,12 @@
   </div>
 </section>
 
+<div class="qt-cho" id="qtCho" hidden role="status" aria-live="polite"><span class="qt-cho-vong" aria-hidden="true"></span><span>Đang mở trang quản trị…</span></div>
+<script>/* đợt C: không bắt thầy cô chờ cả trang tải xong mới thấy ô đăng nhập */
+(function(){try{var co=!!localStorage.getItem("sb-qoigfrlxvkekimkkzydk-auth-token");var g=document.getElementById("gate"),f=document.getElementById("fIn"),b=f&&f.querySelector(".gate-nut");
+if(f)f.addEventListener("submit",function(e){if(!window.__qtSan){e.preventDefault();e.stopImmediatePropagation();}});
+if(co){var c=document.getElementById("qtCho");if(c)c.hidden=false;}
+else if(g){g.hidden=false;if(b){b.disabled=true;b.setAttribute("data-cho","1");b.textContent="Đang tải…";}}}catch(e){}})();</script>
 <div class="shell" id="app" hidden>
   <nav class="side" aria-label="Quản trị">
     <button type="button" data-v="home" title="Tổng quan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg><span>Tổng quan</span></button>
@@ -483,14 +503,14 @@
 <div class="toast" id="toast" role="status"></div>
 <div id="printArea"></div>
 <!-- Đợt B: mã quản trị nằm ở các tệp riêng; core/qt-nap.js nạp từng phần (tab), phần lỗi không làm hỏng phần khác -->
-<script src="thu-vien/parser.js?v=20261221b"></script>
-<script src="thu-vien/hien-thi.js?v=20261221b"></script>
-<script src="thu-vien/xh.js?v=20261221b"></script>
-<script src="core/tro-ly.js?v=20261221b"></script>
-<script src="mod/trang-chu/tc-chung.js?v=20261221b"></script>
-<script src="nen_anh.js?v=18"></script>
-<script src="online.js?v=20261220a"></script>
-<script src="chat18_core.js?v=18"></script>
-<script type="module" src="core/qt-nap.js?v=20261221b"></script>
+<script src="thu-vien/parser.js?v=20261221b" defer></script>
+<script src="thu-vien/hien-thi.js?v=20261221b" defer></script>
+<script src="thu-vien/xh.js?v=20261221b" defer></script>
+<script src="core/tro-ly.js?v=20261221c" defer></script>
+<script src="mod/trang-chu/tc-chung.js?v=20261221b" defer></script>
+<script src="nen_anh.js?v=18" defer></script>
+<script src="online.js?v=20261221c" defer></script>
+<script src="chat18_core.js?v=18" defer></script>
+<script type="module" src="core/qt-nap.js?v=20261221c"></script>
 </body>
 </html>

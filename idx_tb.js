@@ -251,5 +251,33 @@
   window.hctpThongBao = { taiLai: function () { taiSau(0); }, loc: loc };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", batDau); else batDau();
 })();
-/* tách module B3: đăng ký với lõi (core/hctp.js); trang chưa có lõi thì bỏ qua */
-try { if (window.HCTP && typeof window.HCTP.dangKyModule === "function") window.HCTP.dangKyModule({ id: "thong-bao", ten: "Thông báo & bài đăng" }); } catch (e) {}
+/* Đăng ký với lõi (core/hctp.js) kèm mục hỏi đáp của module này (đợt C 21/12/2026, chuyển từ idx_faq18.js).
+   Sửa chức năng module này thì sửa luôn mục hỏi đáp ở đây; Trung tâm trợ giúp và Trợ lý tự học lại.
+   Lõi chưa sẵn (tệp nạp trước lõi) thì chờ sự kiện "hctp:da-nap" của nap.js rồi đăng ký. */
+(function () {
+  var M = { id: "thong-bao", ten: "Thông báo & bài đăng", faq: [
+    { h: "Em xem thông báo của thầy cô ở đâu?",
+      tu: "thong bao xem thong bao chuong khung thong bao ben phai thong bao lop thong bao chung ghim thong bao moi tin moi",
+      a: ["Trên máy tính, thông báo hiện ở khung bên phải trang chủ. Trên điện thoại, em bấm nút chuông 🔔 ở trên cùng (có số đỏ khi có thông báo mới).",
+          "Em thấy thông báo chung cho mọi người và thông báo riêng cho lớp của em. Thông báo được ghim 📌 luôn nằm trên cùng; thông báo hết hạn tự ẩn."] },
+    { h: "Em đọc bài đăng của thầy cô như thế nào?",
+      tu: "bai dang bai viet tin tuc xem chi tiet doc bai doc tiep anh bai viet",
+      a: ["Ở trang chủ, mỗi bài đăng là một thẻ có ảnh, tiêu đề và vài dòng tóm tắt.",
+          "Em bấm “XEM CHI TIẾT” để đọc toàn bài. Trên điện thoại, ảnh nằm trên, chữ nằm dưới."] },
+    { vai: "gv", h: "Thầy cô: đăng thông báo, ghim, gửi theo lớp?",
+      tu: "dang thong bao gui thong bao thong bao lop thong bao chung ghim het han bat tat khung thong bao",
+      a: ["Quản trị → “Thông báo & bài đăng”: gõ tiêu đề, nội dung; “Gửi cho” chọn Chung (mọi người) hoặc một lớp; tích Ghim nếu cần; chọn ngày hết hạn nếu muốn tự ẩn.",
+          "Học sinh thấy ở khung bên phải trang chủ (máy tính) hoặc nút chuông 🔔 (điện thoại). Quản trị bật tắt khung bằng ô “Hiện khung thông báo”."] },
+    { vai: "gv", h: "Thầy cô: đăng bài viết có ảnh lên trang chủ?",
+      tu: "dang bai viet bai bai dang anh tom tat xem chi tiet",
+      a: ["Quản trị → “Thông báo & bài đăng”, chọn loại Bài viết: gõ tiêu đề, tóm tắt, nội dung; chọn hoặc chụp ảnh (ảnh tự nén); bấm Đăng.",
+          "Trang chủ hiện thẻ ảnh bên trái, chữ bên phải với nút “XEM CHI TIẾT”."] }
+  ] };
+  function dk() { var H = window.HCTP; if (H && typeof H.dangKyModule === "function") { H.dangKyModule(M); return true; } return false; }
+  function duPhong() {
+    try { if (dk()) return; var H = (window.HCTP = window.HCTP || {}); H._faqTam = H._faqTam || {}; if (H._faqTam[M.id]) return; H._faqTam[M.id] = 1;
+      H.faqDs = H.faqDs || []; M.faq.forEach(function (x) { var y = {}; for (var k in x) y[k] = x[k]; y.module = M.id; H.faqDs.push(y); });
+      dispatchEvent(new CustomEvent("hctp:faq", { detail: { id: M.id } })); } catch (e) {}
+  }
+  try { if (!dk()) addEventListener("hctp:da-nap", duPhong, { once: true }); } catch (e) {}
+})();

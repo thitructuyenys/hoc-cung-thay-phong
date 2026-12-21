@@ -117,5 +117,24 @@
   setTimeout(function () { if (!ch) vao(); }, 1500);
   window.addEventListener("pagehide", roi);
 })();
-/* tách module B3: đăng ký với lõi (core/hctp.js); trang chưa có lõi thì bỏ qua */
-try { if (window.HCTP && typeof window.HCTP.dangKyModule === "function") window.HCTP.dangKyModule({ id: "dich-vu", ten: "Nén ảnh, người online" }); } catch (e) {}
+/* Đăng ký với lõi (core/hctp.js) kèm mục hỏi đáp của module này (đợt C 21/12/2026, chuyển từ idx_faq18.js).
+   Sửa chức năng module này thì sửa luôn mục hỏi đáp ở đây; Trung tâm trợ giúp và Trợ lý tự học lại.
+   Lõi chưa sẵn (tệp nạp trước lõi) thì chờ sự kiện "hctp:da-nap" của nap.js rồi đăng ký. */
+(function () {
+  var M = { id: "dich-vu", ten: "Nén ảnh, người online", faq: [
+    { h: "Gửi ảnh lên trang có tốn nhiều dung lượng không?",
+      tu: "nen anh tu dong anh nhe anh qua lon anh mo gui anh chup anh dien thoai dung luong",
+      a: ["Không. Ảnh em gửi (bài tự luận, tin nhắn) được nén ngay trên máy trước khi tải lên, thường chỉ còn vài trăm KB mà vẫn rõ chữ.",
+          "Em chụp thẳng, đủ sáng, không cần tự thu nhỏ ảnh."] },
+    { h: "Thầy cô có biết em đang online không?",
+      tu: "dang online ai dang online truc tuyen dang lam gi rieng tu",
+      a: ["Có. Thầy cô thấy danh sách người đang mở trang và việc đang làm (ví dụ đang làm một đề, đang chơi trò chơi) để hỗ trợ kịp lúc. Trang không lưu lại lịch sử này."] }
+  ] };
+  function dk() { var H = window.HCTP; if (H && typeof H.dangKyModule === "function") { H.dangKyModule(M); return true; } return false; }
+  function duPhong() {
+    try { if (dk()) return; var H = (window.HCTP = window.HCTP || {}); H._faqTam = H._faqTam || {}; if (H._faqTam[M.id]) return; H._faqTam[M.id] = 1;
+      H.faqDs = H.faqDs || []; M.faq.forEach(function (x) { var y = {}; for (var k in x) y[k] = x[k]; y.module = M.id; H.faqDs.push(y); });
+      dispatchEvent(new CustomEvent("hctp:faq", { detail: { id: M.id } })); } catch (e) {}
+  }
+  try { if (!dk()) addEventListener("hctp:da-nap", duPhong, { once: true }); } catch (e) {}
+})();
