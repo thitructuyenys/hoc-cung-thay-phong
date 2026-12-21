@@ -1,0 +1,68 @@
+name: Sắp xếp tệp đợt B
+# Chạy một lần: đổi tên các tệp vừa tải lên (upload-*) thành đúng tên, đúng thư mục module (đợt B 21/12/2026),
+# kiểm mã từng tệp trước khi đổi, rồi tự xóa tệp này. Không đụng tệp khác.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sap-xep-dot-b.yml']
+permissions:
+  contents: write
+concurrency:
+  group: sap-xep-dot-b
+  cancel-in-progress: false
+jobs:
+  sapxep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Đổi tên tệp
+        run: |
+          set -euo pipefail
+          chuyen() {
+            test -f "$1" || { echo "Thiếu $1"; exit 1; }
+            h=$(git hash-object "$1"); case "$h" in "$3"*) ;; *) echo "Sai mã $1 -> $2 ($h)"; exit 1;; esac
+            mkdir -p "$(dirname "$2")"
+            git mv -f "$1" "$2"
+          }
+          chuyen upload-05b0764eb692a400.js mod/thi/thi.js 31e866bb
+          chuyen upload-0f205f1217bc41e3.css mod/thong-bao/thong-bao.css 6c82e0dc
+          chuyen upload-17bcbf5e30a87f74.js mod/so-diem/qt.js ef45b8df
+          chuyen upload-2080382ada2523af.js mod/he-thong/qt-mon.js f4fabac7
+          chuyen upload-21033bd59bf3b57a.css mod/chat/chat.css 0fd43dc2
+          chuyen upload-23f35da19f7ff51b.js thu-vien/xh.js 2220cc18
+          chuyen upload-413c8d2e06a4056e.html quan-tri.html 1984d684
+          chuyen upload-420123fc5d5595fc.js core/ho-tro.js ab11dbf2
+          chuyen upload-4ac4068dbdac99cd.js mod/thong-bao/qt.js 4312d587
+          chuyen upload-4c3703e2ff0742a4.js core/tro-ly.js 1b40a5f8
+          chuyen upload-4f70ebd2774197b0.js mod/lop-hoc/qt.js 7307d827
+          chuyen upload-57455f238fb675c6.js mod/trang-chu/ket-noi.js 8bee321d
+          chuyen upload-5fbd22fc8aabda5a.js core/doi-mat-khau.js 6e0aadee
+          chuyen upload-610f6eb367606878.css mod/thi/thi.css f3a8990e
+          chuyen upload-6204d3fdd73d1b53.js mod/trang-chu/qt.js 5d19283a
+          chuyen upload-6308eb4b8a169964.js mod/trang-chu/trang-chu.js fcc568a3
+          chuyen upload-67df480abe6f5450.html thi.html 951a06db
+          chuyen upload-684f2386d62595ae.js mod/trang-chu/qt-bo-hinh.js 53924ead
+          chuyen upload-7080f91093719718.js core/khung.js 87637383
+          chuyen upload-70b99aafe5f282b0.js mod/he-thong/qt-nguoi-dung.js 09b01eac
+          chuyen upload-77ff217cc8d787b2.html index.html 41334ffb
+          chuyen upload-7c3d58ecde817a51.js mod/trang-chu/tc-chung.js b3c3e7f2
+          chuyen upload-897a41db2adbacd7.js core/qt-giao-dien.js 0674ecec
+          chuyen upload-900c68c26098d07f.css core/qt.css 50e7f755
+          chuyen upload-96e7d3b0b50315c9.js core/qt-khung.js 92aaa659
+          chuyen upload-9c347bc571d6f7f5.js core/qt-nap.js 45b391a8
+          chuyen upload-a368539e1a4e881d.js mod/chat/qt.js d64d64a8
+          chuyen upload-b9669b02e248b732.js mod/thi/qt-quan-ly.js 2fa7d2e2
+          chuyen upload-d007c04cf00f40b0.js mod/thi/qt-soan-de.js 93cc031a
+          chuyen upload-dbefb0d785ed2cb5.js mod/he-thong/qt-dung-luong.js 3bbd0f96
+          chuyen upload-e3934441896532c8.js thu-vien/hien-thi.js 9b841fc7
+          chuyen upload-e8805d4d8e499400.js mod/trang-chu/qt-dem-luot.js 3ac52aac
+          chuyen upload-f74310313b83948a.js thu-vien/parser.js 8ffd4020
+          chuyen upload-f8d1930f085e2e95.css mod/trang-chu/trang-chu.css 92ed9760
+          chuyen upload-fbf89cdb6efbeee3.css core/giao-dien.css 58bf6af2
+          chuyen upload-ff321abf9326c7ce.json phien.json 63068398
+          git rm -q .github/workflows/sap-xep-dot-b.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Đợt B: đưa 36 tệp vào thư mục module"
+          git push
