@@ -1,0 +1,44 @@
+name: Sắp xếp tệp đợt D
+# Chạy một lần: đổi tên các tệp vừa tải lên (upload-*) thành đúng tên, đúng thư mục module (đợt D 21/12/2026),
+# kiểm mã từng tệp trước khi đổi, rồi tự xóa tệp này. Không đụng tệp khác.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sap-xep-dot-d.yml']
+permissions:
+  contents: write
+concurrency:
+  group: sap-xep-dot-d
+  cancel-in-progress: false
+jobs:
+  sapxep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Đổi tên tệp
+        run: |
+          set -euo pipefail
+          chuyen() {
+            test -f "$1" || { echo "Thiếu $1"; exit 1; }
+            h=$(git hash-object "$1"); case "$h" in "$3"*) ;; *) echo "Sai mã $1 -> $2 ($h)"; exit 1;; esac
+            mkdir -p "$(dirname "$2")"
+            git mv -f "$1" "$2"
+          }
+          chuyen upload-dfdc82b2bd102f9a.js core/qt-khung.js 55294ea9
+          chuyen upload-a08219c3b65d9fd8.js core/qt-nap.js 9c0b44a4
+          chuyen upload-e61c6f10407bd589.css core/qt.css 279bfd39
+          chuyen upload-beecbd4c2c0c0c25.js core/tro-ly.js c9a9a587
+          chuyen upload-aa7c243d98785a62.js mod/lop-hoc/qt.js e15c0f67
+          chuyen upload-f8ceaae09a91a0bb.js mod/thi/qt-soan-de.js 4e2e7ca4
+          chuyen upload-cea325e19e4d7ee5.js mod/thong-bao/qt.js e7aff58e
+          chuyen upload-7ac7dbae4d28e3b6.js mod/trang-chu/qt-bo-hinh.js e2341480
+          chuyen upload-6848b6307c7b9073.js mod/trang-chu/qt.js 2c56b4a3
+          chuyen upload-937dbd53c7f7f12c.json phien.json 8aeccffc
+          chuyen upload-730c5324b0de89e4.html quan-tri.html a9068c8a
+          chuyen upload-8f471bc086d29f62.js sw.js cd6a8b3d
+          git rm -q .github/workflows/sap-xep-dot-d.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Đợt D: lưu xong báo rõ và tự thoát màn hình soạn (12 tệp)"
+          git push
