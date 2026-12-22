@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f5a3c">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="pwa/manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="pwa/upload-5f3e5a958323301e.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Thầy Phong">
+<script src="idx_pwa.js?v=20261221c" defer></script>
+<title>Quản trị đề thi · Học cùng thầy Phong</title><link rel="icon" type="image/svg+xml" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"%3E%3Crect x="2.25" y="2.25" width="59.5" height="59.5" rx="15" fill="%23f0f8f2" stroke="%23e9801a" stroke-width="2.5"/%3E%3Cpath d="M10 26Q21 22 31 27.5V52Q21 46.5 10 50Z" fill="%230f5a3c"/%3E%3Cpath d="M54 26Q43 22 33 27.5V52Q43 46.5 54 50Z" fill="%231a7a52"/%3E%3Cpath d="M14.5 32Q21 30.2 27 33M14.5 37.5Q21 35.7 27 38.5M37 33Q43 30.2 49.5 32M37 38.5Q43 35.7 49.5 37.5" stroke="%238cbea5" stroke-width="1.8" fill="none" stroke-linecap="round"/%3E%3Cpath d="M22 9.5L30 15 22 20.5" fill="none" stroke="%23e9801a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/%3E%3Crect x="33" y="17.2" width="10" height="3.8" rx="1.9" fill="%23e9801a"/%3E%3C/svg%3E'>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://qoigfrlxvkekimkkzydk.supabase.co" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm">
+<link rel="modulepreload" href="core/hctp.js?v=20261220a">
+<link rel="modulepreload" href="core/qt-nap.js?v=20261222h">
+<link rel="modulepreload" href="core/qt-khung.js?v=20261222f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('hctp-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<!-- đợt C: giao diện quản trị tách theo phần; giữ đúng thứ tự cũ -->
+<link rel="stylesheet" href="core/qt.css?v=20261222h">
+<link rel="stylesheet" href="mod/so-diem/qt.css?v=20261222h">
+<link rel="stylesheet" href="mod/chat/qt.css?v=20261221c">
+<link rel="stylesheet" href="core/qt-form.css?v=20261221c">
+<link rel="stylesheet" href="mod/lop-hoc/qt.css?v=20261222g">
+<link rel="stylesheet" href="mod/he-thong/qt-dung-luong.css?v=20261221c">
+<link rel="stylesheet" href="mod/thong-bao/qt.css?v=20261221c">
+<link rel="stylesheet" href="mod/trang-chu/qt-bo-hinh.css?v=20261222h">
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <a class="logo" href="./"><span class="logo-mark"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="2.25" y="2.25" width="59.5" height="59.5" rx="15" fill="#f0f8f2" stroke="#e9801a" stroke-width="2.5"/><path d="M10 26Q21 22 31 27.5V52Q21 46.5 10 50Z" fill="#0f5a3c"/><path d="M54 26Q43 22 33 27.5V52Q43 46.5 54 50Z" fill="#1a7a52"/><path d="M14.5 32Q21 30.2 27 33M14.5 37.5Q21 35.7 27 38.5M37 33Q43 30.2 49.5 32M37 38.5Q43 35.7 49.5 37.5" stroke="#8cbea5" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M22 9.5L30 15 22 20.5" fill="none" stroke="#e9801a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="33" y="17.2" width="10" height="3.8" rx="1.9" fill="#e9801a"/></svg></span><span>Học cùng thầy Phong</span></a>
+  <span class="pill o" style="background:rgba(255,255,255,.18);color:inherit">Quản trị</span>
+  <span class="sp"></span>
+  <span class="dongho" id="dongHo" role="timer" aria-live="off" title=""><span class="dh-ic" aria-hidden="true">🕒</span><b class="dh-gio">--:--</b><span class="dh-giay">:--</span><span class="dh-ngay"></span></span>
+  <a class="tbtn icb" href="./" title="Về trang chủ" aria-label="Về trang chủ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></a>
+  <button class="tbtn icb" type="button" id="chuongBtn" hidden title="Thông báo" aria-label="Thông báo" aria-haspopup="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="cnt-do" id="chuongN" hidden></span></button>
+  <button class="acc" type="button" id="accBtn" hidden aria-haspopup="menu" title="Tài khoản"><span class="av" id="accAv" aria-hidden="true">?</span><span class="acc-tx"><b id="accTen"></b><small id="accVt"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+  <span class="who" id="who" hidden></span>
+</div></header>
+
+<script>(function(){var e=document.getElementById("dongHo");if(!e)return;var g=e.querySelector(".dh-gio"),gs=e.querySelector(".dh-giay"),n=e.querySelector(".dh-ngay"),T=["CN","T2","T3","T4","T5","T6","T7"];function p(x){return(x<10?"0":"")+x}function ve(){var d=new Date();g.textContent=p(d.getHours())+":"+p(d.getMinutes());gs.textContent=":"+p(d.getSeconds());n.textContent=T[d.getDay()]+", "+p(d.getDate())+"/"+p(d.getMonth()+1);e.title="Hôm nay: "+["Chủ nhật","Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy"][d.getDay()]+", "+p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear()}ve();setInterval(ve,1000)})();</script>
+<!-- Cổng đăng nhập: thẻ bo góc giữa màn hình -->
+<section id="gate" hidden>
+  <div class="card gate">
+    <button class="gate-theme" type="button" id="gateTheme" aria-label="Bật chế độ tối" title="Bật chế độ tối"><span class="gt-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7z"/></svg></span><span class="gt-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></span></button>
+    <div class="gate-dau"><span class="logo-mark gate-logo"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="2.25" y="2.25" width="59.5" height="59.5" rx="15" fill="#f0f8f2" stroke="#e9801a" stroke-width="2.5"/><path d="M10 26Q21 22 31 27.5V52Q21 46.5 10 50Z" fill="#0f5a3c"/><path d="M54 26Q43 22 33 27.5V52Q43 46.5 54 50Z" fill="#1a7a52"/><path d="M14.5 32Q21 30.2 27 33M14.5 37.5Q21 35.7 27 38.5M37 33Q43 30.2 49.5 32M37 38.5Q43 35.7 49.5 37.5" stroke="#8cbea5" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M22 9.5L30 15 22 20.5" fill="none" stroke="#e9801a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="33" y="17.2" width="10" height="3.8" rx="1.9" fill="#e9801a"/></svg></span>
+      <h1 id="gateTitle">Đăng nhập quản trị</h1>
+      <p class="hint" id="gateText">Chỉ tài khoản giáo viên mới vào được trang này.</p>
+    </div>
+    <form id="fIn">
+      <div class="field gate-f"><label for="inEmail">Mã định danh hoặc tên đăng nhập</label>
+        <div class="gate-o"><span class="gate-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span><input class="inp" id="inEmail" name="email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Mã định danh, tên hoặc email" required></div></div>
+      <div class="field gate-f"><div class="gate-nhan"><label for="inPass">Mật khẩu</label><a href="#" id="gateQuen" class="gate-quen">Quên mật khẩu?</a></div>
+        <div class="gate-o"><span class="gate-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></span><input class="inp" id="inPass" name="password" type="password" autocomplete="current-password" placeholder="Mật khẩu của thầy cô" required><button class="gate-mat" type="button" id="gateMat" aria-label="Hiện mật khẩu" aria-pressed="false" title="Hiện mật khẩu"><span class="gm-hien"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="gm-an"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></span></button></div></div>
+      <button class="btn gate-nut" type="submit">Đăng nhập</button>
+    </form>
+    <p class="msg" id="gateMsg" aria-live="polite"></p>
+    <p class="gate-duoi">Chưa có tài khoản? <a href="./#dang-ky">Tạo tài khoản mới</a></p>
+    <button class="btn alt gate-out" type="button" id="gateOut">Đăng xuất để đổi tài khoản</button>
+  </div>
+</section>
+
+<div class="qt-cho" id="qtCho" hidden role="status" aria-live="polite"><span class="qt-cho-vong" aria-hidden="true"></span><span>Đang mở trang quản trị…</span></div>
+<script>/* đợt C: không bắt thầy cô chờ cả trang tải xong mới thấy ô đăng nhập */
+(function(){try{var co=!!localStorage.getItem("sb-qoigfrlxvkekimkkzydk-auth-token");var g=document.getElementById("gate"),f=document.getElementById("fIn"),b=f&&f.querySelector(".gate-nut");
+if(f)f.addEventListener("submit",function(e){if(!window.__qtSan){e.preventDefault();e.stopImmediatePropagation();}});
+if(co){var c=document.getElementById("qtCho");if(c)c.hidden=false;}
+else if(g){g.hidden=false;if(b){b.disabled=true;b.setAttribute("data-cho","1");b.textContent="Đang tải…";}}}catch(e){}})();</script>
+<div class="shell" id="app" hidden>
+  <nav class="side" aria-label="Quản trị">
+    <button type="button" data-v="home" title="Tổng quan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg><span>Tổng quan</span></button>
+    <button type="button" data-v="list" title="Danh sách đề"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h8"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>Đề thi</span></button>
+    <button type="button" data-v="new" title="Tạo đề mới"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg><span>Tạo đề</span></button>
+    <button type="button" data-v="bank" title="Ngân hàng câu hỏi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span>Ngân hàng</span></button>
+    <button type="button" data-v="live" title="Giám sát phòng thi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg><span>Giám sát</span></button>
+    <button type="button" data-v="grade" title="Bảng điểm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg><span>Bảng điểm</span></button>
+    <button type="button" data-v="sd" title="Sổ điểm theo TT22"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>Sổ điểm</span></button>
+    <button type="button" data-v="stats" title="Thống kê và phân tích"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Thống kê</span></button>
+    <button type="button" data-v="hs" title="Danh sách học sinh theo lớp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></svg><span>Lớp học</span></button>
+    <span class="side-sep chi-qt" hidden aria-hidden="true"></span>
+    <button type="button" data-v="users" class="chi-qt" hidden title="Người dùng và phân quyền"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Người dùng</span></button>
+    <button type="button" data-v="mon" class="chi-qt" hidden title="Môn học"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7M8 11h5"/></svg><span>Môn học</span></button>
+    <button type="button" data-v="tc" class="chi-qt" hidden title="Sửa bố cục trang chủ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/><path d="M15 3.5l2.5 2.5"/></svg><span>Sửa trang chủ</span></button>
+  </nav>
+
+  <main class="main">
+    <!-- Tổng quan -->
+    <section id="vHome" hidden>
+      <div class="hd-dau"><div><span class="eyebrow">Quản trị</span><h1 id="hdChao">Xin chào</h1><p class="hint" id="hdNgay"></p></div>
+        <div class="hd-so" id="hdSo" aria-live="polite"></div></div>
+      <h2 class="hd-nhom">Hay dùng</h2>
+      <div class="hd-luoi">
+      <a class="hd-the kv" href="#list"><span class="hd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h8"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></span><span class="hd-tx"><b>Đề thi</b><small>Xem, sửa, mở thi và trộn đề</small></span></a>
+      <a class="hd-the kx" href="#new"><span class="hd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg></span><span class="hd-tx"><b>Tạo đề mới</b><small>Soạn đề hoặc nhập từ Word, Excel, Azota</small></span></a>
+      <a class="hd-the kc" href="#bank"><span class="hd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></span><span class="hd-tx"><b>Ngân hàng câu hỏi</b><small>Kho câu hỏi theo chủ đề, bốc đề ngẫu nhiên</small></span></a>
+      <a class="hd-the kl" href="#grade"><span class="hd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></span><span class="hd-tx"><b>Bảng điểm</b><small>Xem điểm, chấm tự luận, in bài, xuất Excel</small></span></a>
+      <a class="hd-the kv" href="#sd"><span class="hd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span><span class="hd-tx"><b>Sổ điểm</b><small>Sổ điểm TT22 theo lớp, môn, học kỳ</small></span></a>
+      <a class="hd-the kv" href="#live"><span class="hd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg></span><span class="hd-tx"><b>Giám sát phòng thi</b><small>Theo dõi học sinh đang làm, trả lời tin nhắn</small></span></a>
+      <a class="hd-the kx" href="#hs"><span class="hd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></svg></span><span class="hd-tx"><b>Lớp học</b><small>Danh sách học sinh theo lớp, nhập file</small></span></a>
+      </div>
+      <h2 class="hd-nhom chi-qt" hidden>Quản lý</h2>
+      <div class="hd-luoi chi-qt" hidden>
+      <a class="hd-the kc" href="#users"><span class="hd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="hd-tx"><b>Người dùng &amp; phân quyền</b><small>Giáo viên, học sinh, khóa tài khoản, đặt lại mật khẩu</small></span></a>
+      <a class="hd-the kl" href="#mon"><span class="hd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7M8 11h5"/></svg></span><span class="hd-tx"><b>Môn học</b><small>Thêm môn, gán môn cho giáo viên</small></span></a>
+      <a class="hd-the kv" href="#tc"><span class="hd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/><path d="M15 3.5l2.5 2.5"/></svg></span><span class="hd-tx"><b>Sửa trang chủ</b><small>Bố cục, khối nội dung, chữ chạy</small></span></a>
+      </div>
+      <h2 class="hd-nhom">Tiện ích</h2>
+      <div class="hd-luoi">
+      <a class="hd-the kx" href="#stats"><span class="hd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span><span class="hd-tx"><b>Thống kê &amp; phân tích</b><small>Phổ điểm, câu sai nhiều, độ khó</small></span></a>
+      <a class="hd-the kc" href="thi.html"><span class="hd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><span class="hd-tx"><b>Trang thi của học sinh</b><small>Xem trang làm bài như học sinh</small></span></a>
+      <a class="hd-the kl" href="./"><span class="hd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span><span class="hd-tx"><b>Trang chủ</b><small>Về trang chủ của web</small></span></a>
+      <a href="#" class="dl-box chi-qt" hidden id="btnDL" role="button" title="Dung lượng và dọn dữ liệu"><span>💾 Dung lượng &amp; dọn dữ liệu</span><span class="dl-bar"><i id="dlI"></i></span><small id="dlT">Đang đọc...</small></a>
+      </div>
+    </section>
+
+    <!-- Sổ điểm -->
+    <section id="vSD" hidden></section>
+
+    <!-- Danh sách đề -->
+    <section id="vList" hidden>
+      <div class="head">
+        <div><span class="eyebrow">Quản trị</span><h1>Đề thi của thầy</h1></div>
+        <div class="row">
+          <input class="inp" id="qSearch" type="search" placeholder="Tìm đề..." style="width:200px" aria-label="Tìm đề">
+          <select class="inp" id="qMon" style="width:auto" aria-label="Lọc môn"><option value="">Mọi môn</option><option value="tin_hoc">Tin học</option><option value="toan">Toán</option></select>
+          <a class="btn alt" href="#hs" id="btnToHS" title="Lớp học → Danh sách học sinh">👥 Nhập danh sách lớp</a>
+          <button class="btn orange" type="button" id="btnNew">+ Tạo đề mới</button>
+        </div>
+      </div>
+      <div class="row" id="bulkBar" hidden style="margin-bottom:10px;align-items:center">
+        <b id="bulkN"></b>
+        <button class="btn danger sm" type="button" id="btnBulkDel">Xóa các đề đã chọn</button>
+        <button class="btn alt sm" type="button" id="btnBulkBo">Bỏ chọn</button>
+      </div>
+      <div class="tblwrap"><table>
+        <thead><tr><th style="width:34px"><input type="checkbox" id="chkAll" aria-label="Chọn tất cả đề đang hiện"></th><th>Tên đề</th><th>Môn · Lớp</th><th class="num">Số câu</th><th class="num">Thời gian</th><th>Lịch mở</th><th class="num" title="Tổng lượt làm, số em đang làm, số bài đã nộp">Lượt làm</th><th>Trạng thái</th><th></th></tr></thead>
+        <tbody id="deBody"></tbody>
+      </table></div>
+      <p class="msg" id="listMsg"></p>
+    </section>
+
+    <!-- Soạn đề -->
+    <section id="vEdit" hidden>
+      <div class="head">
+        <div><span class="eyebrow" id="editEyebrow">Tạo đề mới</span><h1 id="editTitle">Đề thi mới</h1></div>
+        <div class="row"><button class="btn danger sm" type="button" id="btnHuySoan" title="Thoát không soạn nữa (phím Esc)">✕ Hủy soạn</button><button class="btn alt sm" type="button" id="btnBackList">← Danh sách đề</button><a class="btn alt sm" id="btnPreview" target="_blank" rel="noopener" hidden>Xem như học sinh</a></div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:1.05rem;margin-bottom:12px">1. Thông tin đề</h2>
+        <div class="form">
+          <div class="field w4"><label for="fTieuDe">Tên đề</label><input class="inp" id="fTieuDe" maxlength="200" placeholder="Ví dụ: Kiểm tra giữa kì I Tin học 10"></div>
+          <div class="field w4"><label for="fMoTa">Mô tả / hướng dẫn (không bắt buộc)</label><input class="inp" id="fMoTa" maxlength="500"></div>
+          <div class="field"><label for="fMon">Môn</label><select class="inp" id="fMon"><option value="tin_hoc">Tin học</option><option value="toan">Toán</option></select></div>
+          <div class="field"><label for="fKhoi">Lớp</label><select class="inp" id="fKhoi"><option value="10">Lớp 10</option><option value="11">Lớp 11</option><option value="12">Lớp 12</option><option value="chung">Mọi lớp</option></select></div>
+          <div class="field"><label for="fPhut">Thời gian làm bài (phút)</label><input class="inp" id="fPhut" type="number" min="1" max="180" value="45"></div>
+          <div class="field"><label>Tổng điểm</label><div class="inp" id="fTong" style="font-weight:700" aria-live="polite">10</div></div>
+          <div class="field w2"><label for="fMoTu">Mở đề từ (bỏ trống = mở ngay)</label><input class="inp" id="fMoTu" type="datetime-local"></div>
+          <div class="field w2"><label for="fDongLuc">Đóng đề lúc (bỏ trống = không đóng)</label><input class="inp" id="fDongLuc" type="datetime-local"></div>
+          <div class="field w2"><label for="fRoi">Số lần rời trang cho phép trước khi tự nộp</label>
+            <input class="inp" id="fRoi" type="number" min="0" max="50" step="1" inputmode="numeric" value="3" placeholder="Để trống: không giới hạn" aria-describedby="fRoiGoiY"><span class="hint" id="fRoiGoiY" style="display:block;margin-top:4px">Mặc định 3 lần. Gõ 0 thì rời trang là nộp ngay; để trống thì không giới hạn, chỉ ghi lại.</span></div>
+          <div class="field w2"><label for="fNopSau">Được nộp sau bao nhiêu phút (để trống = nộp lúc nào cũng được)</label>
+            <input class="inp" id="fNopSau" type="number" min="1" max="600" step="1" inputmode="numeric" placeholder="Ví dụ: 30" aria-describedby="fNopSauGoiY"><span class="hint" id="fNopSauGoiY" style="display:block;margin-top:4px">Nút Nộp bài khóa và đếm ngược tới lúc được nộp. Hết giờ làm bài thì bài vẫn tự nộp.</span></div>
+          <div class="field w2" style="align-content:end;gap:8px">
+            <label class="chk"><input type="checkbox" id="fCongKhai" checked> Hiện đề cho học sinh</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:1.05rem;margin-bottom:12px">2. Cách thi</h2>
+        <div class="form">
+          <div class="field w2"><label for="fCheDo">Chế độ</label><select class="inp" id="fCheDo"><option value="thi">Thi / kiểm tra</option><option value="luyen_tap">Luyện tập: được làm lại, xem đáp án ngay</option></select></div>
+          <div class="field" id="wSoLan"><label for="fSoLan">Số lần được làm</label><input class="inp" id="fSoLan" type="number" min="1" max="100" step="1" placeholder="1"></div>
+          <div class="field"><label for="fMaDe">Số mã đề</label><select class="inp" id="fMaDe"><option value="0">Mỗi em một thứ tự riêng</option><option value="1">1 mã đề (cả lớp chung một đề đã trộn)</option><option value="2">2 mã đề</option><option value="3">3 mã đề</option><option value="4">4 mã đề</option><option value="6">6 mã đề</option><option value="8">8 mã đề</option><option value="12">12 mã đề</option><option value="24">24 mã đề</option></select></div>
+          <div class="field w2" style="gap:8px">
+            <label class="chk"><input type="checkbox" id="fTronCau"> Trộn thứ tự câu trong từng phần</label>
+            <label class="chk"><input type="checkbox" id="fTronDA"> Trộn thứ tự phương án A, B, C, D</label>
+          </div>
+          <div class="field w2" style="gap:8px">
+            <label class="chk"><input type="checkbox" id="fXemDA" checked> Cho học sinh xem đáp án sau khi nộp</label>
+            <label class="chk"><input type="checkbox" id="fSauDong"> Chỉ hiện đáp án khi đề đã đóng</label>
+            <label class="chk"><input type="checkbox" id="fTlRoi" checked> Khi mở lại riêng phần tự luận: rời trang không tính lỗi (chỉ ghi lại)</label>
+            <label class="chk"><input type="checkbox" id="fNopTn" checked> Đề có câu tự luận: cho học sinh nộp phần trắc nghiệm trước, rồi làm tiếp tự luận</label>
+          </div>
+          <div class="field w2"><label for="fMaPhong">Mã vào phòng thi (bỏ trống = không cần mã)</label>
+            <div class="row" style="flex-wrap:nowrap"><input class="inp" id="fMaPhong" maxlength="40" autocomplete="off" placeholder="Ví dụ: 482915"><button class="btn alt sm" type="button" id="btnMaPhong">Tạo mã</button></div></div>
+          <div class="field w2"><span class="hint" id="cachThiHint" style="align-self:end"></span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="head" style="margin-bottom:8px"><h2 style="font-size:1.05rem">3. Cấu trúc đề</h2><button class="btn alt sm" type="button" id="btnAddPart">+ Thêm phần</button></div>
+        <p class="hint" style="margin-bottom:10px">Mỗi phần một loại câu, thầy chọn phần nào cần có (trắc nghiệm, đúng sai, trả lời ngắn, tự luận). Nhập <b>số câu</b> và <b>điểm mỗi câu</b> (trắc nghiệm mặc định 0,25), điểm phần tự tính; sửa điểm phần thì điểm mỗi câu tự chia lại. Câu nào cần điểm khác thì đặt ở ô “Điểm câu này” của câu đó. Phần Đúng sai chấm theo số ý đúng (mặc định 1 ý 0,1 · 2 ý 0,25 · 3 ý 0,5 · 4 ý 1 điểm, tính theo tỉ lệ điểm câu).</p>
+        <div class="tblwrap" style="max-height:none"><table class="ptbl">
+          <thead><tr><th>Phần</th><th>Tên phần</th><th>Loại câu</th><th class="num">Số câu</th><th class="num">Điểm mỗi câu</th><th class="num">Điểm phần</th><th>Đúng sai: điểm khi đúng<br>1 / 2 / 3 / 4 ý (trên 1 điểm)</th><th>Đang có</th><th></th></tr></thead>
+          <tbody id="pBody"></tbody>
+        </table></div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:1.05rem;margin-bottom:4px">4. Nhập câu hỏi nhanh</h2>
+        <p class="hint" style="margin-bottom:10px">Nhận đủ 4 loại: trắc nghiệm nhiều lựa chọn, đúng sai, trả lời ngắn, tự luận. Đọc được đề trình bày theo <b>mẫu Azota</b> (PHẦN I, II, III, phương án A. B. C. D. trên một hoặc nhiều dòng, ý a) b) c) d)). Công thức toán gõ trong Word (Equation) được giữ nguyên.</p>
+        <div class="tabs" role="tablist">
+          <button class="tab" type="button" role="tab" data-imp="paste" aria-selected="true">Dán chữ</button>
+          <button class="tab" type="button" role="tab" data-imp="word" aria-selected="false">File Word (.docx)</button>
+          <button class="tab" type="button" role="tab" data-imp="excel" aria-selected="false">File Excel / CSV</button>
+        </div>
+        <div data-pane="paste">
+          <p class="hint">Chia phần bằng dòng “PHẦN I. ...”, “PHẦN II. Trắc nghiệm đúng sai”, “PHẦN III. Trả lời ngắn”, “PHẦN IV. Tự luận”. Đáp án đúng: <u>gạch chân</u> hoặc tô đỏ phương án (hoặc chữ cái A, B, C, D của nó), in đậm, hoặc dòng “Đáp án: B”. Câu đúng sai: gạch chân hoặc tô đỏ ý đúng, hoặc dòng “Đáp án: ĐĐSĐ”. Trả lời ngắn: dòng “Đáp án: ...”. Đoạn “Lời giải” sau câu được bỏ qua. Công thức viết $x^2$ hoặc dán từ Word.</p>
+          <div class="sample" id="sampleText"></div>
+          <div class="row" style="margin-bottom:8px"><button class="btn alt sm" type="button" id="btnCopySample">Chép mẫu</button><button class="btn alt sm" type="button" id="btnFillSample">Dán thử mẫu vào ô</button></div>
+          <div class="paste" id="pasteBox" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Ô dán đề" data-ph="Bấm vào đây rồi dán (Ctrl+V) đề thi..."></div>
+          <div class="row" style="margin-top:10px"><button class="btn sm" type="button" id="btnParsePaste">Đọc đề</button><button class="btn alt sm" type="button" id="btnClearPaste">Xóa ô</button></div>
+        </div>
+        <div data-pane="word" hidden>
+          <p class="hint">Chọn file .docx trình bày như mẫu bên “Dán chữ” hoặc theo mẫu Azota. Đáp án gạch chân, tô đỏ hoặc tô nền vàng đều nhận được. Công thức Equation trong Word được chuyển thành công thức trên web. File .doc cũ thì thầy mở bằng Word, lưu lại thành .docx.</p>
+          <div class="upl2 kt" data-kt="fileWord"><label class="upl"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="m7 9 5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Tải lên từ máy tính</span><input type="file" class="upl-in" id="fileWord" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-label="Tải lên file Word (.docx) từ máy tính"></label><p class="upl-hint">File Word .docx. Có thể kéo thả file vào đây.</p></div>
+        </div>
+        <div data-pane="excel" hidden>
+          <p class="hint">Mỗi dòng một câu, các cột: <b>STT, Phần, Loại, Mức độ, Chủ đề, Câu hỏi, A, B, C, D, Đáp án, Điểm, Hình</b>. Loại ghi TN, ĐS, TLN hoặc TL. Câu đúng sai: 4 ý ở cột A–D, đáp án ghi ĐĐSĐ. Trả lời ngắn: đáp án ở cột Đáp án, nhiều đáp án chấp nhận cách nhau dấu ;. Tự luận: hướng dẫn chấm ở cột Đáp án.</p>
+          <div class="row" style="margin-bottom:10px"><button class="btn alt sm" type="button" id="btnTplXlsx">Tải file mẫu Excel</button><button class="btn alt sm" type="button" id="btnTplCsv">Tải file mẫu CSV</button></div>
+          <div class="upl2 kt" data-kt="fileExcel"><label class="upl"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="m7 9 5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Tải lên từ máy tính</span><input type="file" class="upl-in" id="fileExcel" accept=".xlsx,.xls,.csv" aria-label="Tải lên file Excel hoặc CSV từ máy tính"></label><p class="upl-hint">File Excel .xlsx, .xls hoặc .csv. Có thể kéo thả file vào đây.</p></div>
+        </div>
+        <div class="prev" id="impPrev" hidden>
+          <p id="impSum" style="font-weight:700"></p>
+          <ul id="impErr" style="color:var(--bad);font-size:.9rem;padding-left:20px"></ul>
+          <div class="row"><button class="btn sm" type="button" id="btnImpAdd">Thêm vào đề</button><button class="btn orange sm" type="button" id="btnImpReplace">Thay toàn bộ câu hỏi và cấu trúc</button><button class="btn alt sm" type="button" id="btnImpCancel">Bỏ</button></div>
+        </div>
+        <p class="msg" id="impMsg"></p>
+      </div>
+
+      <div class="card">
+        <div class="head" style="margin-bottom:10px"><h2 style="font-size:1.05rem">5. Câu hỏi (<span id="qCount">0</span>)</h2>
+          <div class="row"><button class="btn alt sm" type="button" id="btnFromBank">Lấy từ ngân hàng</button><button class="btn alt sm" type="button" id="btnToBank">Đưa vào ngân hàng</button></div></div>
+        <p class="hint" style="margin-bottom:8px">Bấm vào ô chữ để soạn. Thanh công cụ có in đậm, chỉ số trên dưới, mã lệnh, danh sách và nút <b>∑ Công thức</b> (hoặc Ctrl+M) để gõ công thức toán trực quan.</p>
+        <div id="qEditor"></div>
+      </div>
+
+      <div class="savebar">
+        <button class="btn" type="button" id="btnSave">Lưu đề</button>
+        <button class="btn alt sm" type="button" id="btnHuySoan2">✕ Hủy soạn</button>
+        <span class="msg" id="saveMsg" style="margin:0"></span>
+        <span class="sp"></span>
+        <button class="btn danger sm" type="button" id="btnDelDe" hidden>Xóa đề</button>
+      </div>
+    </section>
+
+    <!-- Ngân hàng -->
+    <section id="vBank" hidden>
+      <div class="head">
+        <div><span class="eyebrow">Đề thi</span><h1>Ngân hàng câu hỏi</h1></div>
+        <div class="row">
+          <input class="inp" id="bSearch" type="search" placeholder="Tìm nội dung..." style="width:190px" aria-label="Tìm câu">
+          <select class="inp" id="bMon" style="width:auto" aria-label="Lọc môn"><option value="">Mọi môn</option><option value="tin_hoc">Tin học</option><option value="toan">Toán</option></select>
+          <select class="inp" id="bKhoi" style="width:auto" aria-label="Lọc lớp"><option value="">Mọi lớp</option><option value="10">Lớp 10</option><option value="11">Lớp 11</option><option value="12">Lớp 12</option><option value="chung">Chung</option></select>
+          <select class="inp" id="bLoai" style="width:auto" aria-label="Lọc loại"></select>
+          <select class="inp" id="bMuc" style="width:auto" aria-label="Lọc mức độ"></select>
+          <select class="inp" id="bChuDe" style="width:auto;max-width:180px" aria-label="Lọc chủ đề"></select>
+          <button class="btn alt" type="button" id="btnBankImp">⬆ Nhập câu hỏi theo chủ đề</button>
+          <button class="btn orange" type="button" id="btnBankNew">+ Thêm câu</button>
+        </div>
+      </div>
+      <div class="kpis" id="bKpi"></div>
+      <div class="nh-wrap">
+        <aside class="nh-cay" id="bCay" aria-label="Thư mục chủ đề"></aside>
+        <div class="nh-main">
+          <div class="row nh-bar" id="bChon" hidden></div>
+          <div class="tblwrap"><table>
+            <thead><tr><th><input type="checkbox" id="bAll" aria-label="Chọn tất cả câu đang lọc"></th><th>Loại</th><th>Mức độ</th><th>Chủ đề</th><th>Nội dung</th><th>Đã dùng</th><th>Môn · Lớp</th><th></th></tr></thead>
+            <tbody id="bBody"></tbody>
+          </table></div>
+          <p class="msg" id="bMsg"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Giám sát -->
+    <section id="vLive" hidden>
+      <div class="head">
+        <div><span class="eyebrow">Kết quả</span><h1>Giám sát phòng thi</h1></div>
+        <div class="row">
+          <select class="inp" id="lDe" style="width:auto;max-width:320px" aria-label="Chọn đề"></select>
+          <select class="inp" id="lLop" style="width:auto" aria-label="Lọc lớp"><option value="">Mọi lớp</option></select>
+          <span class="pill m" id="lConn">Đang kết nối...</span>
+        </div>
+      </div>
+      <p class="hint" style="margin-bottom:10px">Cập nhật trực tiếp khi học sinh trả lời, rời trang hoặc nộp bài. Máy em nào im lặng quá 90 giây (mất mạng, tắt máy) hiện chấm đỏ; khi có mạng lại bài làm được nối tiếp. Học sinh bấm "Hỏi giáo viên" khi gặp trục trặc, tin nhắn hiện ở nút 💬.</p>
+      <div class="kpis" id="lKpi"></div>
+      <div class="tblwrap"><table>
+        <thead><tr><th>#</th><th>Họ và tên</th><th>Lớp</th><th>Trạng thái</th><th class="num">Đã làm</th><th class="num">Rời trang</th><th>Còn lại</th><th>Tín hiệu cuối</th><th></th></tr></thead>
+        <tbody id="lBody"></tbody>
+      </table></div>
+      <p class="msg" id="lMsg"></p>
+    </section>
+
+    <!-- Bảng điểm -->
+    <section id="vGrade" hidden>
+      <div class="head">
+        <div><span class="eyebrow">Kết quả</span><h1>Bảng điểm</h1></div>
+        <div class="row">
+          <select class="inp" id="gMon" style="width:auto" aria-label="Lọc theo môn"><option value="">Mọi môn</option></select>
+          <select class="inp" id="gDe" style="width:auto;max-width:320px" aria-label="Chọn đề"></select>
+          <select class="inp" id="gLop" style="width:auto" aria-label="Lọc lớp"><option value="">Mọi lớp</option></select>
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:12px">
+        <button class="btn orange sm" type="button" id="btnChamTL" hidden>Chấm tự luận</button>
+        <button class="btn alt sm" type="button" id="btnRegrade">Chấm lại theo đáp án hiện tại</button>
+        <button class="btn alt sm" type="button" id="btnExport">Xuất Excel</button>
+        <button class="btn alt sm" type="button" id="btnPrintAll">In phiếu bài làm (lớp đang lọc)</button>
+        <button class="btn alt sm" type="button" id="btnReloadG">Tải lại</button>
+        
+        <label class="hint" style="display:inline-flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="gCongBo"> Học sinh đã nộp bài xem được xếp hạng ngay (nếu tắt: hiện khi đề đóng)</label>
+        <span class="hint">Sửa điểm hoặc ghi chú rồi bấm ra ngoài ô là tự lưu. Bấm ⋯ cuối dòng hoặc chuột phải vào dòng để chấm, sửa điểm câu, in, mở lại bài.</span>
+      </div>
+      <div class="tblwrap"><table>
+        <thead id="gHead"></thead>
+        <tbody id="gBody"></tbody>
+      </table></div>
+      <p class="msg" id="gMsg"></p>
+    </section>
+
+    <!-- Thống kê -->
+    <section id="vStats" hidden>
+      <div class="head">
+        <div><span class="eyebrow">Kết quả</span><h1>Thống kê &amp; phân tích câu hỏi</h1></div>
+        <div class="row"><select class="inp" id="sDe" style="width:auto;max-width:320px" aria-label="Chọn đề"></select>
+          <select class="inp" id="sLop" style="width:auto" aria-label="Lọc lớp"><option value="">Mọi lớp</option></select></div>
+      </div>
+      <div class="kpis" id="sKpi"></div>
+      <div class="card" id="sPartCard"><h2 style="font-size:1.05rem;margin-bottom:8px">Điểm trung bình từng phần</h2><div id="sPart"></div></div>
+      <div class="card" id="sHardCard"><h2 style="font-size:1.05rem;margin-bottom:6px">Câu học sinh làm kém nhất</h2><p class="hint" style="margin-bottom:8px">Gợi ý để thầy ôn lại trên lớp: phương án sai được chọn nhiều nhất cho biết học sinh hay nhầm ở đâu.</p><ol id="sHard" style="margin:0;padding-left:22px"></ol></div>
+      <div class="card"><h2 style="font-size:1.05rem">Phổ điểm</h2><div class="hist" id="sHist"></div></div>
+      <div class="card"><h2 style="font-size:1.05rem;margin-bottom:6px">Phân tích từng câu</h2>
+        <p class="hint" style="margin-bottom:10px"><b>Độ khó</b> = tỉ lệ điểm đạt được (trên 70% dễ, 30–70% vừa, dưới 30% khó). <b>Độ phân biệt</b> so 27% em điểm cao nhất với 27% em thấp nhất: từ 0,4 tốt, 0,2–0,4 được, dưới 0,2 nên xem lại câu. <b>Phương án nhiễu kém</b> là phương án sai gần như không ai chọn (dưới 5%).</p>
+        <div class="tblwrap" style="max-height:none"><table><thead><tr><th>Câu</th><th>Mức độ</th><th>Nội dung</th><th>Đáp án</th><th>Học sinh trả lời</th><th class="num">Đạt</th><th>Độ khó</th><th>Phân biệt</th><th>Nhận xét</th></tr></thead><tbody id="sQ"></tbody></table></div></div>
+      <p class="msg" id="sMsg"></p>
+    </section>
+    <!-- Danh sách học sinh -->
+    <section id="vHS" hidden>
+      <div class="head">
+        <div><span class="eyebrow">Lớp học</span><h1>Lớp học &amp; học sinh</h1></div>
+        <div class="row">
+          <button class="btn" type="button" id="hsThemLop">➕ Thêm lớp mới</button>
+          <select class="inp" id="hsLop" style="width:auto" aria-label="Chọn lớp" hidden><option value="">Mọi lớp</option></select>
+          <select class="inp" id="hsDe" style="width:auto;max-width:300px" aria-label="Đối chiếu bài làm với đề" hidden><option value="">Không đối chiếu đề</option></select>
+        </div>
+      </div>
+      <div class="row" id="hsTabs" style="margin-bottom:12px">
+        <button class="btn sm" type="button" data-t="lop" aria-pressed="true">🏫 Lớp học</button>
+        <button class="btn alt sm" type="button" data-t="ds" aria-pressed="false">📋 Danh sách lớp</button>
+        <button class="btn alt sm" type="button" data-t="tk" aria-pressed="false">🔑 Tài khoản học sinh</button>
+      </div>
+      <div id="hsLopHoc">
+        <div class="lop-khach" role="note"><b>🎒 Học sinh chưa có lớp là khách vãn lai.</b> Các em vẫn làm bài, chơi trò chơi và xem điểm của mình, nhưng điểm <b>không vào Sổ điểm</b>. Khi thầy cô xếp em vào lớp, điểm của em được đưa vào Sổ điểm của lớp đó.</div>
+        <div class="fm lop-v2" id="lopFm">
+          <div class="fm-hd"><span class="fm-ic" aria-hidden="true">🏫</span><h2>Các lớp</h2><button class="btn sm" type="button" id="lopMoTao">➕ Tạo lớp mới</button></div>
+          <div class="fm-than lop-loc">
+            <div class="lop-so" id="lopTong">Đang tải danh sách lớp...</div>
+            <input class="inp" id="lopTimLop" type="search" placeholder="Tìm lớp, ví dụ 10A" aria-label="Tìm lớp">
+          </div>
+          <div class="lop-luoi" id="lopLuoi"></div>
+        </div>
+        <section class="fm lop-ct" id="lopCt" hidden aria-labelledby="lopCtTen"></section>
+      </div>
+      <div id="hsDS" hidden>
+      <div class="row" style="margin-bottom:10px">
+        <span class="upl2 sm kt" data-kt="hsFile"><label class="upl"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="m7 9 5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Tải lên danh sách từ máy tính</span><input type="file" class="upl-in" id="hsFile" accept=".xlsx,.xls,.csv" aria-label="Tải lên danh sách học sinh (Excel hoặc CSV) từ máy tính"></label></span>
+        <button class="btn alt sm" type="button" id="hsMau">Tải file mẫu</button>
+        <button class="btn alt sm" type="button" id="hsThem">+ Thêm học sinh</button>
+        <button class="btn alt sm" type="button" id="hsGhep">Cập nhật họ tên, lớp cho tài khoản</button>
+        <button class="btn alt sm" type="button" id="hsXuat">Xuất Excel</button>
+        <button class="btn danger sm" type="button" id="hsXoaLop" hidden>Xóa danh sách lớp này</button>
+      </div>
+      <p class="hint" style="margin:0 0 12px"><b>Danh sách lớp</b> là danh sách họ tên theo sổ của trường (dùng cho Sổ điểm và đối chiếu bài làm). Tải lên file Excel/CSV gồm các cột <b>STT, Họ và tên, Lớp, Email, Ngày sinh</b> (mỗi lớp một file hoặc nhiều lớp chung một file; thiếu cột Lớp thì trang hỏi tên lớp). Lớp nào chưa có trong mục Lớp học thì trang tự tạo tên lớp. Học sinh tự đăng ký bằng đúng email trong danh sách sẽ được lấy họ tên, lớp theo danh sách của thầy.</p>
+      <div class="tblwrap"><table>
+        <thead id="hsHead"></thead>
+        <tbody id="hsBody"></tbody>
+      </table></div>
+      <p class="msg" id="hsMsg"></p>
+      </div>
+      <div id="hsTK" hidden>
+        <div class="row" style="margin-bottom:10px">
+          <button class="btn sm" type="button" id="tkThemBtn" aria-expanded="false" aria-controls="tkThem">➕ Thêm học sinh</button>
+          <select class="inp" id="tkLop" style="width:auto" aria-label="Chọn lớp"><option value="">Mọi lớp</option></select>
+          <input class="inp" id="tkTim" type="search" placeholder="Tìm tên hoặc email" aria-label="Tìm học sinh" style="width:auto;min-width:200px">
+          <button class="btn alt sm" type="button" id="tkDatLai" disabled>🔑 Đặt lại mật khẩu</button>
+          <button class="btn danger sm chi-qt" hidden type="button" id="tkXoa" disabled>🗑 Xóa tài khoản</button>
+        </div>
+        <div id="tkThem" hidden></div>
+        <p class="hint" style="margin:0 0 12px"><b>➕ Thêm học sinh</b> tạo tài khoản ngay, mật khẩu đầu là <b>123456</b>. Đánh dấu ô vuông để chọn nhiều em (hoặc cả lớp) rồi bấm nút phía trên. <b>Đặt lại mật khẩu</b> đưa về <b>123456</b>, lần đăng nhập sau học sinh phải đặt mật khẩu mới. <b>Xóa tài khoản</b> xóa luôn bài làm của em đó.</p>
+        <div class="tblwrap"><table>
+          <thead id="tkHead"></thead>
+          <tbody id="tkBody"></tbody>
+        </table></div>
+        <p class="msg" id="tkMsg"></p>
+      </div>
+    </section>
+
+    <!-- Trang chủ (việc 13) -->
+    <section id="vTC" hidden>
+      <div class="head">
+        <div><span class="eyebrow">Hệ thống</span><h1>🏠 Trang chủ <span class="pill" id="tcTrang">Đã lưu</span></h1></div>
+        <div class="row tc-nut">
+          <button class="btn alt" type="button" id="tcXem">👁 Xem trước</button>
+          <button class="btn alt" type="button" id="tcBo">Bỏ thay đổi</button>
+          <button class="btn danger" type="button" id="tcMacDinh">Khôi phục mặc định</button>
+          <button class="btn" type="button" id="tcLuu">Lưu</button>
+        </div>
+      </div>
+      <p class="hint" style="margin:0 0 12px">Sửa xong bấm 👁 Xem trước để mở trang chủ ở tab mới. Tab đó tự cập nhật khi thầy sửa tiếp. Học sinh chỉ thấy thay đổi sau khi thầy bấm Lưu.</p>
+      <p class="msg" id="tcMsg"></p>
+      <div id="tcWrap"></div>
+    </section>
+
+    <!-- Môn học -->
+    <section id="vMon" hidden>
+      <div class="head">
+        <div><span class="eyebrow">Hệ thống</span><h1>Môn học</h1></div>
+      </div>
+      <form class="row mon-them" id="monForm" autocomplete="off">
+        <input class="inp" id="monTen" maxlength="60" placeholder="Tên môn mới, ví dụ: Vật lí" aria-label="Tên môn mới" style="width:auto;min-width:240px">
+        <button class="btn" type="submit">+ Thêm môn</button>
+      </form>
+      <p class="hint" style="margin:8px 0 12px">Môn ở đây hiện trong ô chọn môn khi soạn đề, ở ngân hàng câu hỏi và ở trang thi của học sinh. Dùng ↑ ↓ để đổi thứ tự. Môn đã có đề hoặc câu trong ngân hàng thì chỉ đổi tên được, không xóa được.</p>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Thứ tự</th><th>Tên môn</th><th>Mã</th><th class="num">Số đề</th><th class="num">Câu trong ngân hàng</th><th></th></tr></thead>
+        <tbody id="monBody"></tbody>
+      </table></div>
+      <p class="msg" id="monMsg"></p>
+    </section>
+
+    <!-- Người dùng -->
+    <section id="vUsers" hidden>
+      <div class="head">
+        <div><span class="eyebrow">Hệ thống</span><h1>Người dùng &amp; phân quyền</h1></div>
+        <div class="row">
+          <input class="inp" id="ndTim" type="search" placeholder="Tìm tên, email, lớp" aria-label="Tìm người dùng" style="width:auto;min-width:200px">
+          <select class="inp" id="ndLoc" style="width:auto" aria-label="Lọc theo vai trò"><option value="">Mọi vai trò</option><option value="quan_tri">Quản trị</option><option value="giao_vien">Giáo viên</option><option value="hoc_sinh">Học sinh</option><option value="khoa">Đang bị khóa</option></select>
+          <label class="hint" style="display:inline-flex;align-items:center;gap:6px">Không hoạt động trên <input class="inp" id="ndNgay" type="number" min="1" placeholder="N" aria-label="Lọc người không hoạt động trên số ngày" style="width:72px"> ngày</label>
+        </div>
+      </div>
+      <div class="nd-gioi">
+        <div><b>🛡 Quản trị</b><span>Toàn quyền: thấy mọi đề, mọi lớp, phân quyền, dọn dữ liệu, sửa trang chủ.</span></div>
+        <div><b>👩‍🏫 Giáo viên</b><span>Soạn đề, ngân hàng câu, lớp và bảng điểm của riêng mình.</span></div>
+        <div><b>🎒 Học sinh</b><span>Chỉ làm bài thi và xem kết quả của mình.</span></div>
+      </div>
+      <p class="hint" style="margin:0 0 12px">Bấm <b>➕ Thêm người dùng</b> để tạo tài khoản học sinh hoặc giáo viên ngay tại đây (mật khẩu đầu <b>123456</b>, lần đầu đăng nhập phải đổi). Người tự đăng ký ở Trang chủ thì thầy tìm tên ở đây và bấm <b>Vai trò → Giáo viên</b> nếu cần. <b>Khóa</b> làm tài khoản đăng xuất ngay và không đăng nhập được nữa cho tới khi mở khóa; dữ liệu vẫn giữ nguyên.</p>
+      <div class="card nd-tx" id="ndTuXoa"></div>
+      <div class="row" style="justify-content:space-between;align-items:center;margin:0 0 8px;gap:8px;flex-wrap:wrap">
+        <p class="hint" style="margin:0">Tích chọn người rồi bấm <b>Đặt lại mật khẩu</b> (chỉ tài khoản học sinh) hoặc <b>Xóa người dùng</b>. Không xóa được tài khoản Quản trị và tài khoản của chính thầy.</p>
+        <div class="row" style="gap:8px"><button class="btn sm" id="ndThemBtn" type="button" aria-expanded="false" aria-controls="ndThem">➕ Thêm người dùng</button><button class="btn alt sm" id="ndXuat" type="button">⬇ Xuất Excel</button><button class="btn alt sm" id="ndDatLai" type="button" disabled title="Chỉ đặt lại cho tài khoản học sinh đã chọn">🔑 Đặt lại mật khẩu</button><button class="btn danger sm" id="ndXoa" type="button" disabled>🗑 Xóa người dùng</button></div>
+      </div>
+      <div id="ndThem" hidden></div>
+      <div class="tblwrap"><table>
+        <thead><tr><th><input type="checkbox" id="ndChonHet" aria-label="Chọn tất cả người đang hiện"></th><th>Họ và tên</th><th>Email</th><th>Lớp</th><th>Vai trò</th><th class="num">Đề</th><th class="num">Bài đã nộp</th><th>Hoạt động lần cuối</th><th></th></tr></thead>
+        <tbody id="ndBody"></tbody>
+      </table></div>
+      <p class="msg" id="ndMsg"></p>
+      <details class="nd-nk"><summary>📜 Nhật ký xóa tài khoản</summary><div id="ndNhatKy"></div></details>
+    </section>
+  </main>
+</div>
+
+<div class="back" id="dlgBack" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+  <div class="card dlg"><h2 id="dlgTitle"></h2><div id="dlgBody"></div><div class="row" style="justify-content:flex-end;margin-top:14px" id="dlgBtns"></div></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div id="printArea"></div>
+<!-- Đợt B: mã quản trị nằm ở các tệp riêng; core/qt-nap.js nạp từng phần (tab), phần lỗi không làm hỏng phần khác -->
+<script src="thu-vien/parser.js?v=20261222f" defer></script>
+<script src="thu-vien/hien-thi.js?v=20261221b" defer></script>
+<script src="thu-vien/xh.js?v=20261221b" defer></script>
+<script src="core/tro-ly.js?v=20261222h" defer></script>
+<script src="mod/trang-chu/tc-chung.js?v=20261221b" defer></script>
+<script src="nen_anh.js?v=18" defer></script>
+<script src="online.js?v=20261221c" defer></script>
+<script src="core/online-cham.js?v=20261222g" defer></script>
+<script src="chat18_core.js?v=20261222f" defer></script>
+<script type="module" src="core/qt-nap.js?v=20261222h"></script>
+</body>
+</html>
