@@ -49,7 +49,7 @@ function bhDung() {
   loc.value = BH.loc; loc.addEventListener("change", () => { BH.loc = loc.value; bhVe(); });
   hang.append(loc, QT.el("span", "sp"), QT.btn("➕ Thêm mục mới", "btn sm", () => bhMo(null)));
   const m = QT.el("span", "msg"); m.id = "bhMsg";
-  than.append(QT.el("p", "hint", "Đây là các thẻ ở mục Vừa học vừa chơi và Bài giảng trên trang chủ. Bấm ✏️ để sửa tên, mô tả, liên kết, ẩn hiện hoặc đổi hình. Mỗi mục lưu ngay, không cần bấm Lưu trang chủ."), hang, m);
+  than.append(QT.el("p", "hint bh-ca-khu", "Muốn ẩn cả khu Vừa học vừa chơi: ở phần “Bố cục” phía trên, bỏ tích khối “Vừa học vừa chơi (trò chơi)” rồi bấm Lưu. Muốn ẩn một trò: bấm “🙈 Ẩn” ở dòng của trò đó."), QT.el("p", "hint", "Đây là các thẻ ở mục Vừa học vừa chơi và Bài giảng trên trang chủ. Bấm ✏️ để sửa tên, mô tả, liên kết, ẩn hiện hoặc đổi hình. Mỗi mục lưu ngay, không cần bấm Lưu trang chủ."), hang, m);
   const ds = QT.el("div", "bh-ds"); ds.id = "bhDs";
   k.append(than, ds);
   return k;
@@ -84,9 +84,20 @@ function bhVe() {
     const fi = QT.el("input"); fi.type = "file"; fi.accept = "image/*"; fi.hidden = true;
     const lh = QT.el("label", "btn alt sm", "🖼 Đổi hình"); lh.title = "Đổi hình của " + (x.tieu_de || "mục này"); lh.appendChild(fi);
     fi.addEventListener("change", async () => { const f = fi.files[0]; fi.value = ""; if (f) bhDoiHinh(x, f); });
-    nut.append(lh, QT.btn("✏️", "btn alt sm", () => bhMo(x.id), "Sửa " + (x.tieu_de || "mục này")), QT.btn("🗑", "btn danger sm", () => bhXoa(x), "Xóa " + (x.tieu_de || "mục này")));
+    const bAn = QT.btn(x.cong_khai ? "🙈 Ẩn" : "👁 Hiện", "btn alt sm bh-an", () => bhAnHien(x, bAn), (x.cong_khai ? "Ẩn " : "Hiện ") + (x.tieu_de || "mục này") + " trên trang chủ");
+    bAn.setAttribute("aria-pressed", x.cong_khai ? "false" : "true"); d.classList.toggle("bh-tat", !x.cong_khai);
+    nut.append(bAn, lh, QT.btn("✏️", "btn alt sm", () => bhMo(x.id), "Sửa " + (x.tieu_de || "mục này")), QT.btn("🗑", "btn danger sm", () => bhXoa(x), "Xóa " + (x.tieu_de || "mục này")));
     d.append(hinh, nd, nut); ds.appendChild(d);
   });
+}
+async function bhAnHien(x, b) {
+  const moi = !x.cong_khai; b.disabled = true;
+  const r = await QT.sb.from("bai_hoc").update({ cong_khai: moi }).eq("id", x.id).select("id");
+  b.disabled = false;
+  if (r.error) return QT.toast("Chưa đổi được: " + QT.viErr(r.error));
+  if (!r.data || !r.data.length) return QT.toast("Chưa đổi được: thầy không có quyền sửa mục này.");
+  x.cong_khai = moi; bhVe();
+  QT.toast((moi ? "Đã hiện “" : "Đã ẩn “") + (x.tieu_de || "mục này") + (moi ? "” trên trang chủ." : "” khỏi trang chủ. Học sinh không thấy thẻ này nữa."));
 }
 function bhMo(id) { BH.sua = id === null ? "moi" : id; bhVe(); setTimeout(() => { const f = document.querySelector("#bhDs .bh-form input"); if (f) f.focus(); }, 30); }
 function bhForm(x) {
@@ -153,6 +164,9 @@ async function bhXoa(x) {
 /* Trợ lý trang quản trị: mục hỏi đáp của phần này (chuyển từ core/tro-ly.js, đợt C 21/12/2026).
    Sửa chức năng phần này thì sửa luôn mục hỏi đáp ở đây để Trợ lý trả lời đúng. */
 try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.them([
+    { t: "Ẩn hoặc hiện trò chơi trên trang chủ", go: "tc",
+      k: "an tro choi hien tro choi an game hien game tat game tren trang chu khong hien thi tro choi an khu vua hoc vua choi an bai giang an hien",
+      b: "Chỉ quản trị, ở tab “Trang chủ”:\n• Ẩn hoặc hiện một trò: kéo xuống thẻ “🎮 Trò chơi và bài giảng ở trang chủ”, bấm “🙈 Ẩn” (hoặc “👁 Hiện”) ở dòng của trò đó. Đổi ngay, không cần bấm Lưu. Dòng đang ẩn hiện mờ.\n• Ẩn cả khu Vừa học vừa chơi: ở phần “Bố cục”, bỏ tích khối “Vừa học vừa chơi (trò chơi)” rồi bấm Lưu. Tích lại để hiện.\nTrò bị ẩn không hiện trên trang chủ cho học sinh. Trang trò chơi /tro-choi/ và phòng thầy mở vẫn dùng bình thường." },
     { t: "Hình và thông tin thẻ trò chơi trên trang chủ", go: "tc",
       k: "hinh tro choi anh tro choi doi hinh the tro choi anh the hinh the game sua tro choi them tro choi xoa tro choi an tro choi vua hoc vua choi bai giang trang chu sua bai giang lien ket choi ngay",
       b: "Chỉ quản trị: mở tab “Trang chủ”, kéo xuống thẻ “🎮 Trò chơi và bài giảng ở trang chủ”:\n1. Ô lọc chọn Trò chơi, Bài giảng hoặc Tất cả.\n2. Bấm “🖼 Đổi hình” ở dòng trò chơi, chọn ảnh: ảnh tự thu về khung 16:9 (480×270) và lưu ngay.\n3. Bấm ✏️ để sửa tên, loại, lớp, mô tả, liên kết, tích “Hiện trên trang chủ” để ẩn hoặc hiện, chọn hoặc bỏ hình, rồi bấm “💾 Lưu”.\n4. Bấm “➕ Thêm mục mới” để thêm trò chơi hoặc bài giảng; bấm 🗑 để xóa thẻ (trò chơi gốc ở liên kết vẫn còn).\nMỗi mục lưu ngay vào bảng bai_hoc, không cần bấm Lưu trang chủ. Hình hiện ở đầu mỗi thẻ mục “Vừa học vừa chơi”; thẻ chưa có hình vẫn hiện bình thường." }

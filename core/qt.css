@@ -651,3 +651,19 @@ body{background-color:#dff1e7;background-image:radial-gradient(circle at 1px 1px
 /* Đợt F: nút "Cần chấm lại" cạnh tên đề */
 button.pill { border: 0; cursor: pointer; font-family: inherit; font-size: .76rem; font-weight: 700; line-height: inherit; }
 button.pill.can-cham-lai:hover { filter: brightness(.95); text-decoration: underline; }
+
+/* ===== Đợt H (22/12): đèn LED sáng hơn ở chế độ tối ===== */
+:root[data-theme="dark"]{--glow:#60a5fa;--glow-ink:#d6e8ff;--led:96,165,250;--led-xanh:76,195,138}
+:root[data-theme="dark"] .card.gate{border-color:rgba(var(--led),.7);box-shadow:0 0 0 1px rgba(var(--led),.75),0 0 36px rgba(var(--led),.6),0 0 96px rgba(59,130,246,.35)}
+:root[data-theme="dark"] .side button[aria-current="page"]{box-shadow:0 0 0 1.5px rgba(var(--led),1),0 0 26px rgba(var(--led),.8)!important}
+:root[data-theme="dark"] .hd-the:hover,:root[data-theme="dark"] .hd-the:focus-visible{border-color:#93c5fd;box-shadow:0 0 0 1px rgba(var(--led),.95),0 0 26px rgba(var(--led),.8),0 0 60px rgba(59,130,246,.45)}
+:root[data-theme="dark"] .gcard{border-color:#93c5fd!important;box-shadow:0 0 0 1px rgba(var(--led),.95),0 0 14px rgba(var(--led),1),0 0 40px rgba(var(--led),.8),0 0 100px rgba(59,130,246,.55)!important}
+:root[data-theme="dark"] .gcard>h3,:root[data-theme="dark"] .gcard .gtt{color:var(--glow-ink);text-shadow:0 0 8px rgba(var(--led),1),0 0 24px rgba(var(--led),.7)}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]){--glow:#60a5fa;--glow-ink:#d6e8ff;--led:96,165,250;--led-xanh:76,195,138}
+:root:not([data-theme="light"]) .card.gate{border-color:rgba(var(--led),.7);box-shadow:0 0 0 1px rgba(var(--led),.75),0 0 36px rgba(var(--led),.6),0 0 96px rgba(59,130,246,.35)}
+:root:not([data-theme="light"]) .side button[aria-current="page"]{box-shadow:0 0 0 1.5px rgba(var(--led),1),0 0 26px rgba(var(--led),.8)!important}
+:root:not([data-theme="light"]) .hd-the:hover,:root:not([data-theme="light"]) .hd-the:focus-visible{border-color:#93c5fd;box-shadow:0 0 0 1px rgba(var(--led),.95),0 0 26px rgba(var(--led),.8),0 0 60px rgba(59,130,246,.45)}
+:root:not([data-theme="light"]) .gcard{border-color:#93c5fd!important;box-shadow:0 0 0 1px rgba(var(--led),.95),0 0 14px rgba(var(--led),1),0 0 40px rgba(var(--led),.8),0 0 100px rgba(59,130,246,.55)!important}
+:root:not([data-theme="light"]) .gcard>h3,:root:not([data-theme="light"]) .gcard .gtt{color:var(--glow-ink);text-shadow:0 0 8px rgba(var(--led),1),0 0 24px rgba(var(--led),.7)}
+}

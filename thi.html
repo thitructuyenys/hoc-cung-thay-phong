@@ -17,6 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem('hctp-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <link rel="stylesheet" href="mod/thi/thi.css?v=20261222f">
+<link rel="stylesheet" href="mod/thi/thi-gd.css?v=20261222h">
 </head>
 <body>
 <header class="top"><div class="top-in">
@@ -74,20 +75,27 @@
   </section>
 
   <!-- Phòng thi -->
-  <section id="vRoom" hidden>
-    <div class="head"><div><span class="eyebrow">Đang làm bài</span><h1 style="font-size:1.4rem" id="roomTitle"></h1></div></div>
+  <section id="vRoom" hidden data-gd="b">
+    <div class="head room-hd"><div><span class="eyebrow">Đang làm bài</span><h1 style="font-size:1.4rem" id="roomTitle"></h1><div class="room-chips" id="roomChips"></div></div></div>
     <div class="netmsg" id="netMsg" role="status" hidden>Đang mất kết nối. Bài vẫn được lưu trên máy em, có mạng lại trang tự gửi lên.</div>
     <div class="room">
       <div id="qList" class="noselect"></div>
       <aside class="side">
-        <div class="card"><div style="color:var(--muted);font-size:.85rem;text-align:center" class="hide-sm">Thời gian còn lại</div><div class="clock" id="clock">--:--</div></div>
-        <div class="card"><div style="font-weight:700;margin-bottom:8px" class="hide-sm">Câu hỏi <span id="doneCount" style="color:var(--muted);font-weight:500"></span></div><div class="nav" id="qNav"></div>
-          <div class="segbar thi" id="progSeg" aria-hidden="true"></div>
-          <div class="legend hide-sm"><span><i style="background:var(--brand)"></i>Đã làm</span><span><i style="border:1.5px dashed var(--muted)"></i>Làm dở</span><span><i style="background:var(--accent);border-radius:50%"></i>Xem lại</span></div>
+        <div class="side-l">
+        <div class="card ccard" id="clockCard"><div class="clabel hide-sm">Thời gian còn lại</div><div class="cring" aria-hidden="true"></div><div class="clock" id="clock" role="timer">--:--</div></div>
+        <div class="card navcard" id="navCard"><div class="navhd"><b>Câu hỏi</b> <span id="doneCount" style="color:var(--muted);font-weight:500"></span><button class="navx" type="button" id="navDong" aria-label="Đóng bảng câu">✕</button></div><div class="nav" id="qNav"></div>
+          <div class="legend"><span><i style="background:var(--brand)"></i>Đã làm</span><span><i style="border:1.5px dashed var(--muted)"></i>Làm dở</span><span><i style="background:var(--accent);border-radius:50%"></i>Xem lại</span></div></div>
+        </div>
+        <div class="side-r">
+        <div class="card decard" id="deCard"></div>
+        <div class="card nopcard"><div class="prog-hd hide-sm"><span>Tiến độ</span><b id="progTxt"></b></div><div class="segbar thi" id="progSeg" aria-hidden="true"></div>
           <button class="btn orange" type="button" id="submitBtn" style="width:100%;margin-top:12px">Nộp bài</button>
           <p class="msg" id="saveMsg" style="font-size:.82rem;text-align:center"></p></div>
+        </div>
       </aside>
     </div>
+    <button class="nav-mo-btn" type="button" id="navMo" aria-controls="navCard" aria-expanded="false">▦ Bảng câu <span id="navMoSo"></span></button>
+    <div class="nav-mo-nen" id="navNen" hidden></div>
   </section>
 
   <!-- Kết quả -->
@@ -140,6 +148,6 @@
 <script src="nen_anh.js?v=18"></script>
 <script src="online.js?v=20261221c"></script>
 <script src="chat18_core.js?v=20261222f"></script>
-<script type="module" src="mod/thi/thi.js?v=20261222g"></script>
+<script type="module" src="mod/thi/thi.js?v=20261222h"></script>
 </body>
 </html>

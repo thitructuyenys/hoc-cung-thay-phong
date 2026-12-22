@@ -46,7 +46,8 @@ function sdDung() {
   fi.addEventListener("change", () => { const f = fi.files[0]; fi.value = ""; if (f) sdNhapDS(f); });
   const bDS = QT.btn("📄 Nhập danh sách từ file", "btn alt", async () => { if (await sdChoPhepDoi()) fi.click(); }, "Nhập danh sách lớp từ file Excel (đọc được file sổ điểm của trường, mỗi lớp một sheet)"); bDS.id = "sdNhapDS";
   const bX = QT.btn("⬇ Xuất Excel", "btn alt", () => sdXuat()); bX.id = "sdXuat";
-  nut.append(bLuu, bDe, bTC, bDS, bX, fi); head.append(tt, nut);
+  const bLT = QT.btn("📝 Luyện tập", "btn alt", () => sdLuyenTap(), "Xem điểm các bài luyện tập của lớp (không tính vào điểm kiểm tra)"); bLT.id = "sdLT";
+  nut.append(bLuu, bDe, bTC, bLT, bDS, bX, fi); head.append(tt, nut);
 
   const loc = QT.el("div", "card sd-loc");
   const o = (nhan, ctl, cls) => { const f = QT.el("div", "field" + (cls ? " " + cls : "")), l = QT.el("label", "", nhan); l.htmlFor = ctl.id; f.append(l, ctl); loc.appendChild(f); return ctl; };
@@ -429,6 +430,47 @@ async function sdXlsx(o) {
 function sdTaiVe(bytes, ten) {
   const b = new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), u = URL.createObjectURL(b), a = QT.el("a");
   a.href = u; a.download = ten; a.hidden = true; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+}
+/* Mục Luyện tập: bài của đề luyện tập hoặc đề không gắn cột điểm. Chỉ để xem, không ghi vào cột TX/GK/CK. */
+async function sdLuyenTap() {
+  const b = Object.assign({}, SD.bo || {}, sdLoc());
+  if (!b.lop) return QT.toast("Thầy chọn lớp trước rồi bấm Luyện tập.");
+  QT.msg(QT.$("#sdMsg"), "Đang tải bài luyện tập...", true);
+  const { data, error } = await QT.sb.rpc("so_luyen_tap", { p_lop: b.lop, p_mon: b.mon, p_hk: b.hk || null, p_nam: b.nam || null });
+  QT.msg(QT.$("#sdMsg"), "");
+  if (error) return QT.toast(/so_luyen_tap|does not exist|Could not find/.test(error.message || "") ? "Máy chủ chưa có mục Luyện tập. Chờ cập nhật CSDL." : QT.viErr(error));
+  const rows = data || [], box = QT.el("div", "sd-lt");
+  box.appendChild(QT.el("p", "hint", "Lớp " + b.lop + " · " + (QT.MON[b.mon] || b.mon) + " · Học kỳ " + b.hk + " · " + b.nam + ". Điểm quy về thang 10, chỉ để theo dõi, không tính vào điểm kiểm tra."));
+  if (!rows.length) { box.appendChild(QT.el("p", "", "Chưa có bài luyện tập nào đã nộp trong học kỳ này. Bài vào mục này khi học sinh có trong danh sách lớp làm đề luyện tập, hoặc đề chưa gắn cột điểm.")); await QT.dialog("Luyện tập", box, [{ t: "Đóng", v: 0 }], true); return; }
+  const des = [...new Map(rows.map((r) => [r.de_id, r.tieu_de])).entries()];
+  const loc = QT.el("div", "row"); const sel = QT.el("select", "inp"); sel.id = "sdLtDe"; sel.setAttribute("aria-label", "Lọc theo đề");
+  sel.appendChild(new Option("Mọi đề (" + des.length + ")", "")); des.forEach(([id, t]) => sel.appendChild(new Option(t, String(id))));
+  const tim = QT.el("input", "inp"); tim.type = "search"; tim.placeholder = "Tìm học sinh"; tim.id = "sdLtTim"; tim.setAttribute("aria-label", "Tìm học sinh");
+  loc.append(sel, tim); box.appendChild(loc);
+  const tong = QT.el("p", "hint"); box.appendChild(tong);
+  const wrap = QT.el("div", "tblwrap"), tb = QT.el("table", "sd-lt-tbl"); wrap.appendChild(tb); box.appendChild(wrap);
+  const tr0 = QT.el("tr"); ["STT", "Họ và tên", "Đề", "Số lần", "Cao nhất", "Lần gần nhất", "Làm lúc"].forEach((t) => tr0.appendChild(QT.el("th", "", t)));
+  const th = QT.el("thead"); th.appendChild(tr0); const body = QT.el("tbody"); tb.append(th, body);
+  const ve = () => {
+    const de = sel.value, q = QT.D.boDau(tim.value.trim()); body.innerHTML = "";
+    const L = rows.filter((r) => (!de || String(r.de_id) === de) && (!q || QT.D.boDau(r.ho_ten || "").includes(q)));
+    L.forEach((r) => { const tr = QT.el("tr");
+      tr.append(QT.el("td", "num", r.stt == null ? "" : String(r.stt)), QT.el("td", "", r.ho_ten || ""), QT.el("td", "", (r.tieu_de || "") + (r.luyen_tap ? "" : " (chưa gắn cột điểm)")),
+        QT.el("td", "num", String(r.so_lan)), QT.el("td", "num", sdSo(r.cao_nhat)), QT.el("td", "num", sdSo(r.gan_nhat)), QT.el("td", "", r.lan_cuoi ? QT.fmt(r.lan_cuoi) : ""));
+      body.appendChild(tr); });
+    const hs = new Set(L.map((r) => r.hs_id)).size, lan = L.reduce((a, r) => a + (r.so_lan || 0), 0);
+    tong.textContent = hs + " học sinh · " + lan + " lượt làm" + (L.length ? "" : ". Không có dòng nào khớp.");
+  };
+  sel.addEventListener("change", ve); tim.addEventListener("input", ve); ve();
+  const k = await QT.dialog("Luyện tập (không tính điểm)", box, [{ t: "⬇ Tải file CSV", v: 1, cls: "alt" }, { t: "Đóng", v: 0 }], true);
+  if (k === 1) {
+    const dong = [["STT", "Họ và tên", "Đề", "Số lần", "Cao nhất", "Lần gần nhất", "Làm lúc"]].concat(rows.filter((r) => !sel.value || String(r.de_id) === sel.value)
+      .map((r) => [r.stt ?? "", r.ho_ten || "", r.tieu_de || "", r.so_lan, sdSo(r.cao_nhat), sdSo(r.gan_nhat), r.lan_cuoi ? QT.fmt(r.lan_cuoi) : ""]));
+    const csv = "\ufeff" + dong.map((d) => d.map((x) => '"' + String(x).replace(/"/g, '""') + '"').join(",")).join("\r\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = "luyen-tap-" + sdSlug(b.lop) + "-hk" + b.hk + ".csv";
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    QT.toast("Đã tải file luyện tập lớp " + b.lop + ".");
+  }
 }
 async function sdXuat() {
   const b = SD.bo; if (!b || !SD.rows.length) return QT.toast("Chưa có học sinh để xuất. Thầy chọn lớp trước.");

@@ -380,3 +380,25 @@ footer.ft{background:var(--brand);color:var(--brand-ink);padding:40px 20px 22px;
 @media (prefers-reduced-motion:reduce){.ggrid .kcard{transition:none}.ggrid .kcard:hover{transform:none}}
 
 @media (max-width:520px){.m-bot{width:48px;height:48px;right:-6px;top:-18px}.slot{min-width:40px}.mc{min-width:38px}.gbig{padding:16px 16px 14px!important}}
+
+/* ===== Đợt H (22/12): đèn LED sáng hơn ở chế độ tối ===== */
+:root[data-theme="dark"]{--glow:#60a5fa;--glow-ink:#d6e8ff;--led:96,165,250;--led-xanh:76,195,138}
+:root[data-theme="dark"] .gcard{border-color:#93c5fd!important;box-shadow:0 0 0 1px rgba(var(--led),.95),0 0 14px rgba(var(--led),1),0 0 40px rgba(var(--led),.8),0 0 100px rgba(59,130,246,.55),inset 0 0 32px rgba(var(--led),.2)!important}
+:root[data-theme="dark"] .gcard>h3,:root[data-theme="dark"] .gcard .gtt{color:var(--glow-ink);text-shadow:0 0 8px rgba(var(--led),1),0 0 24px rgba(var(--led),.7)}
+:root[data-theme="dark"] .gsteps b{color:var(--glow-ink);box-shadow:0 0 0 1px rgba(var(--led),.6),0 0 18px rgba(var(--led),.7);text-shadow:0 0 8px rgba(var(--led),1)}
+:root[data-theme="dark"] .gcard .clock,:root[data-theme="dark"] #pmClock{color:var(--glow-ink);text-shadow:0 0 10px rgba(var(--led),1),0 0 32px rgba(var(--led),.75)}
+:root[data-theme="dark"] .chay{border-color:rgba(var(--led-xanh),.85);box-shadow:0 0 0 1px rgba(var(--led-xanh),.45),0 0 24px rgba(var(--led-xanh),.5),inset 0 0 26px rgba(var(--led-xanh),.16)}
+:root[data-theme="dark"] .chay-in{color:#a7f3c9;text-shadow:0 0 8px rgba(var(--led-xanh),1),0 0 22px rgba(var(--led-xanh),.7)}
+:root[data-theme="dark"] .chay-in span::before{color:#ffc078;text-shadow:0 0 10px rgba(255,169,77,1),0 0 20px rgba(255,169,77,.6)}
+:root[data-theme="dark"] .authbox{box-shadow:0 0 0 1px rgba(var(--led),.7),0 0 38px rgba(var(--led),.55),0 24px 60px rgba(0,0,0,.45)}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]){--glow:#60a5fa;--glow-ink:#d6e8ff;--led:96,165,250;--led-xanh:76,195,138}
+:root:not([data-theme="light"]) .gcard{border-color:#93c5fd!important;box-shadow:0 0 0 1px rgba(var(--led),.95),0 0 14px rgba(var(--led),1),0 0 40px rgba(var(--led),.8),0 0 100px rgba(59,130,246,.55),inset 0 0 32px rgba(var(--led),.2)!important}
+:root:not([data-theme="light"]) .gcard>h3,:root:not([data-theme="light"]) .gcard .gtt{color:var(--glow-ink);text-shadow:0 0 8px rgba(var(--led),1),0 0 24px rgba(var(--led),.7)}
+:root:not([data-theme="light"]) .gsteps b{color:var(--glow-ink);box-shadow:0 0 0 1px rgba(var(--led),.6),0 0 18px rgba(var(--led),.7);text-shadow:0 0 8px rgba(var(--led),1)}
+:root:not([data-theme="light"]) .gcard .clock,:root:not([data-theme="light"]) #pmClock{color:var(--glow-ink);text-shadow:0 0 10px rgba(var(--led),1),0 0 32px rgba(var(--led),.75)}
+:root:not([data-theme="light"]) .chay{border-color:rgba(var(--led-xanh),.85);box-shadow:0 0 0 1px rgba(var(--led-xanh),.45),0 0 24px rgba(var(--led-xanh),.5),inset 0 0 26px rgba(var(--led-xanh),.16)}
+:root:not([data-theme="light"]) .chay-in{color:#a7f3c9;text-shadow:0 0 8px rgba(var(--led-xanh),1),0 0 22px rgba(var(--led-xanh),.7)}
+:root:not([data-theme="light"]) .chay-in span::before{color:#ffc078;text-shadow:0 0 10px rgba(255,169,77,1),0 0 20px rgba(255,169,77,.6)}
+:root:not([data-theme="light"]) .authbox{box-shadow:0 0 0 1px rgba(var(--led),.7),0 0 38px rgba(var(--led),.55),0 24px 60px rgba(0,0,0,.45)}
+}

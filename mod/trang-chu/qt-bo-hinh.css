@@ -25,3 +25,6 @@
   .bh-nut{grid-column:1/-1;justify-content:flex-start}
   .bh-hinh.lon{width:100%}
 }
+/* đợt H: dòng đang ẩn */
+.bh-dong.bh-tat .bh-hinh,.bh-dong.bh-tat .bh-nd{opacity:.5}
+.bh-ca-khu{border-left:3px solid var(--accent);padding-left:10px}

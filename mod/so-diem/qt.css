@@ -63,3 +63,8 @@
 }
 .sd-tc-xem{margin-top:8px}.sd-tc-bang{width:100%;border-collapse:collapse;font-size:14px}.sd-tc-bang th,.sd-tc-bang td{padding:6px 8px;border-bottom:1px solid var(--line,#e5e7eb);text-align:left}.sd-tc-bang td:nth-child(n+2),.sd-tc-bang th:nth-child(n+2){text-align:right;white-space:nowrap}.sd-tc-bang .pill{margin-left:6px}
 @media (max-width:560px){#vSD .sd-nut{grid-template-columns:1fr 1fr}.sd-tc-bang{font-size:13px}}
+
+/* đợt H: mục Luyện tập */
+.sd-lt .row{gap:8px;margin:8px 0}.sd-lt .row .inp{flex:1 1 200px}
+.sd-lt .tblwrap{max-height:min(60vh,520px);overflow:auto}
+.sd-lt-tbl{width:100%;border-collapse:collapse;font-size:.9rem}.sd-lt-tbl th,.sd-lt-tbl td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}.sd-lt-tbl th{position:sticky;top:0;background:var(--surface)}.sd-lt-tbl td.num{text-align:right;font-variant-numeric:tabular-nums}

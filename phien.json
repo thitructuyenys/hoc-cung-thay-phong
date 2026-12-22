@@ -1,5 +1,5 @@
 {
-  "ban": "20261222g",
+  "ban": "20261222h",
   "ghi_chu": "Số phiên bản từng tệp module. Sửa một module: tải tệp đó + tệp này (đổi số). 'tat': tắt khẩn cấp module lỗi. 'quan_tri': các phần của trang quản trị, nạp theo thứ tự.",
   "module": {
     "dich-vu": {
@@ -64,7 +64,7 @@
       "id": "thi-soan-de",
       "ten": "Soạn đề: trình soạn, nhập Word/Excel, mã phòng",
       "tep": "mod/thi/qt-soan-de.js",
-      "v": "20261222f"
+      "v": "20261222h"
     },
     {
       "id": "chat-qt",
@@ -76,7 +76,7 @@
       "id": "thi-quan-ly",
       "ten": "Ngân hàng câu hỏi, giám sát, chấm, thống kê, học sinh, dung lượng",
       "tep": "mod/thi/qt-quan-ly.js",
-      "v": "20261222g"
+      "v": "20261222h"
     },
     {
       "id": "ngan-hang",
@@ -112,7 +112,7 @@
       "id": "so-diem",
       "ten": "Sổ điểm",
       "tep": "mod/so-diem/qt.js",
-      "v": "20261221b"
+      "v": "20261222h"
     },
     {
       "id": "lop-hoc",
@@ -148,7 +148,7 @@
       "id": "bo-hinh-qt",
       "ten": "Hình thẻ trò chơi trang chủ",
       "tep": "mod/trang-chu/qt-bo-hinh.js",
-      "v": "20261221d"
+      "v": "20261222h"
     },
     {
       "id": "phien-dung",

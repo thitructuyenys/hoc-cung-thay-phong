@@ -15,7 +15,7 @@ const MAC_DINH = [
   "id": "thi-soan-de",
   "ten": "Soạn đề: trình soạn, nhập Word/Excel, mã phòng",
   "tep": "mod/thi/qt-soan-de.js",
-  "v": "20261222f"
+  "v": "20261222h"
  },
  {
   "id": "chat-qt",
@@ -27,7 +27,7 @@ const MAC_DINH = [
   "id": "thi-quan-ly",
   "ten": "Ngân hàng câu hỏi, giám sát, chấm, thống kê, học sinh, dung lượng",
   "tep": "mod/thi/qt-quan-ly.js",
-  "v": "20261222g"
+  "v": "20261222h"
  },
  {
   "id": "ngan-hang",
@@ -63,7 +63,7 @@ const MAC_DINH = [
   "id": "so-diem",
   "ten": "Sổ điểm",
   "tep": "mod/so-diem/qt.js",
-  "v": "20261221b"
+  "v": "20261222h"
  },
  {
   "id": "lop-hoc",
@@ -99,7 +99,7 @@ const MAC_DINH = [
   "id": "bo-hinh-qt",
   "ten": "Hình thẻ trò chơi trang chủ",
   "tep": "mod/trang-chu/qt-bo-hinh.js",
-  "v": "20261221d"
+  "v": "20261222h"
  },
  {
   "id": "phien-dung",

@@ -46,7 +46,7 @@ async function openEditor(id) {
   QT.$("#fCheDo").value = d.che_do || "thi"; QT.$("#fSoLan").value = d.so_lan_toi_da ?? ""; QT.$("#fTronCau").checked = !!d.tron_cau; QT.$("#fTronDA").checked = !!d.tron_dap_an;
   const md = String(d.so_ma_de || 0); if (![...QT.$("#fMaDe").options].some((o) => o.value === md)) QT.$("#fMaDe").appendChild(new Option(md + " mã đề", md)); QT.$("#fMaDe").value = md;
   QT.$("#fMaPhong").value = d.ma_phong || ""; QT.$("#fSauDong").checked = !!d.dap_an_sau_dong;
-  if (QT.$("#fNopSau")) QT.$("#fNopSau").value = d.nop_sau_phut ?? ""; if (QT.$("#fTlRoi")) QT.$("#fTlRoi").checked = d.tl_roi_tab_khong_tinh !== false;
+  if (QT.$("#fNopSau")) QT.$("#fNopSau").value = d.nop_sau_phut ?? ""; if (QT.$("#fTlRoi")) QT.$("#fTlRoi").checked = d.tl_roi_tab_khong_tinh !== false; if (QT.$("#fNopTn")) QT.$("#fNopTn").checked = d.nop_tn_truoc !== false;
   QT.$("#fSoDiemCot").value = SD_COT_DE.some(([k]) => k === (d.so_diem_cot || "")) ? d.so_diem_cot || "" : ""; QT.$("#fSoDiemHk").value = String(d.so_diem_hk || QT.hkHienTai());
   QT.$("#btnDelDe").hidden = !QT.cur; QT.$("#btnPreview").hidden = !QT.cur; if (QT.cur) QT.$("#btnPreview").href = "thi.html?de=" + QT.cur.id;
   capNhatCachThi(); renderParts(); renderQs(); taiChuDe();
@@ -293,6 +293,8 @@ async function saveDe(o) { const veDS = !(o && o.ve === false);
   // cột mới (đợt F): chỉ gửi khi máy chủ đã có cột, để trang vẫn lưu được nếu CSDL chưa cập nhật
   if ((QT.des || []).some((x) => x && "nop_sau_phut" in x) || (QT.cur && "nop_sau_phut" in QT.cur)) {
     row.nop_sau_phut = nsGo === "" ? null : nsSo; row.tl_roi_tab_khong_tinh = QT.$("#fTlRoi") ? QT.$("#fTlRoi").checked : true; }
+  // cột mới (đợt H)
+  if ((QT.des || []).some((x) => x && "nop_tn_truoc" in x) || (QT.cur && "nop_tn_truoc" in QT.cur)) row.nop_tn_truoc = QT.$("#fNopTn") && !QT.$("#fNopTn").checked ? false : null;
   QT.$("#btnSave").disabled = true; QT.msg(QT.$("#saveMsg"), "Đang lưu...", true);
   try {
     let id = QT.cur?.id;

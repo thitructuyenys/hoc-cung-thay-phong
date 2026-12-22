@@ -264,7 +264,8 @@ async function fillDeSelect(sel, id, mon) {
 }
 const COT_BAI = "id, de_id, hoc_sinh, bat_dau, han_nop, nop_luc, tra_loi, so_cau_dung, tong_so_cau, diem, diem_tu_dong, ghi_chu, so_lan_roi, nhat_ky_roi, tu_dong_nop, he_thong_nop, ban_chup, diem_tay, ghi_chu_cau, diem_phan, cho_cham, lan, ma_de, thu_tu, cap_nhat";
 async function loadBai(deId) {
-  const { data, error } = await QT.sb.from("bai_lam").select(COT_BAI + ", profiles(ho_ten, lop)").eq("de_id", deId);
+  let { data, error } = await QT.sb.from("bai_lam").select(COT_BAI + ", tn_nop_luc, profiles(ho_ten, lop)").eq("de_id", deId);
+  if (error && /tn_nop_luc/.test(error.message || "")) ({ data, error } = await QT.sb.from("bai_lam").select(COT_BAI + ", profiles(ho_ten, lop)").eq("de_id", deId));
   if (error) throw error;
   return (data || []).sort((a, b) => (a.profiles?.lop || "").localeCompare(b.profiles?.lop || "", "vi") || tenRieng(a).localeCompare(tenRieng(b), "vi") || (a.lan || 1) - (b.lan || 1));
 }
@@ -333,9 +334,9 @@ function renderLive() {
   if (QT.$("#vLive").hidden) return; const lop = QT.$("#lLop").value, now = Date.now();
   const rows = lRows.filter((r) => !lop || r.profiles?.lop === lop);
   const st = (r) => { if (r.nop_luc) return ["Đã nộp", "g", "pill g"]; if (new Date(r.han_nop).getTime() < now) return ["Hết giờ, chờ máy chủ nộp", "o", "pill o"];
-    if (now - new Date(r.cap_nhat || r.bat_dau).getTime() > 90000) return ["Mất tín hiệu", "r", "pill r"]; return ["Đang làm", "g", "pill"]; };
+    if (now - new Date(r.cap_nhat || r.bat_dau).getTime() > 90000) return ["Mất tín hiệu", "r", "pill r"]; return [r.tn_nop_luc ? "Đang làm tự luận" : "Đang làm", "g", "pill"]; };
   const k = QT.$("#lKpi"); k.innerHTML = ""; const c = { lam: 0, mat: 0, nop: 0, roi: 0 };
-  rows.forEach((r) => { const s = st(r)[0]; if (s === "Đã nộp") c.nop++; else if (s === "Mất tín hiệu") c.mat++; else c.lam++; if (r.so_lan_roi > 0) c.roi++; });
+  rows.forEach((r) => { const s = st(r)[0]; if (s === "Đã nộp") c.nop++; else if (s === "Mất tín hiệu") c.mat++; else c.lam++; if (!r.nop_luc && r.tn_nop_luc) c.tn = (c.tn || 0) + 1; if (r.so_lan_roi > 0) c.roi++; });
   [["Đang làm", c.lam], ["Mất tín hiệu", c.mat], ["Đã nộp", c.nop], ["Có rời trang", c.roi]].forEach(([a, b]) => { const x = QT.el("div", "card kpi"); x.style.marginTop = "0"; x.append(QT.el("b", "", String(b)), QT.el("span", "", a)); k.appendChild(x); });
   const tb = QT.$("#lBody"); tb.innerHTML = "";
   const ck = QT.chonBang("live", rows, (r) => r.id, tb.closest(".tblwrap"), [["⏱ Cộng giờ / mở lại", "alt", (ds) => themGioNhieu(ds)]], "em", (r) => r.profiles?.ho_ten || "học sinh");
@@ -1075,6 +1076,9 @@ try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.
     { t: "Mất điện, mất mạng khi thi", go: "grade",
       k: "mat dien mat mang tat may sap nguon het pin rot mang mo lai bai cong gio luu tam an toan khong mat bai lam tiep",
       b: "Bài làm được lưu trên máy em và gửi lên máy chủ sau mỗi câu trả lời, nên mất điện không mất bài.\n1. Có mạng lại, em mở trang thi, đăng nhập, bấm vào đề là làm tiếp; giờ vẫn tính theo máy chủ.\n2. Nếu em mất nhiều thời gian: thầy bấm “Cộng giờ” cho em đó (ở Giám sát hoặc Bảng điểm).\n3. Nếu bài đã bị tự nộp vì hết giờ: thầy bấm “Mở lại” cho em, có thể kèm cộng giờ." },
+    { t: "Học sinh nộp phần trắc nghiệm trước rồi làm tự luận (đề Tin)", go: "",
+      k: "nop phan trac nghiem truoc nop trac nghiem truoc roi lam tu luan thuc hanh nop 2 lan nop hai buoc nop tung phan de tin thuc hanh tat nut nop trac nghiem dang lam tu luan",
+      b: "Chỉ có ở đề có câu tự luận (thực hành) cùng với trắc nghiệm, đúng sai hoặc trả lời ngắn. Đề không có tự luận vẫn chỉ một nút Nộp bài.\n1. Trong phòng thi, cột bên có thêm nút “Nộp phần trắc nghiệm”; nút chính ghi “Nộp cả bài”.\n2. Em bấm “Nộp phần trắc nghiệm”, hộp hỏi lại (con trỏ ở Làm tiếp). Nộp xong, các câu trắc nghiệm, đúng sai, trả lời ngắn khóa mờ, không sửa được.\n3. Em làm tiếp tự luận và bấm Nộp bài trước khi hết giờ; hết giờ bài vẫn tự nộp.\n4. Nếu đề bật “rời trang không tính lỗi”, sau khi nộp trắc nghiệm em được rời trang để chụp ảnh hay chép bài; trang chỉ ghi lại cho thầy xem.\n5. Đề có số phút tối thiểu thì nút Nộp phần trắc nghiệm cũng chờ tới giờ đó.\nGiám sát ghi “Đang làm tự luận” cho em đã nộp trắc nghiệm. Thầy cộng giờ hay mở lại bài thì phần trắc nghiệm vẫn khóa.\nTắt cho một đề: Soạn đề → bỏ tick “Đề có câu tự luận: cho học sinh nộp phần trắc nghiệm trước” → Lưu đề." },
     { t: "Học sinh ngủ, không làm, hết giờ tự nộp", go: "grade",
       k: "het gio tu nop tu dong nop bai khong nop hoc sinh ngu khong lam bai bo do quen nop",
       b: "Hết giờ làm bài mà em chưa bấm Nộp, máy chủ tự nộp bài với những câu em đã trả lời (chạy mỗi phút, kể cả khi em đã tắt máy). Bài tự nộp được đánh dấu trong Bảng điểm." },
@@ -1084,6 +1088,9 @@ try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.
     { t: "Đưa điểm trò chơi vào Sổ điểm", go: "sd",
       k: "diem tro choi vao so diem game vao so van tro choi luu diem tro choi ghi diem tro choi tx cot thuong xuyen diem game quy doi thang 10",
       b: "Điểm trò chơi chỉ vào Sổ điểm khi thầy cô duyệt từng ván:\n1. Ở trang Trò chơi, mở phòng có lưu điểm cho một lớp. Học sinh đăng nhập tài khoản có lớp rồi vào phòng bằng điện thoại.\n2. Hết ván, mở “Sổ điểm”, chọn đúng lớp, môn, học kỳ, năm học.\n3. Bấm “🎮 Đưa điểm trò chơi vào sổ”, chọn ván (xem trước điểm từng em), chọn cột TX1 … TX5, bấm “Đưa điểm vào sổ”.\n• Điểm 10 = số câu đúng ÷ số câu × 10.\n• Ô đã khóa giữ nguyên. Em chưa có trong danh sách lớp bị bỏ qua. Khách không có điểm trong sổ.\n• Ván đã đưa vào sổ có ghi chú “đã vào TX…”; ghi lại thì trang hỏi trước." },
+    { t: "Sổ điểm: mục Luyện tập (không tính điểm)", go: "sd",
+      k: "luyen tap luyen de khong lay diem khong tinh diem ghi diem vao so so diem luyen tap so lan lam diem cao nhat lan gan nhat xem diem luyen tap",
+      b: "Bài học sinh luyện đề vẫn được ghi lại, không vào cột TX, GK, CK:\n1. Mở Sổ điểm, chọn lớp, môn, học kỳ.\n2. Bấm “📝 Luyện tập”.\n3. Bảng hiện mỗi em, mỗi đề: số lần làm, điểm cao nhất, điểm lần gần nhất (thang 10), lúc làm. Lọc theo đề, tìm theo tên, tải file CSV.\nMục này lấy bài của đề chế độ Luyện tập và đề chưa gắn cột điểm. Em phải có trong danh sách lớp của thầy cô (cùng họ tên và lớp, hoặc cùng email). Muốn một đề tính điểm thật: Soạn đề → chọn cột điểm trong sổ." },
     { t: "Sổ điểm: đưa điểm bài thi vào sổ", go: "sd",
       k: "so diem dua diem bai thi vao so diem de thi vao so ghi diem vao so tx1 gk ck tt22 so diem lop",
       b: "1. Khi soạn đề, ở mục “2. Cách thi” chọn “Ghi điểm vào Sổ điểm” (TX1 … CK1) và học kỳ, rồi Lưu đề. Từ đó em nào nộp bài thì điểm tự vào sổ.\n2. Bài đã nộp trước đó: mở “Sổ điểm”, chọn lớp, môn, học kỳ, bấm “📥 Đưa điểm bài thi vào sổ”, chọn đề.\n3. Sửa tay: gõ vào ô rồi bấm “Lưu”. Ô đã khóa giữ nguyên.\nĐiểm trò chơi thì dùng nút “🎮 Đưa điểm trò chơi vào sổ”." },
@@ -1137,10 +1144,10 @@ try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.
       b: "Trong Danh sách học sinh:\n• Bấm “Sửa” ở dòng một em để đổi họ tên, lớp, email, ngày sinh.\n• “Cập nhật họ tên, lớp cho tài khoản”: sửa lại tài khoản các em đã đăng ký trước khi có danh sách.\n• “Xóa danh sách lớp này”: xóa danh sách của lớp đang chọn (tài khoản và bài làm của các em vẫn giữ).\n• “Xuất Excel”: tải danh sách." },
     { t: "Học sinh đăng ký và vào thi", go: "",
       k: "hoc sinh dang ky tao tai khoan dang nhap vao thi bat dau lam bai khong thay de quen mat khau email xac nhan nut bat dau",
-      b: "1. Học sinh mở trang chủ, bấm Đăng ký: họ tên, lớp, email, mật khẩu (ít nhất 6 ký tự). Em có tài khoản thầy cô tạo sẵn thì bấm Đăng nhập, gõ email hoặc tên đăng nhập và mật khẩu 123456, rồi đổi mật khẩu mới.\n2. Vào menu Tin học → “Thi trắc nghiệm”.\n3. Chọn đề, nhập mã phòng nếu có, bấm Bắt đầu.\n4. Nộp xong, trang đưa em về trang chủ.\nKhông thấy đề: kiểm tra đề đã tick “Hiện đề cho học sinh”, đúng lớp, đã tới giờ mở. Đến giờ mở, nút Bắt đầu tự sáng, không cần tải lại trang." },
+      b: "1. Học sinh mở trang chủ, bấm Đăng ký: họ tên, lớp, email, mật khẩu (ít nhất 6 ký tự). Em có tài khoản thầy cô tạo sẵn thì bấm Đăng nhập: học sinh trong trường gõ mã định danh, khách vãn lai (ngoài trường) gõ tên đăng nhập thầy cô cấp, và mật khẩu 123456, rồi đổi mật khẩu mới.\n2. Vào menu Tin học → “Thi trắc nghiệm”.\n3. Chọn đề, nhập mã phòng nếu có, bấm Bắt đầu.\n4. Nộp xong, trang đưa em về trang chủ.\nKhông thấy đề: kiểm tra đề đã tick “Hiện đề cho học sinh”, đúng lớp, đã tới giờ mở. Đến giờ mở, nút Bắt đầu tự sáng, không cần tải lại trang." },
     { t: "Trang thi của học sinh có gì", go: "",
       k: "trang thi thi.html giao dien hoc sinh lam bai dong ho dem nguoc danh dau cau bang cau hoi nop bai danh sach de",
-      b: "Trang thi (thi.html):\n• Danh sách đề lọc theo môn, lớp; nút Bắt đầu, Thi lần 2, Xem xếp hạng (chỉ khi em đã nộp bài).\n• Khi làm: đồng hồ đếm ngược theo giờ máy chủ, bảng số câu để nhảy nhanh, câu đã làm được tô màu.\n• Mỗi câu trả lời được lưu ngay.\n• Rời trang bị cảnh báo và đếm.\n• Phần tự luận có ô gõ và nút đính kèm tệp, ảnh.\n• Nộp bài có hộp xác nhận; nộp xong về trang chủ." },
+      b: "Trang thi (thi.html):\n• Danh sách đề lọc theo môn, lớp; nút Bắt đầu, Thi lần 2, Xem xếp hạng (chỉ khi em đã nộp bài).\n• Khi làm: đồng hồ đếm ngược theo giờ máy chủ, bảng số câu để nhảy nhanh, câu đã làm được tô màu.\n• Mỗi câu trả lời được lưu ngay.\n• Rời trang bị cảnh báo và đếm.\n• Phần tự luận có ô gõ và nút đính kèm tệp, ảnh.\n• Đề có tự luận: nút “Nộp phần trắc nghiệm” để nộp trắc nghiệm trước rồi làm tiếp tự luận.\n• Nộp bài có hộp xác nhận; nộp xong về trang chủ." },
     { t: "Tài khoản học sinh, quên mật khẩu", go: "hs",
       k: "tai khoan hoc sinh quen mat khau doi mat khau tao san tai khoan cho hoc sinh hoc sinh quen mat khau khong dang nhap duoc",
       b: "Học sinh tự đăng ký bằng email của mình. Em nào quên mật khẩu: thầy vào Danh sách học sinh → thẻ “🔑 Tài khoản học sinh”, bấm “Đặt lại MK” ở dòng của em đó. Mật khẩu về 123456, lần đăng nhập sau em phải đặt mật khẩu mới. Tạo sẵn tài khoản cho cả lớp: thẻ “🔑 Tài khoản học sinh” → “➕ Thêm học sinh” (thêm một em, dán danh sách hoặc tải file Excel/CSV), không cần email, chỉ cần tên đăng nhập; xem mục “Thêm người dùng: từng người hoặc nhiều người”." },
