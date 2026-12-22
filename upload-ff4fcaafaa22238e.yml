@@ -1,0 +1,53 @@
+name: Sắp xếp tệp đợt F
+# Chạy một lần: đổi tên các tệp vừa tải lên (upload-*) thành đúng tên, đúng thư mục module (đợt F 22/12/2026),
+# kiểm mã từng tệp trước khi đổi, rồi tự xóa tệp này. Không đụng tệp khác.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sap-xep-dot-f.yml']
+permissions:
+  contents: write
+concurrency:
+  group: sap-xep-dot-f
+  cancel-in-progress: false
+jobs:
+  sapxep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Đổi tên tệp
+        run: |
+          set -euo pipefail
+          chuyen() {
+            test -f "$1" || { echo "Thiếu $1"; exit 1; }
+            h=$(git hash-object "$1"); case "$h" in "$3"*) ;; *) echo "Sai mã $1 -> $2 ($h)"; exit 1;; esac
+            mkdir -p "$(dirname "$2")"
+            git mv -f "$1" "$2"
+          }
+          chuyen upload-18907b8e58efffb6.js chat18_core.js feb7a2de
+          chuyen upload-5a84385c9da3eddf.js core/phien-dung.js 9c8d9a50
+          chuyen upload-2ffd8f396a4efe63.js core/qt-khung.js 93ff8a97
+          chuyen upload-71bedc4c86164e95.js core/qt-nap.js ab6aa390
+          chuyen upload-d302a45cb3acc5b5.css core/qt.css 4cf47f19
+          chuyen upload-a5cda02daaebbef4.js core/tro-ly.js c85cd6b0
+          chuyen upload-9fec203cb229fa07.html index.html 5b13cebc
+          chuyen upload-0b845c7a45fb19ce.js mod/chat/qt.js eb5c9688
+          chuyen upload-b9d645af7d738fa6.css mod/lop-hoc/qt.css c82e5add
+          chuyen upload-48fa4ff15c6ec917.js mod/lop-hoc/qt.js 5f64181f
+          chuyen upload-8680482b806fc7e1.js mod/ngan-hang/qt.js 9734ecbc
+          chuyen upload-45e21a9c7d2c7942.js mod/thi/qt-quan-ly.js b80ca4bc
+          chuyen upload-db6e735304486db0.js mod/thi/qt-soan-de.js 5dc482ac
+          chuyen upload-3fa42b63322340c5.css mod/thi/thi.css 044c5f5a
+          chuyen upload-a54865f599ffe1ca.js mod/thi/thi.js ef13fa50
+          chuyen upload-39568a229de8ef49.js mod/trang-chu/ket-noi.js d9681fb7
+          chuyen upload-7bb5105b7128c119.json phien.json 326ee041
+          chuyen upload-8371a5e09157a693.html quan-tri.html 263e52e7
+          chuyen upload-30c8fa151aba0d1d.js sw.js fd465508
+          chuyen upload-af8f64526c0ddd14.html thi.html 54908c33
+          chuyen upload-3af3ae60be2c6465.js thu-vien/parser.js a05d8eed
+          git rm -q .github/workflows/sap-xep-dot-f.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Đợt F: đề thi tự luận, ngân hàng theo bài, lớp học, đăng nhập mã định danh, Đã xem, Chấm lại (21 tệp)"
+          git push
