@@ -1,0 +1,49 @@
+name: Sắp xếp tệp đợt G
+# Chạy một lần: đổi tên các tệp vừa tải lên (upload-*) thành đúng tên, đúng thư mục module (đợt G 22/12/2026),
+# kiểm mã từng tệp trước khi đổi, rồi tự xóa tệp này. Không đụng tệp khác.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sap-xep-dot-g.yml']
+permissions:
+  contents: write
+concurrency:
+  group: sap-xep-dot-g
+  cancel-in-progress: false
+jobs:
+  sapxep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Đổi tên tệp
+        run: |
+          set -euo pipefail
+          chuyen() {
+            test -f "$1" || { echo "Thiếu $1"; exit 1; }
+            h=$(git hash-object "$1"); case "$h" in "$3"*) ;; *) echo "Sai mã $1 -> $2 ($h)"; exit 1;; esac
+            mkdir -p "$(dirname "$2")"
+            git mv -f "$1" "$2"
+          }
+          chuyen upload-e7c1c5ab1b7fdd6c.js core/online-cham.js c4fa9e00
+          chuyen upload-c80ab580a7f31fde.js core/qt-khung.js 1d53f839
+          chuyen upload-ddd8102635acc7d0.js core/qt-nap.js c8a70e63
+          chuyen upload-b0d37185120835d1.js core/tro-ly.js 5d4c883a
+          chuyen upload-7274342a0e20a70d.js idx_chat.js 7e228ec0
+          chuyen upload-1ba227f235a59f4a.html index.html 78ea6863
+          chuyen upload-0c7e0bb989ca9b7c.js mod/chat/qt.js 33d22220
+          chuyen upload-ac3974b9c35a82be.css mod/lop-hoc/qt.css de8058d4
+          chuyen upload-2b783a92b930f01f.js mod/lop-hoc/qt.js 5bd5c669
+          chuyen upload-e33be1cf81c79fa0.js mod/ngan-hang/qt.js 5024710e
+          chuyen upload-4d9e7eb0f57920e9.js mod/thi/qt-quan-ly.js cea5e606
+          chuyen upload-71917b1daef4a3b5.js mod/thi/thi.js b4340149
+          chuyen upload-ccd1bae15724388a.js nap.js fa6f87cf
+          chuyen upload-1a4e3e55bd045141.json phien.json 53fb2775
+          chuyen upload-ff4b1255d66c76e5.html quan-tri.html ef972c27
+          chuyen upload-2c0ff75d54679f84.js sw.js ed58852f
+          chuyen upload-076cbfcadd9bfae5.html thi.html e62da56f
+          git rm -q .github/workflows/sap-xep-dot-g.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Đợt G: lớp học dạng thẻ, phím Esc/Enter, báo ai đang online, ngân hàng lấy câu từ nhiều đề (17 tệp)"
+          git push
