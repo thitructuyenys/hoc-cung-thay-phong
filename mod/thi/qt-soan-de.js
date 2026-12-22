@@ -46,6 +46,7 @@ async function openEditor(id) {
   QT.$("#fCheDo").value = d.che_do || "thi"; QT.$("#fSoLan").value = d.so_lan_toi_da ?? ""; QT.$("#fTronCau").checked = !!d.tron_cau; QT.$("#fTronDA").checked = !!d.tron_dap_an;
   const md = String(d.so_ma_de || 0); if (![...QT.$("#fMaDe").options].some((o) => o.value === md)) QT.$("#fMaDe").appendChild(new Option(md + " mã đề", md)); QT.$("#fMaDe").value = md;
   QT.$("#fMaPhong").value = d.ma_phong || ""; QT.$("#fSauDong").checked = !!d.dap_an_sau_dong;
+  if (QT.$("#fNopSau")) QT.$("#fNopSau").value = d.nop_sau_phut ?? ""; if (QT.$("#fTlRoi")) QT.$("#fTlRoi").checked = d.tl_roi_tab_khong_tinh !== false;
   QT.$("#fSoDiemCot").value = SD_COT_DE.some(([k]) => k === (d.so_diem_cot || "")) ? d.so_diem_cot || "" : ""; QT.$("#fSoDiemHk").value = String(d.so_diem_hk || QT.hkHienTai());
   QT.$("#btnDelDe").hidden = !QT.cur; QT.$("#btnPreview").hidden = !QT.cur; if (QT.cur) QT.$("#btnPreview").href = "thi.html?de=" + QT.cur.id;
   capNhatCachThi(); renderParts(); renderQs(); taiChuDe();
@@ -79,6 +80,8 @@ function capNhatCachThi() {
   const sdc = QT.$("#fSoDiemCot")?.value || ""; if (QT.$("#fSoDiemHk")) QT.$("#fSoDiemHk").disabled = !sdc;
   if (sdc) bits.push("Điểm cao nhất của mỗi em tự ghi vào cột " + SD_COT_DE.find(([k]) => k === sdc)[1] + " học kỳ " + QT.$("#fSoDiemHk").value + " trong Sổ điểm (em phải có trong danh sách lớp).");
   if (QT.$("#fMaPhong").value.trim()) bits.push("Học sinh phải nhập đúng mã phòng mới vào được bài.");
+  const ns = parseInt(QT.$("#fNopSau")?.value || "", 10); if (ns > 0) bits.push("Học sinh được bấm Nộp bài sau " + ns + " phút kể từ lúc bắt đầu.");
+  if ((sdc === "gk" || sdc === "ck") && QT.$("#fXemDA").checked) bits.push("Đề giữa kỳ, cuối kỳ: thầy nên bỏ tick “Cho học sinh xem đáp án” để các em không chép đề cho nhau; thi xong muốn cho xem thì bấm “⋯” > “Cho HS xem lại đề” ở Danh sách đề.");
   QT.$("#cachThiHint").textContent = bits.join(" ");
   QT.$("#fSauDong").disabled = !QT.$("#fXemDA").checked;
 }
@@ -93,6 +96,10 @@ const SD_COT_DE = [["", "Không ghi"], ["tx1", "TX1"], ["tx2", "TX2"], ["tx3", "
   h.value = String(QT.hkHienTai()); h.disabled = true; r.append(c, h); f.append(lb, r); sau.after(f);
   [c, h].forEach((x) => x.addEventListener("change", capNhatCachThi)); })();
 ["#fCheDo", "#fMaDe", "#fTronCau", "#fTronDA", "#fXemDA"].forEach((s) => QT.$(s).addEventListener("change", capNhatCachThi));
+QT.$("#fNopSau")?.addEventListener("input", capNhatCachThi);
+QT.$("#fSoDiemCot")?.addEventListener("change", (e) => { const v = e.target.value;
+  if ((v === "gk" || v === "ck") && QT.$("#fXemDA").checked) { QT.$("#fXemDA").checked = false; QT.dirty = true; capNhatCachThi();
+    QT.toast("Đề giữa kỳ, cuối kỳ: em đã bỏ tick “Cho học sinh xem đáp án” để các em không chép đề cho nhau. Thầy tick lại nếu muốn."); } });
 QT.$("#fMaPhong").addEventListener("input", capNhatCachThi); QT.$("#fSoLan").addEventListener("input", capNhatCachThi);
 QT.$("#btnMaPhong").addEventListener("click", () => { const a = new Uint32Array(1); crypto.getRandomValues(a); QT.$("#fMaPhong").value = String(100000 + (a[0] % 900000)); QT.dirty = true; capNhatCachThi(); });
 
@@ -274,12 +281,18 @@ async function saveDe(o) { const veDS = !(o && o.ve === false);
   const roiGo = QT.$("#fRoi").value.trim(), roiSo = parseInt(roiGo, 10);
   if (roiGo !== "" && (!Number.isFinite(roiSo) || roiSo < 0 || roiSo > 50)) { QT.msg(QT.$("#saveMsg"), "Số lần rời trang phải từ 0 đến 50, hoặc để trống nếu không giới hạn."); QT.$("#fRoi").focus(); return; }
   const roi = roiGo === "" ? "" : String(roiSo), sl = QT.$("#fSoLan").value, lt = QT.$("#fCheDo").value === "luyen_tap";
+  const nsGo = (QT.$("#fNopSau")?.value || "").trim(), nsSo = parseInt(nsGo, 10);
+  if (nsGo !== "" && (!Number.isFinite(nsSo) || nsSo < 1 || nsSo > 600)) { QT.msg(QT.$("#saveMsg"), "Số phút được nộp phải từ 1 đến 600, hoặc để trống."); QT.$("#fNopSau").focus(); return; }
+  if (nsGo !== "" && nsSo >= phut) { QT.msg(QT.$("#saveMsg"), "Số phút được nộp (" + nsSo + ") phải nhỏ hơn thời gian làm bài (" + phut + " phút)."); QT.$("#fNopSau").focus(); return; }
   const row = { tieu_de: tieu, mo_ta: QT.$("#fMoTa").value.trim() || null, mon: QT.$("#fMon").value, khoi: QT.$("#fKhoi").value, thoi_gian_phut: phut, thang_diem: tong,
     mo_tu: mo, dong_luc: dong, so_lan_roi_toi_da: roi === "" ? null : parseInt(roi, 10), xem_dap_an: QT.$("#fXemDA").checked, cong_khai: QT.$("#fCongKhai").checked,
     cau_truc: QT.ct.map((p) => ({ ten: p.ten || "", loai: p.loai, diem: QT.r4(p.diem), so_cau: p.so_cau > 0 ? p.so_cau : null, diem_cau: QT.r4(p.diem_cau || 0), ...(p.loai === "ds" ? { thang_ds: (p.thang_ds || QT.THANG_DS).map(Number) } : {}) })),
     che_do: lt ? "luyen_tap" : "thi", so_lan_toi_da: sl && parseInt(sl, 10) > 0 ? (lt || parseInt(sl, 10) > 1 ? Math.min(100, parseInt(sl, 10)) : null) : null, tron_cau: QT.$("#fTronCau").checked, tron_dap_an: QT.$("#fTronDA").checked,
     so_ma_de: +QT.$("#fMaDe").value || 0, ma_phong: QT.$("#fMaPhong").value.trim() || null, dap_an_sau_dong: QT.$("#fXemDA").checked && QT.$("#fSauDong").checked,
     so_diem_cot: QT.$("#fSoDiemCot").value || null, so_diem_hk: QT.$("#fSoDiemCot").value ? +QT.$("#fSoDiemHk").value || null : null };
+  // cột mới (đợt F): chỉ gửi khi máy chủ đã có cột, để trang vẫn lưu được nếu CSDL chưa cập nhật
+  if ((QT.des || []).some((x) => x && "nop_sau_phut" in x) || (QT.cur && "nop_sau_phut" in QT.cur)) {
+    row.nop_sau_phut = nsGo === "" ? null : nsSo; row.tl_roi_tab_khong_tinh = QT.$("#fTlRoi") ? QT.$("#fTlRoi").checked : true; }
   QT.$("#btnSave").disabled = true; QT.msg(QT.$("#saveMsg"), "Đang lưu...", true);
   try {
     let id = QT.cur?.id;
@@ -299,14 +312,14 @@ async function saveDe(o) { const veDS = !(o && o.ve === false);
     if (ins.length) { const { data, error } = await QT.sb.from("cau_hoi").insert(ins.map(([q, i]) => toRow(q, i))).select("id, thu_tu"); if (error) throw error;
       data.forEach((r) => { QT.qs[r.thu_tu - 1].id = r.id; }); }
     QT.dirty = false; QT.msg(QT.$("#saveMsg"), "");
+    try { window.dispatchEvent(new CustomEvent("hctp:da-luu-de", { detail: { id, mon: row.mon, khoi: row.khoi } })); } catch {}
     const baoLuu = "Đã lưu đề “" + tieu + "”: " + QT.qs.length + " câu, tổng " + QT.num(tong) + " điểm.";
     const nb = QT.cur?.bai_lam?.[0]?.count || 0; let chamLai = "";
     const conLai = QT.urlsCua(QT.qs); QT.donHinh([...hinhGoc].filter((u) => !conLai.has(u) && !nb)); hinhGoc = conLai; renderQs();
     const wasNew = !QT.cur?.id; QT.cur = { ...(QT.cur || {}), ...row, id }; delete QT.qCache[id];
     QT.$("#editEyebrow").textContent = "Sửa đề"; QT.$("#editTitle").textContent = tieu; QT.$("#btnDelDe").hidden = false; QT.$("#btnPreview").hidden = false; QT.$("#btnPreview").href = "thi.html?de=" + id;
     if (wasNew) history.replaceState(null, "", "#edit/" + id);
-    if (nb > 0) { const ok = await QT.dialog("Chấm lại các bài đã nộp?", "Đề này đã có " + nb + " bài làm. Nếu thầy vừa sửa đáp án, điểm hoặc cấu trúc, em chấm lại theo đề mới. Điểm thầy đã tự sửa tay và điểm tự luận đã chấm được giữ nguyên.", [{ t: "Để sau", v: 0, cls: "alt" }, { t: "Chấm lại", v: 1 }]);
-      if (ok) { const { data, error } = await QT.sb.rpc("cham_lai", { p_de: id, p_giu_diem_sua: true }); if (error) { QT.toast(QT.viErr(error)); QT.$("#btnSave").disabled = false; return; } chamLai = " Đã chấm lại " + data + " bài."; } }
+    if (nb > 0) { if (QT.canChamLai) QT.canChamLai(id, true); chamLai = " Đề đã có " + nb + " bài làm: sửa xong hết thì thầy bấm “🔄 Cần chấm lại” ở danh sách đề."; }
     if (veDS) { QT.$("#btnSave").disabled = false; QT.dongEditors(); QT.vuaLuuDe = id; QT.xongLuu(baoLuu + chamLai + " Em đưa thầy về danh sách đề.", { ve: "list" }); return; }
     QT.toast(baoLuu + chamLai);
   } catch (e) { QT.msg(QT.$("#saveMsg"), QT.viErr(e)); }
@@ -429,20 +442,20 @@ async function layTuNganHang(pre) {
   const pB = QT.el("div"), pT = QT.el("div"); pT.hidden = true; box.append(pB, pT);
   const sumEl = QT.el("p", "hint"); sumEl.style.marginTop = "8px"; box.appendChild(sumEl);
   const loaiP = (phan) => QT.ct[phan - 1]?.loai;
-  const hopLe = (c, d) => c.loai === loaiP(d.phan) && (!d.chu_de || (c.chu_de || "") === d.chu_de) && (!d.muc || c.muc_do === d.muc) && !daTrongDe(c, td);
+  const hopLe = (c, d) => c.loai === loaiP(d.phan) && (d.hop ? d.hop(c) : (!d.chu_de || (c.chu_de || "") === d.chu_de)) && (!d.muc || c.muc_do === d.muc) && !daTrongDe(c, td);
 
   /* bốc ngẫu nhiên theo ma trận */
   pB.appendChild(QT.el("p", "hint", "Mỗi dòng: lấy ngẫu nhiên bao nhiêu câu, chủ đề và mức độ nào, đưa vào phần nào. Máy ưu tiên câu chưa dùng ở các đề gần đây; câu đã có trong đề không bị lấy lại. Bốc xong thầy vẫn bấm 🔄 ở từng câu để đổi câu khác."));
-  const head = QT.el("div", "mt-row mini"); ["Đưa vào phần", "Chủ đề", "Mức độ", "Số câu", "Kho", ""].forEach((t) => head.appendChild(QT.el("span", "", t))); pB.appendChild(head);
+  const head = QT.el("div", "mt-row mini"); ["Đưa vào phần", "Chủ đề · Bài", "Mức độ", "Số câu", "Kho", ""].forEach((t) => head.appendChild(QT.el("span", "", t))); pB.appendChild(head);
   const rows = QT.el("div"); pB.appendChild(rows); const dong = [];
   const conLai = (d) => kho.filter((c) => hopLe(c, d) && !NHK.gan.has(c.id));
   const tatCa = (d) => kho.filter((c) => hopLe(c, d));
-  function themDong(d) { d = d || { phan: 1, chu_de: pre?.chu_de || "", muc: "", n: 1 }; dong.push(d); const r = QT.el("div", "mt-row");
+  function themDong(d) { d = d || { phan: 1, chu_de: pre?.chu_de || "", bai: pre?.bai || "", muc: "", n: 1 }; dong.push(d); const r = QT.el("div", "mt-row");
     const ps = QT.el("select", "inp"); QT.ct.forEach((p, i) => ps.appendChild(new Option("Phần " + QT.LA[i] + " · " + QT.LOAI_NGAN[p.loai], i + 1))); ps.value = d.phan;
-    const cs = QT.el("select", "inp"); cs.appendChild(new Option("Mọi chủ đề", "")); chuDe.forEach((c) => cs.appendChild(new Option(c, c))); cs.value = d.chu_de;
+    let cs; if (QT.nhSelCdBai) cs = QT.nhSelCdBai(kho, d.chu_de, d.bai); else { cs = QT.el("select", "inp"); cs.appendChild(new Option("Mọi chủ đề", "")); chuDe.forEach((c) => cs.appendChild(new Option(c, c))); cs.value = d.chu_de; }
     const ms = QT.el("select", "inp"); ms.appendChild(new Option("Mọi mức độ", "")); Object.entries(QT.MUC).forEach(([k, v]) => ms.appendChild(new Option(v, k))); ms.value = d.muc;
     const ni = QT.el("input", "inp"); ni.type = "number"; ni.min = "1"; ni.max = "200"; ni.value = d.n; const co = QT.el("span", "mini");
-    d.cap = () => { d.phan = +ps.value; d.chu_de = cs.value; d.muc = ms.value; d.n = Math.max(0, parseInt(ni.value, 10) || 0); const k = conLai(d).length, t = tatCa(d).length;
+    d.cap = () => { d.phan = +ps.value; d.chu_de = cs.cd ? cs.cd() : cs.value; d.bai = cs.bai ? cs.bai() : ""; d.hop = cs.hop || null; d.ten = cs.ten ? cs.ten() : d.chu_de; d.muc = ms.value; d.n = Math.max(0, parseInt(ni.value, 10) || 0); const k = conLai(d).length, t = tatCa(d).length;
       co.textContent = k + " mới" + (t > k ? " / " + t : ""); co.title = k + " câu chưa dùng gần đây, " + t + " câu tất cả"; co.style.color = t < d.n ? "var(--bad)" : k < d.n ? "var(--warn, #b45309)" : ""; tong(); };
     [ps, cs, ms].forEach((x) => x.addEventListener("change", d.cap)); ni.addEventListener("input", d.cap);
     ps.setAttribute("aria-label", "Đưa vào phần"); cs.setAttribute("aria-label", "Chủ đề"); ms.setAttribute("aria-label", "Mức độ"); ni.setAttribute("aria-label", "Số câu");
@@ -452,19 +465,19 @@ async function layTuNganHang(pre) {
   /* tự chọn */
   const loc = QT.el("div", "row"); loc.style.margin = "6px 0";
   const tp = QT.el("select", "inp"); QT.ct.forEach((p, i) => tp.appendChild(new Option("Đưa vào phần " + QT.LA[i] + " · " + QT.LOAI_NGAN[p.loai], i + 1))); tp.setAttribute("aria-label", "Đưa vào phần");
-  const tc = QT.el("select", "inp"); tc.appendChild(new Option("Mọi chủ đề", "")); chuDe.forEach((c) => tc.appendChild(new Option(c, c))); tc.value = pre?.chu_de || ""; tc.setAttribute("aria-label", "Chủ đề");
+  let tc; if (QT.nhSelCdBai) tc = QT.nhSelCdBai(kho, pre?.chu_de || "", pre?.bai || ""); else { tc = QT.el("select", "inp"); tc.appendChild(new Option("Mọi chủ đề", "")); chuDe.forEach((c) => tc.appendChild(new Option(c, c))); tc.value = pre?.chu_de || ""; } tc.setAttribute("aria-label", "Chủ đề và bài");
   const tm = QT.el("select", "inp"); tm.appendChild(new Option("Mọi mức độ", "")); Object.entries(QT.MUC).forEach(([k, v]) => tm.appendChild(new Option(v, k))); tm.setAttribute("aria-label", "Mức độ");
   const tk = QT.el("input", "inp"); tk.type = "search"; tk.placeholder = "Tìm nội dung..."; tk.setAttribute("aria-label", "Tìm câu");
   const an = QT.el("label", "mini"); const anC = QT.el("input"); anC.type = "checkbox"; an.append(anC, " Ẩn câu đã dùng gần đây");
   [tp, tc, tm, tk].forEach((x) => { x.style.width = "auto"; }); loc.append(tp, tc, tm, tk, an); pT.appendChild(loc);
   const ds = QT.el("div", "nh-chon"); pT.appendChild(ds); const chon = new Map(); // id -> phan
-  function veT() { ds.innerHTML = ""; const d = { phan: +tp.value, chu_de: tc.value, muc: tm.value }, kw = QT.D.boDau(tk.value);
+  function veT() { ds.innerHTML = ""; const d = { phan: +tp.value, chu_de: tc.cd ? tc.cd() : tc.value, muc: tm.value, hop: tc.hop || null }, kw = QT.D.boDau(tk.value);
     const list = kho.filter((c) => (chon.has(c.id) || hopLe(c, d)) && (!kw || QT.D.boDau(textCau(c.noi_dung)).includes(kw)) && !(anC.checked && NHK.gan.has(c.id) && !chon.has(c.id)));
     if (!list.length) { ds.appendChild(QT.el("p", "hint", "Không có câu nào khớp. Thầy đổi phần, chủ đề hoặc mức độ.")); }
     list.slice(0, 300).forEach((c) => { const r = QT.el("label", "nh-cau" + (NHK.gan.has(c.id) ? " gan" : "")); const cb = QT.el("input"); cb.type = "checkbox"; cb.checked = chon.has(c.id);
       cb.addEventListener("change", () => { if (cb.checked) chon.set(c.id, +tp.value); else chon.delete(c.id); tong(); });
       const nd = QT.el("div"); const v = QT.el("div", "nd"); QT.HT.vao(v, c.noi_dung); nd.appendChild(v);
-      nd.appendChild(QT.el("span", "mini", [QT.MUC_NGAN[c.muc_do], c.chu_de, chon.has(c.id) ? "→ phần " + QT.LA[chon.get(c.id) - 1] : ""].filter(Boolean).join(" · ") + " · " + dungLan(c)));
+      nd.appendChild(QT.el("span", "mini", [QT.MUC_NGAN[c.muc_do], c.chu_de, c.bai, chon.has(c.id) ? "→ phần " + QT.LA[chon.get(c.id) - 1] : ""].filter(Boolean).join(" · ") + " · " + dungLan(c)));
       r.append(cb, nd); ds.appendChild(r); });
     if (list.length > 300) ds.appendChild(QT.el("p", "hint", "Đang hiện 300/" + list.length + " câu, thầy lọc thêm để thấy câu khác.")); tong(); }
   [tp, tc, tm].forEach((x) => x.addEventListener("change", veT)); tk.addEventListener("input", veT); anC.addEventListener("change", veT);
@@ -481,7 +494,7 @@ async function layTuNganHang(pre) {
   else { const lay = new Set();
     dong.forEach((d) => { let pick = tronMang(conLai(d).filter((c) => !lay.has(c.id))).slice(0, d.n);
       if (pick.length < d.n) { const them = tronMang(tatCa(d).filter((c) => !lay.has(c.id) && !pick.includes(c))).slice(0, d.n - pick.length); cu += them.length; pick = pick.concat(them); }
-      if (pick.length < d.n) thieu.push("Phần " + QT.LA[d.phan - 1] + (d.chu_de ? " · " + d.chu_de : "") + (d.muc ? " · " + QT.MUC[d.muc] : "") + ": thiếu " + (d.n - pick.length) + " câu");
+      if (pick.length < d.n) thieu.push("Phần " + QT.LA[d.phan - 1] + (d.ten || d.chu_de ? " · " + (d.ten || d.chu_de) : "") + (d.muc ? " · " + QT.MUC[d.muc] : "") + ": thiếu " + (d.n - pick.length) + " câu");
       pick.forEach((c) => { lay.add(c.id); QT.qs.push(nhToQ(c, d.phan)); n++; }); }); }
   QT.dirty = true; renderParts(); renderQs();
   const ghi = [];
@@ -497,7 +510,8 @@ async function doiCauNH(q) {
   try { if (NHK.mon !== QT.$("#fMon").value || !NHK.kho.length) await taiNHK(); } catch (e) { return QT.toast(QT.viErr(e)); }
   const td = trongDe(), goc = NHK.kho.find((c) => c.id === q.nh), lo = QT.loaiOf(q);
   const cd = goc ? goc.chu_de || "" : q.chu_de || "", muc = goc ? goc.muc_do : q.muc_do;
-  const cung = NHK.kho.filter((c) => c.loai === lo && (c.chu_de || "") === cd && c.muc_do === muc && !daTrongDe(c, td));
+  let cung = NHK.kho.filter((c) => c.loai === lo && (c.chu_de || "") === cd && c.muc_do === muc && !daTrongDe(c, td));
+  if (goc && goc.bai) { const cb = cung.filter((c) => (c.bai || "") === goc.bai); if (cb.some((c) => !NHK.gan.has(c.id))) cung = cb; }
   let ung = cung.filter((c) => !NHK.gan.has(c.id)), cuNote = "";
   if (!ung.length && cung.length) { ung = cung; cuNote = " (câu này đã dùng ở đề gần đây vì chủ đề hết câu mới)"; }
   if (!ung.length) return QT.dialog("Không còn câu để đổi", "Ngân hàng không còn câu nào khác cùng chủ đề “" + (cd || "chưa có chủ đề") + "”, mức " + (QT.MUC[muc] || "") + " và loại " + QT.LOAI_NGAN[lo] + ".", [{ t: "Đã hiểu", v: 1 }]);
@@ -508,6 +522,7 @@ async function doiCauNH(q) {
 QT.$("#btnToBank").addEventListener("click", async () => {
   if (!QT.qs.length) return QT.toast("Đề chưa có câu nào");
   if (QT.qs.some((q) => (q.hinh || []).some((h) => h.blob))) return QT.toast("Thầy bấm Lưu đề trước để tải hình lên, rồi mới đưa vào ngân hàng");
+  if (typeof QT.nhDuaCauVao === "function") { await QT.nhDuaCauVao(QT.qs, { mon: QT.$("#fMon").value, khoi: QT.$("#fKhoi").value }); return; }
   const { data, error } = await QT.sb.from("ngan_hang").select("noi_dung, loai"); if (error) return QT.toast(QT.viErr(error));
   const co = new Set((data || []).map((c) => c.loai + "|" + QT.HT.vanBan(c.noi_dung).trim()));
   const moi = QT.qs.filter((q) => kiemCau(q, QT.loaiOf(q)).length === 0 && !co.has(QT.loaiOf(q) + "|" + QT.HT.vanBan(q.noi_dung).trim()));
@@ -521,12 +536,18 @@ QT.$("#btnToBank").addEventListener("click", async () => {
 /* Trợ lý trang quản trị: mục hỏi đáp của phần này (chuyển từ core/tro-ly.js, đợt C 21/12/2026).
    Sửa chức năng phần này thì sửa luôn mục hỏi đáp ở đây để Trợ lý trả lời đúng. */
 try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.them([
+    { t: "Số phút tối thiểu mới được nộp bài", go: "new",
+      k: "phut toi thieu moi duoc nop nop som nop bai som khoa nut nop dem nguoc bao nhieu phut moi duoc nop thoi gian toi thieu quy dinh nop",
+      b: "Khi soạn đề, ở mục 1 có ô “Được nộp sau bao nhiêu phút”. Ví dụ đề 45 phút, thầy gõ 30: học sinh vào bài thấy dòng báo, nút Nộp bài khóa và đếm ngược, tới phút thứ 30 mới bấm được.\nHết giờ làm bài, hoặc rời trang quá số lần, bài vẫn tự nộp như thường. Để trống ô là nộp lúc nào cũng được. Số phút phải nhỏ hơn thời gian làm bài." },
+    { t: "Đề giữa kỳ, cuối kỳ: không cho học sinh xem lại đề", go: "list",
+      k: "giua ky cuoi ky khong cho xem lai de an de sau khi thi chep de copy de hien de sau khi thi cho xem lai de xem dap an kiem tra hoc ky",
+      b: "Khi chọn cột ghi điểm GK1 hoặc CK1 (mục Ghi điểm vào Sổ điểm), em tự bỏ tick “Cho học sinh xem đáp án sau khi nộp”: học sinh nộp xong chỉ thấy điểm, không thấy lại câu hỏi.\nThi xong muốn cho cả lớp xem lại: vào Danh sách đề, bấm “⋯” ở dòng đề > “👁 Cho HS xem lại đề”. Muốn ẩn lại: “🙈 Ẩn đề với HS”." },
     { t: "Tạo đề mới", go: "new",
       k: "tao de moi them de soan de lam de moi ra de dang de bat dau tao de cac buoc tao de",
       b: "Các bước:\n1. Bấm “Tạo đề mới” ở cột trái.\n2. Mục 1. Thông tin đề: tên đề, môn, lớp, thời gian, giờ mở và đóng.\n3. Mục 2. Cách thi: chế độ, số lần được làm, trộn đề, mã phòng.\n4. Mục 3. Cấu trúc đề: thêm các phần và điểm.\n5. Mục 4. Nhập câu hỏi nhanh: dán chữ, file Word hoặc Excel.\n6. Mục 5. Câu hỏi: xem lại, sửa từng câu.\n7. Tick “Hiện đề cho học sinh” khi muốn học sinh thấy.\n8. Bấm “Lưu đề” ở thanh dưới cùng. Lưu xong em báo “Đã lưu đề …” kèm số câu, tổng điểm, rồi tự đưa thầy về Danh sách đề; đề vừa lưu được tô vàng vài giây." },
     { t: "Sửa một đề đã có", go: "list",
       k: "sua de chinh sua de doi de mo lai de cu sua cau hoi trong de cap nhat de thay doi de da tao",
-      b: "1. Vào Danh sách đề.\n2. Ở dòng của đề, bấm “Sửa”.\n3. Đổi những gì cần, rồi bấm “Lưu đề”. Lưu xong em báo rõ và tự đưa thầy về Danh sách đề.\nNếu đã có học sinh nộp bài và thầy sửa đáp án, vào Bảng điểm bấm “Chấm lại theo đáp án hiện tại” để tính lại điểm." },
+      b: "1. Vào Danh sách đề.\n2. Ở dòng của đề, bấm “Sửa”.\n3. Đổi những gì cần, rồi bấm “Lưu đề”. Lưu xong em báo rõ và tự đưa thầy về Danh sách đề.\nNếu đã có học sinh nộp bài, em không hỏi chấm lại mỗi lần lưu. Sửa xong hết, thầy bấm nút “🔄 Cần chấm lại” cạnh tên đề (hoặc “⋯” > “Chấm lại các bài đã nộp”, hoặc nút “Chấm lại” trong Bảng điểm)." },
     { t: "Nhân bản đề (sao chép đề)", go: "list",
       k: "nhan ban de sao chep de copy de tao ban sao dung lai de cu de cho lop khac de giong nhau",
       b: "1. Vào Danh sách đề.\n2. Ở dòng của đề, bấm nút “⋯” > “Nhân bản đề”, rồi bấm “Nhân bản” trong hộp xác nhận.\nBản sao có đủ câu hỏi và cấu trúc, để ở trạng thái ẩn. Thầy sửa tên, giờ mở, lớp, rồi tick “Hiện đề cho học sinh” và lưu." },
@@ -595,13 +616,13 @@ try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.
       b: "Ở mục 5. Câu hỏi, mỗi câu có nút lên, xuống để đổi thứ tự trong phần và nút xóa. Xong bấm “Lưu đề”. Xóa câu sau khi học sinh đã làm thì nên “Chấm lại theo đáp án hiện tại” trong Bảng điểm." },
     { t: "Ngân hàng câu hỏi", go: "bank",
       k: "ngan hang cau hoi kho cau hoi luu cau dung lai rut tu ngan hang dua vao ngan hang chu de muc do nhan biet thong hieu van dung loc cau",
-      b: "• Mục “Ngân hàng câu hỏi” ở cột trái: xem, lọc câu theo môn, lớp, chủ đề, mức độ; bấm “+ Thêm câu” để soạn thẳng.\n• Lưu câu của một đề vào ngân hàng: trong trang soạn đề bấm “Đưa vào ngân hàng”.\n• Lấy câu từ ngân hàng vào đề: trong trang soạn đề bấm “Lấy từ ngân hàng”: bốc ngẫu nhiên theo ma trận hoặc tự chọn từng câu (xem mục “Tạo đề từ ngân hàng”).\n• Bên trái bảng là thư mục chủ đề: bấm một chủ đề để chỉ xem câu của chủ đề đó, kèm số câu từng mức NB, TH, VD, VDC." },
+      b: "• Mục “Ngân hàng câu hỏi” ở cột trái: xem câu theo khối (Lớp 10, 11, 12, Chung), chủ đề, bài; lọc thêm theo môn, mức độ; bấm “+ Thêm câu” để soạn thẳng.\n• Lưu câu của một đề vào ngân hàng: trong trang soạn đề bấm “Đưa vào ngân hàng”.\n• Lấy câu từ ngân hàng vào đề: trong trang soạn đề bấm “Lấy từ ngân hàng”: bốc ngẫu nhiên theo ma trận hoặc tự chọn từng câu (xem mục “Tạo đề từ ngân hàng”).\n• Bên trái bảng là chủ đề → bài: bấm chủ đề để mở các bài, bấm một bài để chỉ xem câu của bài đó, kèm số câu từng mức NB, TH, VD, VDC." },
     { t: "Xem và sửa câu hỏi theo chủ đề", go: "bank",
       k: "thu muc chu de xem theo chu de loc chu de doi ten chu de gop chu de chuyen chu de doi muc do xoa nhieu cau chon nhieu cau da dung chua dung",
-      b: "Trong “Ngân hàng câu hỏi”, cột trái là các thư mục chủ đề (có “Chưa có chủ đề” cho câu chưa xếp).\n• Bấm một chủ đề để lọc; vẫn lọc thêm được theo loại, mức độ, ô tìm.\n• Bấm “✎ Đổi tên chủ đề”; gõ trùng tên chủ đề khác thì hai chủ đề gộp làm một.\n• Tick ô đầu dòng (hoặc ô ở tiêu đề bảng để chọn cả trang), rồi bấm “📁 Chuyển chủ đề”, “🎚 Đổi mức độ” hoặc “🗑 Xóa các câu đã chọn”.\n• Cột “Đã dùng” cho biết câu đã nằm trong bao nhiêu đề và ngày gần nhất; rê chuột lên để xem tên các đề." },
+      b: "Trong “Ngân hàng câu hỏi”, cột trái là các thư mục chủ đề (có “Chưa có chủ đề” cho câu chưa xếp).\n• Bấm một chủ đề để lọc; vẫn lọc thêm được theo loại, mức độ, ô tìm.\n• Bấm “✎ Đổi tên chủ đề”; gõ trùng tên chủ đề khác thì hai chủ đề gộp làm một.\n• Tick ô đầu dòng (hoặc ô ở tiêu đề bảng để chọn cả trang), rồi bấm “📁 Chuyển lớp · chủ đề · bài”, “🎚 Đổi mức độ” hoặc “🗑 Xóa các câu đã chọn”.\n• Cột “Đã dùng” cho biết câu đã nằm trong bao nhiêu đề và ngày gần nhất; rê chuột lên để xem tên các đề." },
     { t: "Tạo đề từ ngân hàng: bốc ngẫu nhiên hoặc tự chọn câu", go: "new",
       k: "tao de tu chu de boc cau ngau nhien tu chon cau ma tran de rut de trung cau tranh trung de truoc doi cau lay tu ngan hang muc do so cau",
-      b: "Cách nhanh: trong Ngân hàng bấm một chủ đề, rồi bấm “📝 Tạo đề từ chủ đề này”. Hoặc trong trang soạn đề bấm “Lấy từ ngân hàng”.\n• 🎲 Bốc ngẫu nhiên: mỗi dòng ma trận chọn phần, chủ đề, mức độ và số câu. Cột Kho ghi số câu “mới” (chưa dùng gần đây) trên tổng số.\n• ✋ Tự chọn từng câu: tick từng câu; mỗi câu ghi đã dùng ở đề nào, ngày nào. Có ô “Ẩn câu đã dùng gần đây”.\n• Ô “Tránh câu đã dùng ở … đề gần nhất” (mặc định 2) giúp đề lần này không trùng câu với các đề trước của cùng môn. Nếu không đủ câu mới, trang báo và mới lấy lại câu cũ.\n• Sau khi đưa vào đề, câu lấy từ ngân hàng có nhãn “📚 ngân hàng” và nút 🔄 để đổi sang câu khác cùng chủ đề, cùng mức độ. Xem lại xong bấm Lưu đề." },
+      b: "Cách nhanh: trong Ngân hàng bấm một bài (hoặc chủ đề), rồi bấm “📝 Tạo đề từ bài này”. Hoặc trong trang soạn đề bấm “Lấy từ ngân hàng”.\n• 🎲 Bốc ngẫu nhiên: mỗi dòng ma trận chọn phần, chủ đề hoặc bài, mức độ và số câu. Cột Kho ghi số câu “mới” (chưa dùng gần đây) trên tổng số.\n• ✋ Tự chọn từng câu: tick từng câu; mỗi câu ghi đã dùng ở đề nào, ngày nào. Có ô “Ẩn câu đã dùng gần đây”.\n• Ô “Tránh câu đã dùng ở … đề gần nhất” (mặc định 2) giúp đề lần này không trùng câu với các đề trước của cùng môn. Nếu không đủ câu mới, trang báo và mới lấy lại câu cũ.\n• Sau khi đưa vào đề, câu lấy từ ngân hàng có nhãn “📚 ngân hàng” và nút 🔄 để đổi sang câu khác cùng chủ đề, cùng mức độ. Xem lại xong bấm Lưu đề." },
     { t: "Dung lượng và bộ nhớ có bị đầy không", go: "dl",
       k: "dung luong bo nho day het cho het dung luong supabase 500mb 1gb mien phi canh bao 80 phan tram anh tep nen anh",
       b: "(Từ 18/12 xem thêm mục “Dung lượng đã dùng, cảnh báo 80%”.) Mở “Dung lượng & lưu trữ” ở cột trái, có thanh đo: dữ liệu (gói miễn phí 500 MB) và ảnh, tệp (1 GB). Thanh chuyển vàng khi quá 60%, đỏ khi quá 80%; khi quá 80% trang tự hiện hộp nhắc một lần mỗi phiên.\nẢnh học sinh chụp ở phần tự luận được nén còn khoảng 300 KB trước khi tải lên, nên 1 GB chứa được khoảng 3.000 ảnh. Bài làm chữ rất nhẹ, cả năm học chỉ vài chục MB." },
@@ -613,7 +634,7 @@ try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.
       b: "Kho chính luôn giữ tài khoản, lớp, đề, ngân hàng và bài làm (để chấm điểm, xếp hạng, tự nộp đúng). Khi ảnh, tệp ở kho chính vượt 80%, ảnh và tệp bài làm MỚI tự đi sang kho phụ; trang quản trị và trang thi đọc được cả hai kho.\nPhần mã đã cài sẵn và đang tắt. Khi cần bật:\n1. Gói miễn phí cho tối đa 2 dự án đang chạy; dự án game làm muối đang chiếm một chỗ, nên xóa game trước (nhắn Claude khi học sinh chơi xong).\n2. Tạo dự án Supabase mới; nhắn Claude để tạo kho tệp bai-lam trong dự án đó.\n3. Vào dự án chính hoc-cung-thay-phong → Edge Functions → Secrets, thêm KHO_PHU_URL (địa chỉ dự án mới) và KHO_PHU_KEY (khóa secret hoặc service_role của dự án mới). Thầy tự dán khóa này, không gửi cho ai.\n4. Mở “💾 Dung lượng & dọn dữ liệu”, bấm “Kiểm tra kết nối kho phụ”, rồi tick ô bật kho phụ." },
     { t: "Nhập câu hỏi vào ngân hàng theo chủ đề", go: "bank",
       k: "nhap cau hoi ngan hang theo chu de import ngan hang nhap file word excel vao ngan hang tao chu de moi upload cau hoi chu de azota dap an gach chan in dam to do to vang",
-      b: "Ở mục “Ngân hàng câu hỏi” bấm “⬆ Nhập câu hỏi theo chủ đề”:\n1. Gõ chủ đề mới hoặc chọn chủ đề có sẵn, chọn môn, lớp.\n2. Bấm “Tải lên từ máy tính” chọn file Word (.docx) hoặc Excel/CSV (kéo thả cũng được), hoặc bấm “Dán chữ”. Trang đọc cùng mẫu với phần Tạo đề, kể cả mẫu Azota. Đáp án đúng nhận được khi gạch chân, in đậm, tô chữ đỏ hoặc tô nền vàng.\n3. Xem số câu sẽ thêm, rồi bấm “Thêm vào ngân hàng”.\nCâu đã có hoặc còn thiếu đáp án được bỏ qua. Tick ô “giữ chủ đề riêng” nếu file Excel đã có cột Chủ đề cho từng câu." },
+      b: "Ở mục “Ngân hàng câu hỏi” bấm “⬆ Nhập câu hỏi theo bài”:\n1. Chọn lớp (khối), gõ hoặc chọn chủ đề và tiêu đề bài, chọn môn.\n2. Bấm “Tải lên từ máy tính” chọn file Word (.docx) hoặc Excel/CSV (kéo thả cũng được), hoặc bấm “Dán chữ”. Trang đọc cùng mẫu với phần Tạo đề, kể cả mẫu Azota. Đáp án đúng nhận được khi gạch chân, in đậm, tô chữ đỏ hoặc tô nền vàng.\n3. Xem số câu sẽ thêm, rồi bấm “Thêm vào ngân hàng”.\nCâu đã có hoặc còn thiếu đáp án được bỏ qua. File Excel có thể có cột Chủ đề và cột Bài riêng cho từng câu (bấm “Tải file Excel mẫu (có cột Bài)”)." },
     { t: "Xóa đề, xóa hàng loạt", go: "list",
       k: "xoa de xoa nhieu de xoa hang loat xoa tat ca chon nhieu de don dep de cu",
       b: "• Xóa một đề: mở đề, bấm “Xóa đề” ở thanh dưới.\n• Xóa nhiều đề: ở Danh sách đề tick ô đầu dòng các đề (hoặc ô chọn tất cả), bấm “Xóa các đề đã chọn”.\nHộp xác nhận cho biết đề nào đã có bài làm. Xóa đề là xóa luôn câu hỏi và bài làm, nên thầy “Xuất Excel” bảng điểm trước." }

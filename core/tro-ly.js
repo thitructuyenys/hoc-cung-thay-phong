@@ -27,9 +27,9 @@
       b: "Cách vào:\n1. Mở trang chủ, đăng nhập bằng tài khoản của thầy.\n2. Menu Tin học → “Quản trị đề thi” (hoặc mở thẳng quan-tri.html).\nChỉ tài khoản có vai trò giáo_vien trong bảng profiles mới vào được. Muốn cho thêm một giáo viên khác: người đó đăng ký tài khoản, rồi trên Supabase (Table Editor → profiles) đổi cột vai_tro của họ thành giao_vien." },
 
     /* ---------- Tài khoản, online, nén ảnh, cài ứng dụng (mục của từng phần nằm trong tệp của phần đó, đợt C 21/12) ---------- */
-    { t: "Đăng nhập bằng tên đăng nhập (không có email)", go: "",
-      k: "dang nhap bang ten dang nhap ten dang nhap username khong co email hoc sinh khong co email o email hoac ten dang nhap hs.hoccungthayphong.local dang nhap khong duoc",
-      b: "Ô đăng nhập ghi “Email hoặc tên đăng nhập”. Học sinh có tên đăng nhập (ví dụ an.nguyen) chỉ cần gõ tên đó, không cần gõ @…: trang tự hiểu. Em có email thì gõ email như cũ.\nKhông đăng nhập được: kiểm tra gõ đúng chữ thường, không dấu; quên mật khẩu thì thầy cô đặt lại về 123456." },
+    { t: "Đăng nhập bằng mã định danh hoặc tên đăng nhập", go: "",
+      k: "dang nhap bang ma dinh danh ma hoc sinh hoc sinh trong truong hoc sinh ngoai truong dang nhap bang ten ten dang nhap username khong co email o email hoac ten dang nhap hs.hoccungthayphong.local dang nhap khong duoc",
+      b: "Ô đăng nhập ghi “Mã định danh hoặc tên đăng nhập”.\n• Học sinh trong trường: gõ mã định danh (chỉ số; gõ kèm dấu cách cũng được, trang tự bỏ).\n• Học sinh ngoài trường: gõ tên đăng nhập thầy cô cấp (ví dụ annv), không cần gõ @….\n• Thầy cô: gõ email.\nTạo tài khoản: “Thêm học sinh” > ô Học sinh chọn “Trong trường” (nhập mã định danh) hoặc “Ngoài trường” (để trống, trang tự tạo tên đăng nhập từ họ tên). Dán nhiều em: mỗi dòng Họ và tên; mã định danh; lớp.\nKhông đăng nhập được: kiểm tra gõ đúng chữ thường, không dấu; quên mật khẩu thì thầy cô đặt lại về 123456." },
     { t: "Mật khẩu mạnh, đổi mật khẩu lần đầu", go: "hs",
       k: "mat khau manh ky tu dac biet doi mat khau lan dau bat doi mat khau 123456 phai doi mat khau quy tac mat khau chu hoa chu thuong so vi du mat khau an toan cho doi mat khau",
       b: "Tài khoản mới hoặc vừa được đặt lại có mật khẩu 123456 và nhãn “Chờ đổi mật khẩu”. Lần đăng nhập đầu, trang buộc em đặt mật khẩu mới rồi mới vào được.\nMật khẩu mạnh nên có:\n• Ít nhất 8 ký tự.\n• Chữ hoa, chữ thường, chữ số.\n• Ký tự đặc biệt như ! @ # $ %.\nVí dụ kiểu: Hoa@Tim2026, MayXanh#88, Sao!Bang24 (đừng dùng đúng các ví dụ này). Ký tự đặc biệt làm mật khẩu khó đoán hơn rất nhiều. Không dùng tên, ngày sinh, 12345678." },
@@ -52,7 +52,7 @@
     /* ---------- Sự cố thường gặp ---------- */
     { t: "Sự cố thường gặp", go: "",
       k: "loi su co khong duoc bi loi trang trang khong tai duoc khong luu duoc hoc sinh khong vao duoc khong thay nut bat dau xu ly loi thong bao loi",
-      b: "• Học sinh không thấy đề: kiểm tra tick “Hiện đề cho học sinh”, lớp của đề, giờ mở.\n• Nút Bắt đầu chưa sáng: chưa tới giờ mở; tới giờ nút tự sáng.\n• Báo hết số lần làm: tăng “Số lần được làm” hoặc bấm “Mở lại” cho em đó.\n• Đọc file Word thiếu câu: kiểm tra mỗi câu bắt đầu bằng “Câu …” và phương án A. B. C. D.\n• Sửa đề xong mà điểm cũ: bấm “Chấm lại theo đáp án hiện tại”.\n• Trang trắng hoặc lỗi lạ: tải lại trang (Ctrl+F5) rồi đăng nhập lại." },
+      b: "• Học sinh không thấy đề: kiểm tra tick “Hiện đề cho học sinh”, lớp của đề, giờ mở.\n• Nút Bắt đầu chưa sáng: chưa tới giờ mở; tới giờ nút tự sáng.\n• Báo hết số lần làm: tăng “Số lần được làm” hoặc bấm “Mở lại” cho em đó.\n• Đọc file Word thiếu câu: kiểm tra mỗi câu bắt đầu bằng “Câu …” và phương án A. B. C. D.\n• Sửa đề xong mà điểm cũ: bấm “🔄 Cần chấm lại” cạnh tên đề, hoặc “⋯” > “Chấm lại các bài đã nộp”.\n• Trang trắng hoặc lỗi lạ: tải lại trang (Ctrl+F5) rồi đăng nhập lại." },
     { t: "Sửa giao diện hoặc mã nguồn trang", go: "",
       k: "sua giao dien doi mau doi chu sua ma nguon cap nhat trang web github sua file html them chuc nang moi",
       b: "Mã nguồn nằm ở kho GitHub thitructuyenys/hoc-cung-thay-phong: index.html (trang chủ), thi.html, quan-tri.html, thư mục tro-choi. Sửa file trên GitHub và lưu thì vài phút sau GitHub Pages cập nhật trang. Muốn thêm chức năng, thầy nhắn em trong Claude Duet." }

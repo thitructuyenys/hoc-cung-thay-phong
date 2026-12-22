@@ -9,25 +9,31 @@ const MAC_DINH = [
   "id": "qt-khung",
   "ten": "Khung quản trị: đăng nhập, danh sách đề, điều hướng tab, hộp thoại",
   "tep": "core/qt-khung.js",
-  "v": "20261221e"
+  "v": "20261222f"
  },
  {
   "id": "thi-soan-de",
   "ten": "Soạn đề: trình soạn, nhập Word/Excel, mã phòng",
   "tep": "mod/thi/qt-soan-de.js",
-  "v": "20261221d"
+  "v": "20261222f"
  },
  {
   "id": "chat-qt",
   "ten": "Tin nhắn của giáo viên",
   "tep": "mod/chat/qt.js",
-  "v": "20261221c"
+  "v": "20261222f"
  },
  {
   "id": "thi-quan-ly",
   "ten": "Ngân hàng câu hỏi, giám sát, chấm, thống kê, học sinh, dung lượng",
   "tep": "mod/thi/qt-quan-ly.js",
-  "v": "20261221c"
+  "v": "20261222f"
+ },
+ {
+  "id": "ngan-hang",
+  "ten": "Ngân hàng câu hỏi theo khối, chủ đề, bài",
+  "tep": "mod/ngan-hang/qt.js",
+  "v": "20261222a"
  },
  {
   "id": "nguoi-dung",
@@ -63,7 +69,7 @@ const MAC_DINH = [
   "id": "lop-hoc",
   "ten": "Lớp học và tài khoản học sinh",
   "tep": "mod/lop-hoc/qt.js",
-  "v": "20261221d"
+  "v": "20261222a"
  },
  {
   "id": "dung-luong",
@@ -94,6 +100,12 @@ const MAC_DINH = [
   "ten": "Hình thẻ trò chơi trang chủ",
   "tep": "mod/trang-chu/qt-bo-hinh.js",
   "v": "20261221d"
+ },
+ {
+  "id": "phien-dung",
+  "ten": "Tự đăng xuất khi để yên, báo có bản cập nhật",
+  "tep": "core/phien-dung.js",
+  "v": "20261222a"
  }
 ];
 const KHOA_NHO = "hctp-phien";

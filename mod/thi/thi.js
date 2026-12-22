@@ -113,8 +113,8 @@ function dialog(title, body, btns, warn) {
 
 /* ---------- Đăng nhập ---------- */
 // "Email hoặc tên đăng nhập": không có "@" thì là tài khoản học sinh do thầy cô tạo
-function emailDN(v) { v = String(v || "").trim(); return v && !v.includes("@") ? v.toLowerCase() + "@hs.hoccungthayphong.local" : v; }
-{ const i = $("#inEmail"); if (i) { i.type = "text"; i.autocomplete = "username"; i.setAttribute("autocapitalize", "none"); i.setAttribute("spellcheck", "false"); i.placeholder = "Email hoặc tên đăng nhập"; const l = $('label[for="inEmail"]'); if (l) l.textContent = "Email hoặc tên đăng nhập"; } }
+function emailDN(v) { v = String(v || "").trim(); if (!v) return v; return (function (e) { e = String(e || "").trim(); if (/^[\d\s.\-]+$/.test(e) && /\d/.test(e)) e = e.replace(/\D/g, ""); return e.includes("@") ? e : e.toLowerCase() + "@hs.hoccungthayphong.local"; })(v); }
+{ const i = $("#inEmail"); if (i) { i.type = "text"; i.autocomplete = "username"; i.setAttribute("autocapitalize", "none"); i.setAttribute("spellcheck", "false"); i.placeholder = "HS trong trường: mã định danh · GV: email"; const l = $('label[for="inEmail"]'); if (l) l.textContent = "Mã định danh hoặc tên đăng nhập"; } }
 $$("[data-t]").forEach((b) => b.addEventListener("click", () => {
   $$("[data-t]").forEach((o) => o.setAttribute("aria-pressed", o === b ? "true" : "false"));
   $("#fIn").hidden = b.dataset.t !== "in"; $("#fUp").hidden = b.dataset.t !== "up"; msg($("#authMsg"), "");
@@ -333,14 +333,32 @@ async function startExam(x, lamLai) {
   cau.forEach((q) => { q.loai = loaiCua(ct, q); q.pa = (data.thu_tu?.pa?.[String(q.id)] || L4.filter((L) => !HT.rong(q[L])).join("")).split(""); });
   run = { id: data.bai_lam_id, de: x, lt: data.che_do === "luyen_tap" || lt, han: new Date(data.han_nop).getTime(), off: new Date(data.gio_may_chu).getTime() - Date.now(),
           ct, cau, tl: saved, flag: loadFlags(data.bai_lam_id), timer: null, saveT: null, away: false, busy: false, max: x.so_lan_roi_toi_da, ma_de: data.ma_de };
-  $("#roomTitle").textContent = data.tieu_de + (data.ma_de ? " · Mã đề " + data.ma_de : "") + ((data.lan || 1) > 1 ? " · Lần " + data.lan : "");
-  buildRoom(); show("vRoom"); tick(); run.timer = setInterval(tick, 500); run.nhipT = setInterval(() => { if (run && !run.busy) sb.rpc("nhip", { p_bai: run.id }).then(() => {}, () => {}); }, 60000);
-  if (!run.lt) armGuards(); else armNhe(); setNet(false);
+  run.chiTL = !!data.chi_tu_luan; run.tlTuDo = run.chiTL && data.tl_roi_tab_khong_tinh !== false;
+  run.nopDuoc = !run.chiTL && Number(data.nop_sau_phut) > 0 && data.bat_dau ? Math.min(new Date(data.bat_dau).getTime() + Number(data.nop_sau_phut) * 60000, run.han) : 0;
+  run.nhanNop = $("#submitBtn").textContent || "Nộp bài"; run.nopMo = !run.nopDuoc;
+  const daCo = run.chiTL ? 0 : run.cau.filter((q) => daLam(q, saved[String(q.id)])).length;
+  try { (window.HCTP = window.HCTP || {}).dangLamBai = true; } catch {}
+  $("#roomTitle").textContent = data.tieu_de + (data.ma_de ? " · Mã đề " + data.ma_de : "") + ((data.lan || 1) > 1 ? " · Lần " + data.lan : "") + (run.chiTL ? " · Làm lại phần tự luận" : "");
+  buildRoom(); bangTin(daCo, Number(data.nop_sau_phut) || 0); show("vRoom"); tick(); run.timer = setInterval(tick, 500); run.nhipT = setInterval(() => { if (run && !run.busy) sb.rpc("nhip", { p_bai: run.id }).then(() => {}, () => {}); }, 60000);
+  if (run.tlTuDo) { armTuLuan(); exitFs(); } else if (!run.lt) armGuards(); else armNhe(); setNet(false);
   chatMo();
   let cho = null; try { cho = JSON.parse(localStorage.getItem(LS(run.id) + "-nop") || "null"); } catch {}
   if (cho && !run.busy) submit(!!cho.auto, "Bài em đã bấm nộp trước khi mất điện hoặc mất mạng nay đã được nộp.");
   else if (Object.keys(saved).length) { run.dirty = true; guiLuu(); }
 }
+/* thanh thông báo đầu bài: làm tiếp bài dở, chỉ mở phần tự luận, số phút tối thiểu mới được nộp */
+function boTin() { const cu = document.getElementById("roomTin"); if (cu && cu.parentNode) cu.parentNode.removeChild(cu); }
+function bangTin(daCo, sauPhut) {
+  const L = $("#qList"); boTin(); const dong = [];
+  if (run.chiTL) dong.push("Thầy mở lại riêng phần tự luận. Trắc nghiệm, đúng sai và trả lời ngắn giữ nguyên bài em đã nộp, không sửa được nữa."
+    + (run.tlTuDo ? " Em được rời trang để chụp ảnh bài hay chép bài từ phần mềm khác; rời trang không tính lỗi, thầy chỉ xem số lần." : ""));
+  else if (daCo) dong.push("Em đang làm tiếp bài dở: " + daCo + " câu đã làm vẫn giữ nguyên, đồng hồ tính tiếp từ lúc em vào.");
+  if (run.nopDuoc && sauPhut) dong.push("Đề này em được nộp sau " + sauPhut + " phút kể từ lúc bắt đầu; nút Nộp bài mở khi tới giờ. Hết giờ làm bài thì bài tự nộp.");
+  if (!dong.length) return; const b = el("div", "room-tin" + (run.chiTL ? " tl" : "")); b.id = "roomTin"; b.setAttribute("role", "status");
+  dong.forEach((t) => b.appendChild(el("p", "", t))); L.parentNode.insertBefore(b, L);
+  if (run.tlTuDo) L.classList.toggle("noselect", false);
+}
+function armTuLuan() { giu = "tl"; document.addEventListener("visibilitychange", G.tl); window.addEventListener("beforeunload", G.unload); }
 function hinhBox(list) { const w = el("div", "qimgs");
   list.forEach((u, k) => { const im = el("img", "qimg"); im.src = u; im.alt = "Hình " + (k + 1); im.loading = "lazy"; im.addEventListener("click", () => phongTo(u)); w.appendChild(im); }); return w; }
 function phongTo(u) { $("#zoomImg").src = u; $("#zoomBack").hidden = false; }
@@ -375,6 +393,8 @@ function buildRoom() {
       fb.addEventListener("click", () => { const k = String(q.id); if (run.flag.has(k)) run.flag.delete(k); else run.flag.add(k); fb.setAttribute("aria-pressed", run.flag.has(k) ? "true" : "false"); saveFlags(); markNav(); });
       h.appendChild(fb); c.appendChild(h); if (q.hinh && q.hinh.length) c.appendChild(hinhBox(q.hinh));
       c.appendChild(oTraLoi(q, "Câu " + (i + 1) + (nhieu ? " phần " + (LA[pi] || pi + 1) : "")));
+      if (run.chiTL && q.loai !== "tl") { c.classList.add("khoa-tl"); c.setAttribute("aria-disabled", "true"); c.title = "Phần này giữ nguyên bài em đã nộp";
+        $$("input,textarea,select,button.flagbtn", c).forEach((x) => { x.disabled = true; x.tabIndex = -1; }); }
       list.appendChild(c);
       const nb = el("button", "", String(i + 1)); nb.type = "button"; nb.dataset.id = q.id; nb.setAttribute("aria-label", "Đến câu " + (i + 1) + (nhieu ? " phần " + (LA[pi] || pi + 1) : ""));
       nb.addEventListener("click", () => document.getElementById("q" + q.id).scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -485,9 +505,11 @@ async function guiTep(f) {
   const ext = (String(f.name).match(/\.([A-Za-z0-9]{1,6})$/) || [, "bin"])[1].toLowerCase();
   const ct = (/^image\/(jpeg|png|webp)$/.test(f.type || "") ? f.type : "") || KIEU_TEP[ext] || (CHU_TEP.test(ext) ? "text/plain" : "application/octet-stream");
   const goc = String(f.name).replace(/\.[^.]*$/, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "tep";
-  const phu = await taiKhoPhu(f, ext, goc, ct); if (phu) return { u: phu, ten: String(f.name).slice(0, 120), kb: Math.max(1, Math.round(f.size / 1024)) };
+  const phu = await taiKhoPhu(new Blob([f], { type: ct }), ext, goc, ct); if (phu) return { u: phu, ten: String(f.name).slice(0, 120), kb: Math.max(1, Math.round(f.size / 1024)) };
   const path = user.id + "/" + run.id + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 6) + "-" + goc + "." + ext;
-  const { error } = await sb.storage.from("bai-lam").upload(path, f, { contentType: ct, upsert: false }); if (error) throw error;
+  // Gói lại với kiểu đã chọn: tệp .html/.py... trình duyệt gắn kiểu text/html, text/x-python nên kho từ chối (lỗi 400)
+  const goi = new Blob([f], { type: ct });
+  const { error } = await sb.storage.from("bai-lam").upload(path, goi, { contentType: ct, upsert: false }); if (error) throw error;
   return { u: sb.storage.from("bai-lam").getPublicUrl(path).data.publicUrl, ten: String(f.name).slice(0, 120), kb: Math.max(1, Math.round(f.size / 1024)) };
 }
 function xoaAnh(u) { const m = String(u).split("/bai-lam/")[1]; if (!m) return;
@@ -532,9 +554,13 @@ function tick() {
   const h = Math.floor(left / 3600), m = Math.floor((left % 3600) / 60), s = left % 60;
   $("#clock").textContent = (h ? h + ":" : "") + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
   $("#clock").classList.toggle("low", left <= 60);
+  if (run.nopDuoc && !run.busy && !run.nopMo) { const b = $("#submitBtn"), con = Math.ceil((run.nopDuoc - (Date.now() + run.off)) / 1000);
+    if (con > 0) { b.disabled = true; b.textContent = run.nhanNop + " (còn " + Math.floor(con / 60) + ":" + String(con % 60).padStart(2, "0") + ")"; b.title = "Chưa tới giờ được nộp"; }
+    else { run.nopMo = true; b.disabled = false; b.textContent = run.nhanNop; b.title = ""; } }
   if (left <= 0 && !run.busy) submit(true, "Hết giờ làm bài. Bài của em đã được nộp.");
 }
 $("#submitBtn").addEventListener("click", async () => {
+  if (!run || (run.nopDuoc && !run.nopMo)) return;
   const n = run.cau.filter((q) => !daLam(q, run.tl[String(q.id)])).length, f = run.flag.size;
   const t = (n ? "Em còn " + n + " câu chưa làm xong. " : "") + (f ? "Em đang đánh dấu " + f + " câu để xem lại. " : "") + "Nộp bài là không sửa được nữa.";
   const ok = await dialog("Nộp bài?", t, [{ t: "Làm tiếp", v: 0, cls: "alt" }, { t: "Nộp bài", v: 1, cls: "orange" }]);
@@ -561,7 +587,7 @@ async function guiNop() { // chỉ báo “đã nộp” khi máy chủ xác nh�
   try { localStorage.removeItem(LS(r.id) + "-nop"); } catch {}
   msg($("#saveMsg"), "Chưa nộp được: " + viErr(error) + " Em bấm Nộp bài lại."); TB.hien("Chưa nộp được: " + viErr(error) + " Em bấm Nộp bài lại.", "loi", null);
 }
-function stopRun() { if (!run) return; clearInterval(run.timer); clearInterval(run.nhipT); clearTimeout(run.saveT); clearTimeout(run.nopT); run = null; disarmGuards(); chatDong(); $("#submitBtn").disabled = false; $("#qList").classList.remove("locked"); $("#netMsg").hidden = true; }
+function stopRun() { if (!run) return; try { if (window.HCTP) window.HCTP.dangLamBai = false; } catch {} if (run.nhanNop) { $("#submitBtn").textContent = run.nhanNop; $("#submitBtn").title = ""; } boTin(); $("#qList").classList.add("noselect"); clearInterval(run.timer); clearInterval(run.nhipT); clearTimeout(run.saveT); clearTimeout(run.nopT); run = null; disarmGuards(); chatDong(); $("#submitBtn").disabled = false; $("#qList").classList.remove("locked"); $("#netMsg").hidden = true; }
 function exitFs() { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); }
 
 /* ---------- Chống rời trang ---------- */
@@ -596,6 +622,8 @@ const G = {
   key: (e) => { if (!run) return; const k = (e.key || "").toLowerCase();
     if (e.key === "F12" || ((e.ctrlKey || e.metaKey) && ["c", "x", "v", "u", "s", "p", "a", "f"].includes(k)) || ((e.ctrlKey || e.metaKey) && e.shiftKey && ["i", "j", "c"].includes(k))) e.preventDefault(); },
   unload: (e) => { if (run) { e.preventDefault(); e.returnValue = ""; } },
+  // chỉ mở phần tự luận: rời trang chỉ ghi lại cho thầy xem, không cảnh báo, không tự nộp
+  tl: () => { if (run && !run.busy && document.hidden) sb.rpc("bao_roi_tab", { p_bai: run.id, p_ly_do: "roi_tab" }).then(() => {}, () => {}); },
 };
 let giu = "";
 function armGuards() {
@@ -608,6 +636,7 @@ function armGuards() {
 }
 function armNhe() { giu = "nhe"; window.addEventListener("beforeunload", G.unload); }
 function disarmGuards() {
+  if (giu === "tl") document.removeEventListener("visibilitychange", G.tl);
   if (giu === "full") {
     document.removeEventListener("visibilitychange", G.vis); window.removeEventListener("blur", G.blur); window.removeEventListener("focus", G.focus);
     document.removeEventListener("fullscreenchange", G.fs);

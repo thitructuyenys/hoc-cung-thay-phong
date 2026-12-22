@@ -199,7 +199,7 @@
           bb.appendChild(nut); nhanGiu(b, () => moThanh(m, bb));
         }
         const tm = el("time", "c18-gio", (o.nhanBen && !toi ? o.nhanBen(m) : "") + gio(m.tao_luc)); tm.dateTime = m.tao_luc || ""; bb.appendChild(tm);
-        if (i === cuoiToi && i === ds.length - 1) bb.appendChild(el("div", "c18-xem" + (o.daXem && o.daXem(m) ? " da" : ""), o.daXem && o.daXem(m) ? "Đã xem" : "Đã gửi"));
+        if (i === cuoiToi && i === ds.length - 1) bb.appendChild(el("div", "c18-xem" + (o.daXem && o.daXem(m) ? " da" : ""), o.daXem && o.daXem(m) ? "✓ Đã xem" + (m.da_xem_luc ? " lúc " + gio(m.da_xem_luc) : "") : "Đã gửi, chưa xem"));
         row.appendChild(bb); list.appendChild(row);
       });
       if (cuoi || cuonXuong) list.scrollTop = list.scrollHeight;

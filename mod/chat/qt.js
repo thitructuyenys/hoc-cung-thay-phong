@@ -36,6 +36,8 @@ const GC = { de: null, tin: [], ten: new Map(), kenh: null, hs: null, dang: fals
   nut.id = "lChatBtn"; const d = QT.el("span", "cnt-do", "0"); d.hidden = true; nut.appendChild(d);
   QT.$("#lConn").before(nut);
 })();
+// nhãn "✓ Đã xem / Chưa xem" ở danh sách trò chuyện
+function gcXemNhan(e) { e.style.cssText = "display:block;font-size:.72rem;font-weight:600;color:" + (e.classList.contains("da") ? "var(--good,#15803d)" : "var(--muted,#6b7280)"); return e; }
 function gcChuaDoc(hs) { return GC.tin.filter((m) => !m.tu_gv && !m.da_doc && (!hs || m.hoc_sinh === hs)).length; }
 function gcTen(hs) { const t = GC.ten.get(hs); return t ? (t.ho_ten || "(chưa có tên)") + (t.lop ? " · " + t.lop : "") : "Học sinh"; }
 function gcGio(t) { return C18.gio(t); }
@@ -59,6 +61,7 @@ function gcVe() {
     ds.forEach(([hs, last]) => {
       const c = gcChuaDoc(hs), b = QT.el("button", "th c18-th" + (c ? " moi" : "")); b.type = "button";
       const t = GC.ten.get(hs), nm = QT.el("span", "nm"); nm.append(QT.el("b", "", gcTen(hs)), QT.el("small", "", (last.tu_gv ? "Thầy cô: " : "") + C18.xemTruoc(last)));
+      if (last.tu_gv) nm.appendChild(gcXemNhan(QT.el("small", "c18-th-xem" + (last.da_doc || last.da_xem_luc ? " da" : ""), last.da_doc || last.da_xem_luc ? "✓ Đã xem" : "Chưa xem")));
       const lu = QT.el("span", "lu"); lu.appendChild(QT.el("span", "mini", gcGio(last.tao_luc)));
       const dd = QT.el("span", "cnt-do", String(c)); dd.hidden = !c; lu.appendChild(dd);
       b.append(C18.avatar(t?.ho_ten || "Học sinh", hs), nm, lu); b.addEventListener("click", () => gcMoKhung(hs)); list.appendChild(b);
@@ -220,6 +223,7 @@ function tnVeDs() {
   ds.forEach(([hs, last]) => {
     const c = tnChuaXem(hs), b = QT.el("button", "c18-th" + (c ? " moi" : "") + (hs === TN.hs ? " on" : "")); b.type = "button";
     const t = TN.ten.get(hs), nm = QT.el("span", "nm"); nm.append(QT.el("b", "", tnTen(hs)), QT.el("small", "", last ? (last.tu_gv ? "Thầy cô: " : "") + C18.xemTruoc(last) : "Cuộc trò chuyện mới"));
+    if (last && last.tu_gv) nm.appendChild(gcXemNhan(QT.el("small", "c18-th-xem" + (last.da_xem_luc ? " da" : ""), last.da_xem_luc ? "✓ Đã xem " + C18.ganDay(last.da_xem_luc) : "Chưa xem")));
     const lu = QT.el("span", "lu"); lu.appendChild(QT.el("span", "", last ? C18.ganDay(last.tao_luc) : ""));
     const dd = QT.el("span", "cnt-do", String(c)); dd.hidden = !c; lu.appendChild(dd);
     b.append(C18.avatar(t?.ho_ten || "Học sinh", hs), nm, lu);
@@ -282,6 +286,9 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && TN
 /* Trợ lý trang quản trị: mục hỏi đáp của phần này (chuyển từ core/tro-ly.js, đợt C 21/12/2026).
    Sửa chức năng phần này thì sửa luôn mục hỏi đáp ở đây để Trợ lý trả lời đúng. */
 try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.them([
+    { t: "Biết học sinh đã xem tin nhắn của thầy cô chưa", go: "tin",
+      k: "da xem chua xem hoc sinh doc tin nhan chua biet hoc sinh xem tin nhan chua da gui chua xem xem luc may gio",
+      b: "Dưới tin cuối của thầy cô ghi “✓ Đã xem lúc …” khi học sinh đã mở đọc, hoặc “Đã gửi, chưa xem” khi em chưa mở.\nỞ danh sách cuộc trò chuyện (tab Tin nhắn và 💬 trong Giám sát), dòng nào tin cuối là của thầy cô có ghi “✓ Đã xem” hoặc “Chưa xem”.\nTrạng thái tự cập nhật ngay khi học sinh mở tin, không cần tải lại trang." },
     { t: "Học sinh nhắn tin cho giáo viên (ngoài giờ thi)", go: "",
       k: "nhan tin tin nhan chat hoc sinh nhan giao vien hoi thay co chon giao vien bieu tuong cam xuc emoji tha cam xuc tha tim gui anh dang soan tin da xem tra loi tin nhan chat ngoai gio thi",
       b: "Học sinh đã đăng nhập bấm 💬 để nhắn giáo viên:\n1. Chọn giáo viên muốn hỏi (danh sách ghi môn dạy).\n2. Gõ tin; bấm 😀 để chèn biểu tượng cảm xúc; bấm 📷 để gửi ảnh (ảnh tự nén nhỏ, tối đa 2 MB).\n3. Giữ hoặc rê chuột lên một tin để thả cảm xúc 👍 ❤️ 😂 😮 😢.\nKhi bên kia đang gõ, khung hiện “đang soạn tin…”; tin đã được đọc có chữ “Đã xem”. Chỉ học sinh và giáo viên trong cuộc trò chuyện đọc được tin. Khung “Hỏi giáo viên” lúc đang thi cũng có biểu tượng cảm xúc, thả cảm xúc và gửi ảnh." }

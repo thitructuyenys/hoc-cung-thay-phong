@@ -406,3 +406,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){.dmk-hd summary::before{transition:none}}
 
 .dmk{max-height:calc(100dvh - 32px);overflow:auto}
+/* đợt F 22/12: thanh thông báo đầu bài, câu bị khóa khi chỉ mở phần tự luận */
+.room-tin{background:var(--soft);border:1.5px solid var(--line);border-left:5px solid var(--brand);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:.93rem}
+.room-tin p+p{margin-top:6px}.room-tin.tl{border-left-color:var(--accent)}
+.card.q.khoa-tl{opacity:.55;filter:grayscale(.35)}.card.q.khoa-tl *{pointer-events:none}
+#submitBtn:disabled{cursor:not-allowed}

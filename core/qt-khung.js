@@ -50,6 +50,8 @@ Object.defineProperties(QT, {
   loaiOf: { get: () => loaiOf, configurable: true, enumerable: true },
   menuMo: { get: () => menuMo, set: (v) => { menuMo = v; }, configurable: true, enumerable: true },
   moMenu: { get: () => moMenu, configurable: true, enumerable: true },
+  chamLaiDe: { get: () => chamLaiDe, configurable: true, enumerable: true },
+  canChamLai: { get: () => canChamLai, configurable: true, enumerable: true },
   monDau: { get: () => monDau, configurable: true, enumerable: true },
   monDuoc: { get: () => monDuoc, configurable: true, enumerable: true },
   msg: { get: () => msg, configurable: true, enumerable: true },
@@ -357,7 +359,7 @@ function rtf(get, set, o = {}) {
 /* ---------- đăng nhập & quyền ---------- */
 $("#fIn").addEventListener("submit", async (ev) => { ev.preventDefault(); const f = new FormData(ev.target); msg($("#gateMsg"), "Đang đăng nhập...", true);
   const dn = String(f.get("email") || "").trim(); // không có "@" là tên đăng nhập của học sinh do thầy cô tạo
-  const { error } = await sb.auth.signInWithPassword({ email: dn.includes("@") ? dn : dn.toLowerCase() + "@hs.hoccungthayphong.local", password: f.get("password") });
+  const { error } = await sb.auth.signInWithPassword({ email: (function (e) { e = String(e || "").trim(); if (/^[\d\s.\-]+$/.test(e) && /\d/.test(e)) e = e.replace(/\D/g, ""); return e.includes("@") ? e : e.toLowerCase() + "@hs.hoccungthayphong.local"; })(dn), password: f.get("password") });
   if (error) msg($("#gateMsg"), viErr(error)); });
 async function refresh(session) {
   user = session?.user || null; let prof = null;
@@ -509,6 +511,29 @@ function lichNgan(a, b) {
   if (!a) return "Đến " + ngay(b) + " " + gio(b);
   return ngay(a) === ngay(b) ? ngay(a) + " " + gio(a) + "–" + gio(b) : ngay(a) + " " + gio(a) + " → " + ngay(b) + " " + gio(b);
 }
+/* Cho học sinh xem lại đề (câu hỏi, đáp án) sau khi thi, hoặc ẩn đi: đề giữa kỳ, cuối kỳ thường ẩn để các em không chép đề cho nhau */
+async function datXemLai(d, xem) {
+  const ok = await dialog(xem ? "Cho học sinh xem lại đề?" : "Ẩn đề với học sinh?", xem
+    ? "Học sinh đã nộp bài sẽ thấy lại câu hỏi, đáp án em chọn và đáp án đúng của đề “" + d.tieu_de + "”."
+    : "Học sinh nộp xong chỉ thấy điểm, không thấy lại câu hỏi của đề “" + d.tieu_de + "”.",
+    [{ t: "Thôi", v: 0, cls: "alt" }, { t: xem ? "Cho xem lại" : "Ẩn đề", v: 1 }]);
+  if (!ok) return;
+  const { error } = await sb.from("de_thi").update(xem ? { xem_dap_an: true } : { xem_dap_an: false, dap_an_sau_dong: false }).eq("id", d.id);
+  if (error) return toast(viErr(error));
+  d.xem_dap_an = xem; if (!xem) d.dap_an_sau_dong = false; renderList();
+  toast(xem ? "Đã cho học sinh xem lại đề “" + d.tieu_de + "”." : "Đã ẩn đề “" + d.tieu_de + "” với học sinh.");
+}
+/* Chấm lại: thầy sửa đề xong hết rồi mới bấm, không hỏi mỗi lần lưu. Đề đã có bài nộp mà vừa sửa thì nhớ (trên máy này) để hiện nhắc "Cần chấm lại" */
+const KHOA_CL = "hctp_can_cham_lai";
+function canChamLai(id, dat) { let a = []; try { a = JSON.parse(localStorage.getItem(KHOA_CL) || "[]"); } catch (e) {} if (!Array.isArray(a)) a = [];
+  if (dat === undefined) return a.includes(+id);
+  a = a.filter((x) => x !== +id); if (dat) a.push(+id); try { localStorage.setItem(KHOA_CL, JSON.stringify(a.slice(-50))); } catch (e) {} return !!dat; }
+async function chamLaiDe(d, xong) {
+  const ok = await dialog("Chấm lại đề “" + d.tieu_de + "”?", "Em chấm lại mọi bài đã nộp theo đáp án, điểm và cấu trúc đề hiện tại. Điểm thầy đã tự sửa tay và điểm tự luận đã chấm được giữ nguyên.", [{ t: "Thôi", v: 0, cls: "alt" }, { t: "Chấm lại", v: 1 }]);
+  if (!ok) return false;
+  const { data, error } = await sb.rpc("cham_lai", { p_de: d.id, p_giu_diem_sua: true }); if (error) { toast(viErr(error)); return false; }
+  canChamLai(d.id, false); toast("Đã chấm lại " + (data || 0) + " bài của đề “" + d.tieu_de + "”."); if (location.hash === "#list" || location.hash === "") renderList(); if (xong) xong(data); return true;
+}
 /* Menu nhỏ "⋯" cho các thao tác phụ */
 let menuMo = null;
 /* ô tích chọn nhiều dòng, dùng chung cho các bảng: chonBang(khóa, dòng đang hiện, lấy id, .tblwrap, [[nhãn, lớp nút, fn(dòng đã chọn)]], tên dòng, tên từng dòng) */
@@ -559,6 +584,8 @@ function renderList() {
     if (d.ma_phong) tags.appendChild(el("span", "pill o", "Mã phòng " + d.ma_phong));
     if (d.so_ma_de > 0) tags.appendChild(el("span", "pill m", d.so_ma_de + " mã đề"));
     else if (d.tron_cau || d.tron_dap_an) tags.appendChild(el("span", "pill m", "Trộn đề"));
+    if (canChamLai(d.id)) { const cl = el("button", "pill o can-cham-lai", "🔄 Cần chấm lại"); cl.type = "button"; cl.title = "Đề đã sửa sau khi có bài nộp. Sửa xong hết thì bấm để chấm lại."; cl.addEventListener("click", () => chamLaiDe(d)); tags.appendChild(cl); }
+    if (!d.xem_dap_an && d.che_do !== "luyen_tap") { const an = el("span", "pill m", "🙈 Không cho xem lại đề"); an.title = "Học sinh nộp xong chỉ thấy điểm. Bấm “⋯” > “Cho HS xem lại đề” để mở."; tags.appendChild(an); }
     const ctd = ctOf(d); if (ctd.length > 1 || ctd[0].loai !== "tn") tags.appendChild(el("span", "pill m", ctd.length + " phần"));
     if (tags.children.length) t.appendChild(tags);
     if (d.mo_ta) { const mt = el("div", "hint mota", d.mo_ta); mt.title = d.mo_ta; t.appendChild(mt); }
@@ -569,6 +596,8 @@ function renderList() {
      ["📡 Giám sát phòng thi", () => (location.hash = "live/" + d.id)],
      ["📋 Bảng điểm, xem và in bài", () => (location.hash = "grade/" + d.id)],
      ["📊 Thống kê và phân tích", () => (location.hash = "stats/" + d.id)],
+     ["🔄 Chấm lại các bài đã nộp", () => chamLaiDe(d)],
+     [d.xem_dap_an ? "🙈 Ẩn đề với HS (không cho xem lại)" : "👁 Cho HS xem lại đề", () => datXemLai(d, !d.xem_dap_an)],
      ["🔗 Chép link cho học sinh", () => copy(linkDe(d.id))],
      ["⧉ Nhân bản đề", () => duplicate(d)],
      ["🗑 Xóa đề", () => xoaDes([d])]];

@@ -16,3 +16,17 @@
   .lop-them .fm-seg{display:flex}
   .lop-them .fm-seg button{flex:1 1 auto}
 }
+/* 22/12: học sinh trong từng lớp (thêm, bỏ khỏi lớp, chuyển lớp); Bước 2 chỉ còn em chưa có lớp */
+.lop-ct-dau{justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}
+.lop-ct-bang{margin:0 0 10px;max-height:420px}
+.lop-ct-bang table{width:100%}
+.lop-ct-nut,.lop-ct-lop{gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px}
+.lop-ct-nut select{width:auto;min-width:160px;max-width:100%}
+.lop-ct-lop{margin-top:4px;padding-top:8px;border-top:1px dashed var(--line)}
+.xl-goi-y{margin:0 0 10px}
+#xlFm.xl-chua thead th:last-child,#xlFm.xl-chua tbody td:nth-child(5){display:none}
+@media (max-width:699px){
+  .lop-ct-nut select{flex:1 1 100%}
+  .lop-ct-nut .btn,.lop-ct-lop .btn{flex:1 1 auto}
+  .lop-ct-dau .btn{width:100%}
+}

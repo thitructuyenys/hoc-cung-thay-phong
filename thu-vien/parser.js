@@ -104,24 +104,30 @@
     opts = opts || {};
     var lines = starsToMarks(String(text || "").replace(/\r/g, "")).split("\n");
     var qs = [], cur = null, lastOpt = null, key = {}, errors = [], imgs = opts.imgs || [], mo = 0, phan = [], inDA = false, inLG = false;
+    // đợt F 22/12: phần dẫn chung (chữ + hình) nằm giữa tiêu đề phần và câu đầu tiên, hoặc trước câu 1 của đề:
+    // gắn vào câu kế tiếp; ở phần tự luận, hình dẫn chung gắn cho mọi câu của phần đó (đề hay ghi "như trên").
+    var danTxt = [], danHinh = [], hinhPhanTL = [];
     function loaiNow() { return phan.length ? phan[phan.length - 1].loai : "tn"; }
     function finish() { if (cur) qs.push(cur); cur = null; lastOpt = null; inDA = false; inLG = false; }
 
     for (var li = 0; li < lines.length; li++) {
       var raw = lines[li].replace(/ /g, " "), hn = [];
       raw = raw.replace(/\u0003(\d+)\u0004/g, function (_, k) { hn.push(imgs[+k]); return " "; });
-      if (hn.length && !RE_CAU.test(plainOf(toChars(raw)).trim())) { var hv = hn.filter(Boolean); if (cur) cur.hinh = (cur.hinh || []).concat(hv); else mo += hv.length; }
-      var ch = toChars(raw), plain = plainOf(ch).replace(/\s+$/, "");
-      if (!plain.trim()) continue;
-      var t = plain.trim();
-
-      if (laTieuDePhan(t) && !RE_CAU.test(t)) { finish(); phan.push({ ten: t.replace(/\s+/g, " "), loai: loaiPhan(t), diem: parseDiem(t) }); continue; }
+      var ch = toChars(raw), plain = plainOf(ch).replace(/\s+$/, ""), t = plain.trim();
+      var laTD = !!t && laTieuDePhan(t) && !RE_CAU.test(t);
+      if (laTD) { finish(); phan.push({ ten: t.replace(/\s+/g, " "), loai: loaiPhan(t), diem: parseDiem(t) }); danTxt = []; danHinh = hn.filter(Boolean); hinhPhanTL = []; continue; }
+      if (hn.length && !RE_CAU.test(t)) { var hv = hn.filter(Boolean); if (cur) cur.hinh = (cur.hinh || []).concat(hv); else danHinh = danHinh.concat(hv); }
+      if (!t) continue;
 
       var mc = RE_CAU.exec(t);
       if (mc) {
         finish();
         var paren = mc[3] || "";
         cur = { so: parseInt(mc[2], 10), phan: phan.length || 1, loai: loaiNow(), muc_do: mucDo(mc[1] || "") || mucDo(paren) || null, noi_dung: "", A: "", B: "", C: "", D: "", dap_an: null, diem: parseDiem(paren), _marks: {}, _strong: {}, _lbl: {}, _lv: [], hinh: hn.filter(Boolean) };
+        var coDanHinh = danHinh.length > 0;
+        if (danHinh.length) { if (cur.loai === "tl") hinhPhanTL = hinhPhanTL.concat(danHinh); cur.hinh = danHinh.concat(cur.hinh); danHinh = []; }
+        else if (cur.loai === "tl" && hinhPhanTL.length) cur.hinh = hinhPhanTL.filter(function (u) { return cur.hinh.indexOf(u) < 0; }).concat(cur.hinh);
+        var danCau = coDanHinh ? danTxt.filter(function (x) { return !/(thí sinh|thi sinh|trả lời từ câu|tra loi tu cau|mỗi câu|moi cau|chỉ chọn|chi chon)/i.test(x); }).join("\n").trim() : ""; danTxt = [];
         var rest = mc[4] || "";
         var restIdx = plain.lastIndexOf(rest);
         var restCh = rest ? ch.slice(restIdx) : [];
@@ -129,6 +135,7 @@
         if (cut && rest && cut.index > 0) { cur.noi_dung = rest.slice(0, cut.index).trim(); handleOpts(restCh.slice(cut.index + cut[1].length)); }
         else if (cut && cut.index === 0) handleOpts(restCh);
         else cur.noi_dung = rest.trim();
+        if (danCau) cur.noi_dung = danCau + (cur.noi_dung ? "\n" + cur.noi_dung : "");
         continue;
       }
 
@@ -157,7 +164,7 @@
         } else continue;
       }
 
-      if (!cur) continue;
+      if (!cur) { if (phan.length && !/^(đề|de|mã đề|ma de|họ|ho va ten|họ và tên|lớp|lop|thời gian|thoi gian|trường|truong|sở|so gd|kiểm tra|kiem tra)\b/i.test(t) && t.length <= 2000) danTxt.push(t); continue; }
       if (RE_SKIP.test(t)) { finish(); continue; }
       if (inDA) { cur.dap_an = (cur.dap_an ? cur.dap_an + "\n" : "") + t; continue; }
       if (cur.loai === "tn" && RE_OPT_START.test(t)) { handleOpts(ch); continue; }
@@ -222,7 +229,8 @@
         A: lo === "tn" || lo === "ds" ? q.A : "", B: lo === "tn" || lo === "ds" ? q.B : "", C: lo === "tn" || lo === "ds" ? q.C : "", D: lo === "tn" || lo === "ds" ? q.D : "",
         dap_an: q.dap_an ? String(q.dap_an).trim() : null, diem: q.diem, hinh: q.hinh || [], loi: err };
     });
-    if (mo) errors.push("Có " + mo + " hình nằm trước câu đầu tiên, trang bỏ qua.");
+    mo += danHinh.length;
+    if (mo) errors.push("Có " + mo + " hình không nằm dưới câu nào, trang bỏ qua.");
     return { cau: out, loi: errors, phan: phan };
   }
 

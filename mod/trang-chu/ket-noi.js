@@ -87,7 +87,7 @@ $("#fMoi").addEventListener("submit", async (ev) => {
 $("#fIn").addEventListener("submit", async (ev) => {
   ev.preventDefault(); const f = new FormData(ev.target);
   msg(authMsg, "Đang đăng nhập...", true);
-  const { error } = await sb.auth.signInWithPassword({ email: (function (e) { e = String(e || "").trim(); return e.includes("@") ? e : e.toLowerCase() + "@hs.hoccungthayphong.local"; })(f.get("email")), password: f.get("password") });
+  const { error } = await sb.auth.signInWithPassword({ email: (function (e) { e = String(e || "").trim(); if (/^[\d\s.\-]+$/.test(e) && /\d/.test(e)) e = e.replace(/\D/g, ""); return e.includes("@") ? e : e.toLowerCase() + "@hs.hoccungthayphong.local"; })(f.get("email")), password: f.get("password") });
   if (error) return msg(authMsg, viErr(error));
   ev.target.reset(); msg(authMsg, ""); closeAuth();
 });

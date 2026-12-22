@@ -283,6 +283,19 @@ async function themGio(r, after) {
   QT.toast(data?.da_mo_lai ? "Đã mở lại. Em vào lại trang thi để làm tiếp." : "Đã cộng " + p + " phút"); after && after();
 }
 
+/* Mở lại riêng phần tự luận (đợt F 22/12): trắc nghiệm, đúng sai, trả lời ngắn giữ nguyên bài đã nộp, học sinh chỉ sửa được câu tự luận */
+async function moLaiTL(rows, after) {
+  rows = rows.filter((r) => r.nop_luc); if (!rows.length) return QT.toast("Các em đã chọn chưa nộp bài.");
+  const box = QT.el("div"), ten = rows.length === 1 ? rows[0].profiles?.ho_ten || "học sinh" : rows.length + " em";
+  box.appendChild(QT.el("p", "", "Học sinh vào lại trang thi chỉ làm được các câu tự luận. Trắc nghiệm, đúng sai và trả lời ngắn giữ nguyên bài đã nộp, hiện mờ và khóa. Điểm hiện tại tạm xóa cho đến khi em nộp lại."));
+  box.appendChild(QT.el("p", "hint", "Rời trang lúc này có tính lỗi hay không tùy ô “Khi mở lại riêng phần tự luận: rời trang không tính lỗi” trong mục Cách thi của đề."));
+  const lb = QT.el("label", "", "Số phút cho làm "); const inp = QT.el("input", "inp"); inp.type = "number"; inp.min = "1"; inp.max = "180"; inp.value = "15"; inp.style.width = "90px"; lb.appendChild(inp); box.appendChild(lb);
+  const ok = await QT.dialog("Mở lại phần tự luận cho " + ten + "?", box, [{ t: "Thôi", v: 0, cls: "alt" }, { t: "Mở lại phần tự luận", v: 1, cls: "orange" }]);
+  if (!ok) return; const p = parseInt(inp.value, 10); if (!(p >= 1 && p <= 180)) return QT.toast("Số phút từ 1 đến 180");
+  let loi = 0, tb = ""; for (const r of rows) { const { error } = await QT.sb.rpc("mo_lai_tu_luan", { p_bai: r.id, p_phut: p }); if (error) { loi++; tb = QT.viErr(error); } }
+  if (loi === rows.length) return QT.toast("Chưa mở lại được: " + (/mo_lai_tu_luan|function|schema cache/i.test(tb) ? "máy chủ chưa cập nhật chức năng này." : tb));
+  QT.toast(loi ? "Đã mở lại phần tự luận cho " + (rows.length - loi) + "/" + rows.length + " em. Lỗi: " + tb : "Đã mở lại phần tự luận cho " + ten + " trong " + p + " phút. Em vào lại trang thi để làm."); after && after();
+}
 async function themGioNhieu(rows, after) {
   if (!rows.length) return; if (rows.length === 1) return themGio(rows[0], after);
   const nop = rows.filter((r) => r.nop_luc).length, box = QT.el("div");
@@ -379,6 +392,7 @@ function renderGrade() {
     ...(coTL ? [["✍️ Chấm tự luận", "orange", (ds) => { const n = ds.filter((r) => r.nop_luc); if (!n.length) return QT.toast("Các em đã chọn chưa nộp bài."); const c = n.filter((r) => r.cho_cham > 0); chamTuLuan(c.length ? c : n, 0); }]] : []),
     ["🖨 In phiếu", "alt", (ds) => { const n = ds.filter((r) => r.nop_luc); if (!n.length) return QT.toast("Các em đã chọn chưa nộp bài."); inPhieu(n); }],
     ["⏱ Cộng giờ / mở lại", "alt", (ds) => themGioNhieu(ds, () => openGrade(gDe))],
+    ...(coTL ? [["📝 Mở lại phần tự luận", "alt", (ds) => moLaiTL(ds, () => openGrade(gDe))]] : []),
     ["↻ Cho làm lại", "danger", (ds) => retakeNhieu(ds)]], "em", (r) => r.profiles?.ho_ten || "học sinh");
   hd.prepend(ck.th);
   QT.$("#gHead").innerHTML = ""; QT.$("#gHead").appendChild(hd);
@@ -396,11 +410,14 @@ function renderGrade() {
     const nTd = QT.el("td"); const ni = QT.el("input", "inp"); ni.value = r.ghi_chu || ""; ni.maxLength = 300; ni.placeholder = "Ghi chú cho em"; ni.setAttribute("aria-label", "Ghi chú cho " + (r.profiles?.ho_ten || ""));
     ni.addEventListener("change", () => saveRow(r, { ghi_chu: ni.value.trim() || null }, ni)); nTd.appendChild(ni);
     const roi = QT.el("td", "num"); roi.appendChild(QT.el("span", "pill " + (r.so_lan_roi ? "r" : "m"), String(r.so_lan_roi || 0)));
+    const tlRoi = (Array.isArray(r.nhat_ky_roi) ? r.nhat_ky_roi : []).filter((x) => x && x.khong_tinh).length;
+    if (tlRoi) { const h = QT.el("div", "hint", "+" + tlRoi + " lần khi làm tự luận"); h.title = "Rời trang lúc chỉ mở phần tự luận: chỉ ghi lại, không tính lỗi"; roi.appendChild(h); }
     const act = QT.el("td"); act.className = "nw";
     const items = [["👁 Xem bài", () => viewBai(r)],
       ...(r.nop_luc && coTL ? [[(r.cho_cham ? "🟠 Chấm tự luận (" + r.cho_cham + " câu chờ)" : "✍️ Chấm tự luận"), () => chamTuLuan([r], 0)]] : []),
       ...(r.nop_luc ? [["✏️ Sửa điểm từng câu", () => suaDiemCau(r)], ["🖨 In phiếu bài làm", () => inPhieu([r])]] : []),
       [r.nop_luc ? "🔓 Mở lại bài (làm tiếp)" : "⏱ Cộng thêm giờ", () => themGio(r, () => openGrade(gDe))],
+      ...(coTL && r.nop_luc ? [["📝 Mở lại riêng phần tự luận", () => moLaiTL([r], () => openGrade(gDe))]] : []),
       ["↻ Cho làm lại từ đầu", () => retake(r)]];
     tr._acts = items;
     const ten = r.profiles?.ho_ten || "học sinh";
@@ -545,8 +562,12 @@ async function chamTuLuan(rows, i) {
   renderGrade();
 }
 QT.$("#btnRegrade").addEventListener("click", async () => { if (!gDe) return;
+  const d = (QT.des || []).find((x) => x.id === gDe) || { id: gDe, tieu_de: "này" };
+  if (QT.chamLaiDe) { await QT.chamLaiDe(d, () => { delete qCache[gDe]; nutCL(); openGrade(gDe); }); return; }
   const ok = await QT.dialog("Chấm lại đề này?", "Em chấm lại mọi bài đã nộp theo đáp án, điểm và cấu trúc đề hiện tại. Điểm thầy đã tự sửa tay và điểm tự luận đã chấm được giữ nguyên.", [{ t: "Thôi", v: 0, cls: "alt" }, { t: "Chấm lại", v: 1 }]);
   if (!ok) return; delete qCache[gDe]; const { data, error } = await QT.sb.rpc("cham_lai", { p_de: gDe, p_giu_diem_sua: true }); if (error) return QT.toast(QT.viErr(error)); QT.toast("Đã chấm lại " + data + " bài"); openGrade(gDe); });
+const nutCL = () => { const b = QT.$("#btnRegrade"); if (b && /^#grade\//.test(location.hash)) { const id = +location.hash.split("/")[1]; const can = !!(QT.canChamLai && QT.canChamLai(id)); b.classList.toggle("alt", !can); b.textContent = can ? "🔄 Chấm lại (đề vừa sửa)" : "🔄 Chấm lại theo đáp án hiện tại"; } };
+addEventListener("hashchange", nutCL); nutCL();
 QT.$("#btnExport").addEventListener("click", async () => {
   const d = QT.des.find((x) => x.id === gDe); if (!d) return; const lop = QT.$("#gLop").value; const rows = gLoc();
   const aoa = [["STT", "Họ và tên", "Lớp", "Lần", "Mã đề", "Bắt đầu", "Nộp lúc", ...gCt.map((p, i) => "Phần " + QT.LA[i] + " (" + QT.num(p.diem) + "đ)"), "Số câu đúng", "Tổng số câu", "Điểm", "Chờ chấm TL", "Số lần rời trang", "Tự nộp", "Ghi chú"]];
@@ -1039,6 +1060,12 @@ QT.$("#btnDL").addEventListener("click", (e) => { e.preventDefault(); moDungLuon
 /* Trợ lý trang quản trị: mục hỏi đáp của phần này (chuyển từ core/tro-ly.js, đợt C 21/12/2026).
    Sửa chức năng phần này thì sửa luôn mục hỏi đáp ở đây để Trợ lý trả lời đúng. */
 try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.them([
+    { t: "Mở lại riêng phần tự luận (đề Tin)", go: "grade",
+      k: "mo lai tu luan mo lai phan tu luan lam lai tu luan rieng khoa trac nghiem lam mo dung sai chup anh bai lam phan mem lap trinh chep bai roi tab khong tinh",
+      b: "Dùng khi đề có phần tự luận làm riêng (như đề Tin có bài lập trình):\n1. Vào Bảng điểm của đề, bấm “⋯” ở dòng học sinh > “📝 Mở lại riêng phần tự luận” (hoặc tick nhiều em rồi bấm “📝 Mở lại phần tự luận” trên thanh chọn).\n2. Gõ số phút cho làm, bấm “Mở lại phần tự luận”.\nHọc sinh vào lại trang thi: trắc nghiệm, đúng sai, trả lời ngắn giữ nguyên bài đã nộp, hiện mờ và khóa; chỉ sửa được câu tự luận, có nút chụp ảnh bài, tải tệp.\nNếu ô “Khi mở lại riêng phần tự luận: rời trang không tính lỗi” (mục Cách thi của đề) đang tick, em được rời trang để chụp ảnh hay chép bài từ phần mềm lập trình mà không bị tự nộp; cột Rời trang ghi thêm “+N lần khi làm tự luận” để thầy xem." },
+    { t: "Học sinh mất mạng hoặc được gia hạn thì làm tiếp", go: "grade",
+      k: "mat mang mat tin hieu lam tiep bai do gia han cong gio mo lai bai lam lai tu dau van giu dap an vao lai bai",
+      b: "Bài làm tự lưu lên máy chủ mỗi vài giây và giữ trên máy em. Mất mạng, tắt máy hay lỡ đóng trang: em đăng nhập lại, vào đề, bấm “Làm tiếp”, các câu đã làm vẫn còn; trang báo “Em đang làm tiếp bài dở”.\nThầy cộng giờ hoặc mở lại bài đã nộp (Bảng điểm > “⋯” > “🔓 Mở lại bài (làm tiếp)”): em cũng làm tiếp từ các câu đã làm, không phải làm lại từ đầu. Chỉ “↻ Cho làm lại từ đầu” mới xóa bài cũ." },
     { t: "Học sinh nhắn hỏi giáo viên khi đang thi", go: "live",
       k: "chat tin nhan nhan tin hoi giao vien hoc sinh hoi trong luc thi chatbox tro chuyen tra loi hoc sinh tuc truc trac loi hinh mat cau tin moi cham do xoa tin nhan",
       b: "Khi đang làm bài, học sinh có nút “💬 Hỏi giáo viên” ở góc dưới bên phải trang thi. Tin nhắn chỉ có chữ, chỉ em đó và thầy cô xem được, gửi tối đa 8 tin mỗi phút. Em chỉ nhắn được khi đang làm bài.\nỞ Giám sát phòng thi:\n• Nút “💬 Tin nhắn” cạnh chữ Trực tiếp hiện số tin chưa đọc; bấm để xem danh sách em đã nhắn.\n• Mỗi dòng học sinh có nút 💬 (có số đỏ khi có tin mới); bấm để mở khung trả lời. Enter để gửi, Shift+Enter để xuống dòng.\n• Có tin mới, góc màn hình hiện thông báo.\n• Nút “Xóa tin nhắn của đề” xóa toàn bộ tin của đề đang chọn." },
@@ -1068,7 +1095,7 @@ try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.
       b: "Vào “Bảng điểm” ở cột trái (hoặc nút “Điểm” ở dòng đề), chọn đề. Bảng có điểm từng phần, tổng điểm, mã đề, số lần rời trang, thời gian nộp. Lọc theo lớp ở ô phía trên. Bấm “Xem bài” để xem từng câu em đã chọn. “Tải lại” để lấy điểm mới nhất." },
     { t: "Sửa điểm, ghi chú lỗi đề", go: "grade",
       k: "sua diem chinh diem cong diem tru diem ghi chu note loi de cau sai dap an sai linh dong cho diem phuc khao",
-      b: "Trong Bảng điểm:\n• Sửa điểm tổng hoặc ghi chú: gõ vào ô rồi bấm ra ngoài là tự lưu.\n• Lọc theo môn: chọn ô Môn trước, rồi chọn đề.\n• Các thao tác với bài một em: bấm ⋯ cuối dòng hoặc chuột phải vào dòng.\n• Sửa điểm một câu: chọn “Sửa điểm từng câu” trong menu ⋯ của em, nhập điểm và ghi chú (ví dụ “lỗi đề”).\n• Câu bị sai cho cả lớp: chọn áp dụng cho mọi bài của đề.\n• Sửa đáp án trong đề rồi bấm “Chấm lại theo đáp án hiện tại”; điểm thầy đã sửa tay được giữ nguyên." },
+      b: "Trong Bảng điểm:\n• Sửa điểm tổng hoặc ghi chú: gõ vào ô rồi bấm ra ngoài là tự lưu.\n• Lọc theo môn: chọn ô Môn trước, rồi chọn đề.\n• Các thao tác với bài một em: bấm ⋯ cuối dòng hoặc chuột phải vào dòng.\n• Sửa điểm một câu: chọn “Sửa điểm từng câu” trong menu ⋯ của em, nhập điểm và ghi chú (ví dụ “lỗi đề”).\n• Câu bị sai cho cả lớp: chọn áp dụng cho mọi bài của đề.\n• Sửa đáp án trong đề xong hết rồi bấm “🔄 Chấm lại” (em không hỏi mỗi lần lưu đề); điểm thầy đã sửa tay và điểm tự luận đã chấm được giữ nguyên." },
     { t: "Chấm tự luận", go: "grade",
       k: "cham tu luan cham bai tu luan xem anh hoc sinh nop tep dinh kem nhan xet cho diem tu luan cho cham",
       b: "1. Vào Bảng điểm, chọn đề.\n2. Bấm “Chấm tự luận” (cả đề) hoặc bấm ✍️ ở dòng một em (hay chọn “Chấm tự luận” trong menu ⋯).\n3. Xem bài viết và tệp, ảnh đính kèm; nhập điểm và nhận xét từng câu.\n4. Lưu. Tổng điểm tự cộng lại. Bài còn chờ chấm được đánh dấu." },
