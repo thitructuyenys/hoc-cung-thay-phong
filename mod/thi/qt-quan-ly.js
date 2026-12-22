@@ -765,9 +765,9 @@ async function suaHS(r) {
   await QT.lopDamBao([row.lop]); QT.toast(r ? "Đã lưu" : "Đã thêm học sinh"); await taiLop(); taiHS();
 }
 QT.$("#hsThem").addEventListener("click", () => suaHS(null));
-// Thêm lớp mới (18/12): chỉ tạo tên lớp ở mục Lớp học (Bước 1); học sinh xếp vào lớp ở Bước 2
+// Thêm lớp mới (đợt G 22/12): mở mục Lớp học và hộp “Tạo lớp mới”
 async function themLop() {
-  hsTab("lop"); const i = QT.$("#lopTen"); if (i) { try { i.scrollIntoView({ block: "center" }); } catch {} i.focus(); }
+  hsTab("lop"); if (typeof QT.lopMoTao === "function") QT.lopMoTao();
 }
 QT.$("#hsThemLop").addEventListener("click", themLop);
 async function xoaHSNhieu(rows) {

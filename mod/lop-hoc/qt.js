@@ -6,6 +6,7 @@ Object.defineProperties(QT, {
   lopDamBao: { get: () => lopDamBao, configurable: true, enumerable: true },
   lopHienDN: { get: () => lopHienDN, configurable: true, enumerable: true },
   lopMoTab: { get: () => lopMoTab, configurable: true, enumerable: true },
+  lopMoTao: { get: () => lopMoTao, configurable: true, enumerable: true },
 });
 
 /* ---------- Lớp học (18/12): tạo tên lớp trước, rồi xếp tài khoản học sinh vào lớp; thêm người dùng; đăng nhập bằng tên đăng nhập ----------
@@ -14,7 +15,6 @@ Object.defineProperties(QT, {
 const LOP_DUOI = "@hs.hoccungthayphong.local", LOP_KHACH = "__", LOP_MK = "123456";
 const LOP_CHUA_HAM = "Máy chủ chưa có chức năng thêm người dùng, thầy duyệt thẻ Supabase là dùng được.";
 let lopDs = [], lopLoiBang = "", lopHs = [], lopHsLoi = "", lopDangTai = null;
-const lopXlChon = new Set(), lopMoCt = new Set();
 
 // "an.nguyen" -> "an.nguyen@hs.hoccungthayphong.local"; có "@" thì giữ nguyên
 function lopEmailDN(v) { v = String(v || "").trim(); return !v || v.includes("@") ? v : v.toLowerCase() + LOP_DUOI; }
@@ -39,7 +39,6 @@ async function lopTaiHs() {
   if (r.error && lopChuaCo(r.error)) r = await QT.sb.rpc("ds_tai_khoan_hs"); // máy chủ cũ: vẫn xem được, chưa xếp lớp được
   if (r.error) { lopHs = []; lopHsLoi = lopChuaCo(r.error) ? "Máy chủ chưa có chức năng xếp lớp. Thầy duyệt thẻ Supabase là dùng được." : QT.viErr(r.error); return lopHs; }
   lopHsLoi = ""; lopHs = (r.data || []).filter((x) => !x.vai_tro || x.vai_tro === "hoc_sinh");
-  const co = new Set(lopHs.map((x) => x.id)); [...lopXlChon].forEach((id) => { if (!co.has(id)) lopXlChon.delete(id); });
   return lopHs;
 }
 // Đảm bảo các tên lớp có trong lop_hoc (bỏ qua lớp đã có). Không báo lỗi: máy chủ chưa có bảng thì thôi.
@@ -50,91 +49,176 @@ async function lopDamBao(tens) {
 }
 async function lopMoTab() {
   if (lopDangTai) return lopDangTai;
-  lopDangTai = (async () => { QT.$("#lopTong").textContent = "Đang tải danh sách lớp..."; QT.msg(QT.$("#xlMsg"), "Đang tải...", true);
-    await Promise.all([lopTaiDs(), lopTaiHs()]); lopVeDs(); lopVeChon(); lopVeHs(); })().finally(() => { lopDangTai = null; });
+  lopDangTai = (async () => { const t = QT.$("#lopTong"); if (t && !lopDs.length) t.textContent = "Đang tải danh sách lớp...";
+    await Promise.all([lopTaiDs(), lopTaiHs()]); lopVeDs(); })().finally(() => { lopDangTai = null; });
   return lopDangTai;
 }
 
-/* ---------- Bước 1: tạo lớp, danh sách lớp ---------- */
-function lopDemHs() { const m = new Map(); lopHs.forEach((h) => { const l = h.lop || LOP_KHACH; m.set(l, (m.get(l) || 0) + 1); }); return m; }
-function lopVeDs() {
-  const tb = QT.$("#lopBody"); if (!tb) return; tb.innerHTML = ""; const dem = lopDemHs();
-  if (lopLoiBang) { QT.$("#lopTong").textContent = lopLoiBang; QT.emptyRow(tb, 5, "Chưa đọc được danh sách lớp."); return; }
-  const khach = dem.get(LOP_KHACH) || 0;
-  QT.$("#lopTong").textContent = lopDs.length ? lopDs.length + " lớp · " + (lopHs.length - khach) + " học sinh đã có lớp · " + khach + " em chưa có lớp (khách)" : "Chưa có lớp nào. Thầy cô gõ tên lớp ở trên rồi bấm “Tạo lớp”.";
-  if (!lopDs.length) return QT.emptyRow(tb, 5, "Chưa có lớp nào.");
-  lopDs.forEach((l, i) => {
-    const tr = QT.el("tr"), n = dem.get(l.ten) || 0, mo = lopMoCt.has(l.ten);
-    const bm = QT.btn("▾", "fm-mo", () => { mo ? lopMoCt.delete(l.ten) : lopMoCt.add(l.ten); lopVeDs(); }, (mo ? "Đóng" : "Mở") + " chi tiết lớp " + l.ten);
-    bm.setAttribute("aria-expanded", mo ? "true" : "false");
-    const kn = [l.khoi && l.khoi !== "khac" ? "Khối " + l.khoi : l.khoi === "khac" ? "Khác" : "", l.nam_hoc || ""].filter(Boolean).join(" · ");
-    const cuoi = QT.el("td", "fm-cuoi"); cuoi.appendChild(bm);
-    tr.append(QT.el("td", "num", String(i + 1)), QT.el("td", "fm-ten", l.ten), QT.el("td", "hint", kn || "–"), QT.el("td", "num", String(n)), cuoi); tb.appendChild(tr);
-    if (!mo) return;
-    const ct = QT.el("tr", "fm-ct"), td = QT.el("td"); td.colSpan = 5; ct.appendChild(td);
-    if (l.ghi_chu) td.appendChild(QT.el("p", "hint", "Ghi chú: " + l.ghi_chu));
-    lopVeCt(td, l, n); tb.appendChild(ct);
-  });
-}
-/* 22/12: danh sách học sinh CỦA lớp (học sinh đã xếp lớp chỉ nằm ở đây, không lẫn vào danh sách chưa có lớp).
-   Trong lớp: thêm học sinh, bỏ khỏi lớp (không xóa tài khoản, em về “Chưa có lớp”), chuyển sang lớp khác. */
+/* ---------- Lớp học dạng thẻ (đợt G 22/12/2026, Phong: “giao diện lớp học khó nhìn quá”) ----------
+   Mỗi lớp là một thẻ: tên lớp, khối, năm học, số học sinh; nút “👥 Mở lớp”, “➕ Thêm học sinh”, nút ⋯ (đổi tên, xóa lớp).
+   Mở lớp: khung chi tiết bên dưới (tìm tên, chọn nhiều, bỏ khỏi lớp, chuyển lớp). Thẻ “🎒 Chưa có lớp”: các em chưa xếp lớp.
+   “➕ Thêm học sinh”: hộp có ô tìm và chọn nhiều em chưa có lớp. “➕ Tạo lớp mới”: hộp nhập theo mẫu form. */
+let lopMo = null; // tên lớp đang mở; LOP_KHACH = thẻ “Chưa có lớp”
 const lopCtChon = new Map(); // tên lớp -> Set id học sinh đang tích trong lớp đó
-function lopVeCt(td, l, n) {
-  td.innerHTML = ""; if (l.ghi_chu) td.appendChild(QT.el("p", "hint", "Ghi chú: " + l.ghi_chu));
-  const hs = lopHs.filter((h) => h.lop === l.ten).sort((a, b) => lopSo(tenRiengHS(a), tenRiengHS(b)));
-  const chon = lopCtChon.get(l.ten) || new Set(); [...chon].forEach((id) => { if (!hs.some((h) => h.id === id)) chon.delete(id); }); lopCtChon.set(l.ten, chon);
-  const dau = QT.el("div", "row lop-ct-dau");
-  dau.append(QT.el("b", "", "Học sinh lớp " + l.ten + " (" + hs.length + " em)"), QT.btn("➕ Thêm học sinh vào lớp", "btn sm", () => lopChonDich(l.ten), "Thêm học sinh chưa có lớp vào lớp " + l.ten));
-  td.appendChild(dau);
-  if (!hs.length) td.appendChild(QT.el("p", "lop-ds-hs", "Lớp chưa có học sinh nào. Bấm “➕ Thêm học sinh vào lớp” để chọn các em chưa có lớp."));
-  else {
-    const w = QT.el("div", "tblwrap lop-ct-bang"), t = QT.el("table"), th = QT.el("thead"), hr = QT.el("tr"), tbd = QT.el("tbody");
-    const c0 = QT.el("th", "ck"), het = QT.el("input"); het.type = "checkbox"; het.setAttribute("aria-label", "Chọn tất cả học sinh lớp " + l.ten); c0.appendChild(het);
-    hr.append(c0, QT.el("th", "num", "STT"), QT.el("th", "", "Họ và tên"), QT.el("th", "", "Tên đăng nhập")); th.appendChild(hr); t.append(th, tbd); w.appendChild(t);
-    const veHet = () => { het.checked = hs.every((h) => chon.has(h.id)); het.indeterminate = !het.checked && hs.some((h) => chon.has(h.id)); };
-    hs.forEach((h, i) => {
-      const tr = QT.el("tr", chon.has(h.id) ? "chon" : ""), ck = QT.el("td", "ck"), cb = QT.el("input"); cb.type = "checkbox"; cb.checked = chon.has(h.id);
-      cb.setAttribute("aria-label", "Chọn " + (h.ho_ten || lopHienDN(h.email)));
-      cb.addEventListener("change", () => { cb.checked ? chon.add(h.id) : chon.delete(h.id); tr.classList.toggle("chon", cb.checked); veHet(); veNut(); });
-      ck.appendChild(cb); const ten = QT.el("td", "fm-ten", h.ho_ten || "(chưa ghi tên)"); if (h.phai_doi_mk) { ten.append(" "); ten.appendChild(QT.el("span", "pill o", "Chờ đổi mật khẩu")); }
-      tr.append(ck, QT.el("td", "num", String(i + 1)), ten, QT.el("td", "hint", lopHienDN(h.email))); tbd.appendChild(tr);
-    });
-    het.addEventListener("change", () => { hs.forEach((h) => (het.checked ? chon.add(h.id) : chon.delete(h.id))); lopVeDs(); });
-    veHet(); td.appendChild(w);
-    const thao = QT.el("div", "row lop-ct-nut"), sel = QT.el("select", "inp"); sel.setAttribute("aria-label", "Chuyển các em đã chọn sang lớp");
-    sel.appendChild(new Option("Chuyển sang lớp...", "")); lopDs.filter((x) => x.ten !== l.ten).forEach((x) => sel.appendChild(new Option("Lớp " + x.ten, x.ten)));
-    const bChuyen = QT.btn("↪ Chuyển lớp", "btn alt sm", () => { if (!sel.value) return QT.toast("Chưa chọn lớp để chuyển các em sang."); lopXep(sel.value, [...chon], l.ten); });
-    const bBo = QT.btn("➖ Bỏ khỏi lớp", "btn alt sm", () => lopXep(null, [...chon], l.ten));
-    const dem = QT.el("span", "hint");
-    var veNut = () => { const k = chon.size; bBo.disabled = !k; bChuyen.disabled = !k || !sel.value; sel.disabled = !k || lopDs.length < 2;
-      bBo.textContent = "➖ Bỏ khỏi lớp" + (k ? " (" + k + ")" : ""); dem.textContent = k ? "Đã chọn " + k + " em." : "Tích ô vuông để chọn em cần bỏ khỏi lớp hoặc chuyển lớp."; };
-    sel.addEventListener("change", veNut);
-    thao.append(bBo, sel, bChuyen, dem); td.appendChild(thao); veNut();
-  }
-  const r = QT.el("div", "row lop-ct-lop"); r.append(QT.btn("✎ Đổi tên lớp", "btn alt sm", () => lopDoiTen(l)), QT.btn("🗑 Xóa lớp", "btn danger sm", () => lopXoa(l, n)));
-  td.appendChild(r);
-}
+let lopTimHs = "";
 const tenRiengHS = (h) => { const t = String(h.ho_ten || "").trim().split(/\s+/); return (t.pop() || "") + " " + t.join(" "); };
-function lopVeChon() { // ô chọn lớp ở Bước 2
-  const xem = QT.$("#xlXem"), dich = QT.$("#xlDich"); if (!xem || !dich) return; const v1 = xem.value, v2 = dich.value, dem = lopDemHs();
-  xem.innerHTML = ""; xem.append(new Option("Tất cả tài khoản học sinh (" + lopHs.length + ")", ""), new Option("Chưa có lớp, khách (" + (dem.get(LOP_KHACH) || 0) + ")", LOP_KHACH));
-  const tens = [...new Set([...lopDs.map((l) => l.ten), ...lopHs.map((h) => h.lop).filter(Boolean)])].sort(lopSo);
-  tens.forEach((t) => xem.appendChild(new Option("Lớp " + t + " (" + (dem.get(t) || 0) + ")", t)));
-  dich.innerHTML = ""; dich.appendChild(new Option(lopDs.length ? "Chọn lớp..." : "Chưa có lớp, tạo ở Bước 1", ""));
-  lopDs.forEach((l) => dich.appendChild(new Option("Lớp " + l.ten, l.ten)));
-  if ([...xem.options].some((o) => o.value === v1)) xem.value = v1; if ([...dich.options].some((o) => o.value === v2)) dich.value = v2;
+function lopDemHs() { const m = new Map(); lopHs.forEach((h) => { const l = h.lop || LOP_KHACH; m.set(l, (m.get(l) || 0) + 1); }); return m; }
+function lopTenKhoi(k) { return k && k !== "khac" ? "Khối " + k : k === "khac" ? "Khác" : ""; }
+function lopKN(l) { return [lopTenKhoi(l.khoi), l.nam_hoc ? "Năm học " + l.nam_hoc : ""].filter(Boolean).join(" · "); }
+function lopVeDs() {
+  const luoi = QT.$("#lopLuoi"), tong = QT.$("#lopTong"); if (!luoi) return; luoi.innerHTML = ""; const dem = lopDemHs();
+  if (lopLoiBang) { tong.textContent = lopLoiBang; luoi.appendChild(QT.el("p", "lop-rong", "Chưa đọc được danh sách lớp.")); lopVeCt(); return; }
+  const khach = dem.get(LOP_KHACH) || 0; tong.innerHTML = "";
+  [[lopDs.length, "lớp"], [lopHs.length - khach, "học sinh đã có lớp"], [khach, "em chưa có lớp"]].forEach(([n, t]) => { const c = QT.el("span", "lop-so-o"); c.append(QT.el("b", "", String(n)), " " + t); tong.appendChild(c); });
+  if (lopMo && lopMo !== LOP_KHACH && !lopDs.some((l) => l.ten === lopMo)) lopMo = null;
+  const q = QT.D.boDau((QT.$("#lopTimLop")?.value || "").trim());
+  const ds = lopDs.filter((l) => !q || QT.D.boDau(l.ten + " " + (l.ghi_chu || "") + " " + lopKN(l)).includes(q));
+  if (!lopDs.length) luoi.appendChild(lopTheRong());
+  else if (!ds.length) luoi.appendChild(QT.el("p", "lop-rong", "Không có lớp nào khớp “" + QT.$("#lopTimLop").value.trim() + "”."));
+  ds.forEach((l) => luoi.appendChild(lopThe(l, dem.get(l.ten) || 0)));
+  if (!q || QT.D.boDau("chua co lop khach van lai").includes(q)) luoi.appendChild(lopTheKhach(khach));
+  lopVeCt();
 }
-async function lopTao(ev) {
-  ev.preventDefault(); const ten = lopChuanTen(QT.$("#lopTen").value);
-  if (!ten) { QT.toast("Chưa có tên lớp."); QT.$("#lopTen").focus(); return; }
-  if (lopDs.some((l) => l.ten === ten)) { QT.toast("Lớp " + ten + " đã có rồi."); return; }
-  const row = { ten, khoi: QT.$("#lopKhoi").value || lopKhoiTu(ten), nam_hoc: QT.$("#lopNam").value.trim() || null, ghi_chu: QT.$("#lopGhiChu").value.trim() || null };
-  const b = QT.$("#lopTao"); b.disabled = true;
-  try { const { error } = await QT.sb.from("lop_hoc").insert(row);
-    if (error) return QT.toast(/duplicate|unique/i.test(error.message) ? "Lớp " + ten + " đã có rồi." : lopChuaCo(error) ? "Máy chủ chưa có bảng Lớp học. Thầy duyệt thẻ Supabase là dùng được." : /check|length/i.test(error.message) ? "Tên lớp từ 1 đến 30 ký tự." : QT.viErr(error));
-    QT.$("#lopTen").value = ""; QT.$("#lopGhiChu").value = ""; QT.$("#lopKhoi").value = "";
-    QT.toast("Đã tạo lớp " + ten + ". Ô tạo lớp đã trống lại. Bước tiếp theo: xếp học sinh vào lớp."); await lopMoTab(); lopChonDich(ten, true);
-  } finally { b.disabled = false; }
+function lopThe(l, n) {
+  const mo = lopMo === l.ten, a = QT.el("article", "lop-the" + (mo ? " mo" : "")); a.dataset.lop = l.ten;
+  const dau = QT.el("div", "lop-the-dau"); dau.appendChild(QT.el("h3", "lop-the-ten", l.ten));
+  const kh = lopTenKhoi(l.khoi); if (kh) dau.appendChild(QT.el("span", "lop-the-khoi", kh));
+  const bm = QT.btn("⋯", "lop-the-menu", () => QT.moMenu(bm, [["✎ Đổi tên lớp", () => lopDoiTen(l)], ["🗑 Xóa lớp", () => lopXoa(l, n)]]), "Đổi tên hoặc xóa lớp " + l.ten);
+  bm.setAttribute("aria-haspopup", "menu"); dau.appendChild(bm);
+  const so = QT.el("div", "lop-the-so"); so.append(QT.el("b", "", String(n)), QT.el("span", "", " học sinh"));
+  const phu = QT.el("p", "lop-the-phu", [l.nam_hoc ? "Năm học " + l.nam_hoc : "", l.ghi_chu || ""].filter(Boolean).join(" · ") || "\u00a0");
+  if (l.ghi_chu) phu.title = l.ghi_chu;
+  const nut = QT.el("div", "lop-the-nut");
+  const bMo = QT.btn(mo ? "✓ Đang mở" : "👥 Mở lớp", "btn sm" + (mo ? " alt" : ""), () => lopMoLop(l.ten), (mo ? "Đóng" : "Xem học sinh") + " lớp " + l.ten);
+  bMo.setAttribute("aria-pressed", mo ? "true" : "false");
+  nut.append(bMo, QT.btn("➕ Thêm học sinh", "btn alt sm", () => lopThemHS(l.ten), "Thêm học sinh chưa có lớp vào lớp " + l.ten));
+  a.append(dau, so, phu, nut); return a;
+}
+function lopTheKhach(n) {
+  const mo = lopMo === LOP_KHACH, a = QT.el("article", "lop-the khach" + (mo ? " mo" : "")); a.dataset.lop = LOP_KHACH;
+  const dau = QT.el("div", "lop-the-dau"); dau.appendChild(QT.el("h3", "lop-the-ten", "🎒 Chưa có lớp"));
+  const so = QT.el("div", "lop-the-so"); so.append(QT.el("b", "", String(n)), QT.el("span", "", " em"));
+  const nut = QT.el("div", "lop-the-nut"), b = QT.btn(mo ? "✓ Đang mở" : "Xem và xếp lớp", "btn sm" + (mo ? "" : " alt"), () => lopMoLop(LOP_KHACH), "Xem các em chưa có lớp và xếp vào lớp");
+  b.setAttribute("aria-pressed", mo ? "true" : "false"); nut.appendChild(b);
+  a.append(dau, so, QT.el("p", "lop-the-phu", "Khách vãn lai, điểm chưa vào Sổ điểm"), nut); return a;
+}
+function lopTheRong() {
+  const a = QT.el("article", "lop-the rong"); a.append(QT.el("h3", "lop-the-ten", "Chưa có lớp nào"), QT.el("p", "lop-the-phu", "Bấm “➕ Tạo lớp mới”, gõ tên lớp (ví dụ 10A1) là xong. Sau đó thêm học sinh vào lớp."));
+  const n = QT.el("div", "lop-the-nut"); n.appendChild(QT.btn("➕ Tạo lớp mới", "btn sm", () => lopMoTao())); a.appendChild(n); return a;
+}
+function lopMoLop(ten) {
+  if (lopMo === ten) { lopMo = null; lopVeDs(); return; }
+  lopMo = ten; lopTimHs = ""; lopVeDs();
+  const h = QT.$("#lopCt"); if (h && !h.hidden) { try { h.scrollIntoView({ behavior: "smooth", block: "start" }); } catch {} const t = QT.$("#lopCtTen"); if (t) t.focus({ preventScroll: true }); }
+}
+// Khung chi tiết của lớp đang mở (hoặc của các em chưa có lớp)
+function lopVeCt() {
+  const host = QT.$("#lopCt"); if (!host) return; host.innerHTML = "";
+  if (!lopMo) { host.hidden = true; return; }
+  const khach = lopMo === LOP_KHACH, l = khach ? null : lopDs.find((x) => x.ten === lopMo); if (!khach && !l) { host.hidden = true; return; }
+  host.hidden = false;
+  const hs = lopHs.filter((h) => (khach ? !h.lop : h.lop === lopMo)).sort((a, b) => lopSo(tenRiengHS(a), tenRiengHS(b)));
+  const chon = lopCtChon.get(lopMo) || new Set(); [...chon].forEach((id) => { if (!hs.some((h) => h.id === id)) chon.delete(id); }); lopCtChon.set(lopMo, chon);
+  const hd = QT.el("div", "fm-hd"); { const ic = QT.el("span", "fm-ic", khach ? "🎒" : "👥"); ic.setAttribute("aria-hidden", "true"); hd.appendChild(ic); }
+  const tt = QT.el("div", "lop-ct-tt"), h2 = QT.el("h2", "", khach ? "Học sinh chưa có lớp" : "Lớp " + l.ten); h2.id = "lopCtTen"; h2.tabIndex = -1;
+  tt.append(h2, QT.el("small", "", hs.length + " em" + (khach ? " · khách vãn lai, điểm chưa vào Sổ điểm" : lopKN(l) ? " · " + lopKN(l) : ""))); hd.appendChild(tt);
+  hd.appendChild(QT.btn("✕", "fm-x", () => { lopMo = null; lopVeDs(); const k = khach ? LOP_KHACH : l.ten, th = [...document.querySelectorAll("#lopLuoi .lop-the")].find((x) => x.dataset.lop === k), t = th && th.querySelector(".lop-the-nut .btn"); if (t) t.focus(); }, "Đóng khung " + (khach ? "học sinh chưa có lớp" : "lớp " + l.ten)));
+  host.appendChild(hd);
+  const than = QT.el("div", "fm-than"); host.appendChild(than);
+  if (l && l.ghi_chu) than.appendChild(QT.el("p", "hint", "Ghi chú: " + l.ghi_chu));
+  const cong = QT.el("div", "lop-ct-cong");
+  const tim = QT.el("input", "inp"); tim.type = "search"; tim.id = "lopCtTim"; tim.value = lopTimHs; tim.placeholder = khach ? "Tìm tên em chưa có lớp" : "Tìm tên học sinh trong lớp"; tim.setAttribute("aria-label", tim.placeholder);
+  cong.appendChild(tim);
+  if (!khach) cong.append(QT.btn("➕ Thêm học sinh", "btn sm", () => lopThemHS(l.ten), "Thêm học sinh chưa có lớp vào lớp " + l.ten),
+    QT.btn("✎ Đổi tên", "btn alt sm", () => lopDoiTen(l), "Đổi tên lớp " + l.ten), QT.btn("🗑 Xóa lớp", "btn danger sm", () => lopXoa(l, hs.length), "Xóa lớp " + l.ten));
+  than.appendChild(cong);
+  if (!hs.length) {
+    const p = QT.el("div", "lop-ct-rong");
+    if (khach) p.appendChild(QT.el("p", "", lopHs.length ? "Em nào cũng đã có lớp." : "Chưa có tài khoản học sinh nào. Thêm học sinh ở thẻ “🔑 Tài khoản học sinh”."));
+    else { p.appendChild(QT.el("p", "", "Lớp chưa có học sinh nào.")); p.appendChild(QT.btn("➕ Thêm học sinh vào lớp", "btn", () => lopThemHS(l.ten))); }
+    than.appendChild(p); return;
+  }
+  const w = QT.el("div", "tblwrap lop-ct-bang"), t = QT.el("table"), th = QT.el("thead"), hr = QT.el("tr"), tbd = QT.el("tbody");
+  const c0 = QT.el("th", "ck"), het = QT.el("input"); het.type = "checkbox"; het.setAttribute("aria-label", "Chọn tất cả em đang hiện"); c0.appendChild(het);
+  hr.append(c0, QT.el("th", "num", "STT"), QT.el("th", "", "Họ và tên"), QT.el("th", "", "Tên đăng nhập")); th.appendChild(hr); t.append(th, tbd); w.appendChild(t);
+  const dong = hs.map((h, i) => {
+    const tr = QT.el("tr", chon.has(h.id) ? "chon" : ""), ck = QT.el("td", "ck"), cb = QT.el("input"); cb.type = "checkbox"; cb.checked = chon.has(h.id);
+    cb.setAttribute("aria-label", "Chọn " + (h.ho_ten || lopHienDN(h.email)));
+    cb.addEventListener("change", () => { cb.checked ? chon.add(h.id) : chon.delete(h.id); tr.classList.toggle("chon", cb.checked); veHet(); veNut(); });
+    ck.appendChild(cb); const ten = QT.el("td", "fm-ten", h.ho_ten || "(chưa ghi tên)"); ten.dataset.ol = h.id;
+    if (h.phai_doi_mk) { ten.append(" "); ten.appendChild(QT.el("span", "pill o", "Chờ đổi mật khẩu")); }
+    tr.append(ck, QT.el("td", "num", String(i + 1)), ten, QT.el("td", "hint", lopHienDN(h.email))); tbd.appendChild(tr);
+    return { h, tr, cb, k: QT.D.boDau((h.ho_ten || "") + " " + lopHienDN(h.email)) };
+  });
+  const hien = () => dong.filter((x) => !x.tr.hidden);
+  const veHet = () => { const v = hien(); het.disabled = !v.length; het.checked = v.length > 0 && v.every((x) => chon.has(x.h.id)); het.indeterminate = !het.checked && v.some((x) => chon.has(x.h.id)); };
+  const loc = () => { lopTimHs = tim.value; const q = QT.D.boDau(tim.value.trim()); dong.forEach((x) => (x.tr.hidden = !!q && !x.k.includes(q))); khop.hidden = !q || hien().length > 0; veHet(); };
+  const khop = QT.el("p", "hint", "Không có em nào khớp."); khop.hidden = true;
+  het.addEventListener("change", () => { hien().forEach((x) => { het.checked ? chon.add(x.h.id) : chon.delete(x.h.id); x.cb.checked = het.checked; x.tr.classList.toggle("chon", het.checked); }); veHet(); veNut(); });
+  tim.addEventListener("input", loc);
+  than.append(w, khop);
+  // thanh thao tác: hiện số em đã chọn và việc làm được
+  const thao = QT.el("div", "lop-ct-thao"), dem = QT.el("span", "lop-ct-dem");
+  const sel = QT.el("select", "inp"); sel.setAttribute("aria-label", khach ? "Lớp để đưa các em đã chọn vào" : "Lớp để chuyển các em đã chọn sang");
+  sel.appendChild(new Option(khach ? "Đưa vào lớp..." : "Chuyển sang lớp...", "")); lopDs.filter((x) => khach || x.ten !== l.ten).forEach((x) => sel.appendChild(new Option("Lớp " + x.ten, x.ten)));
+  const bBo = khach ? null : QT.btn("➖ Bỏ khỏi lớp", "btn alt sm", () => lopXep(null, [...chon], l.ten));
+  const bDi = QT.btn(khach ? "🏫 Đưa vào lớp" : "↪ Chuyển lớp", "btn sm", () => { if (!sel.value) { QT.toast(khach ? "Chưa chọn lớp để đưa các em vào." : "Chưa chọn lớp để chuyển các em sang."); sel.focus(); return; } lopXep(sel.value, [...chon], khach ? null : l.ten); });
+  var veNut = () => { const k = chon.size; thao.classList.toggle("co", k > 0); if (bBo) { bBo.disabled = !k; bBo.textContent = "➖ Bỏ khỏi lớp" + (k ? " (" + k + ")" : ""); }
+    sel.disabled = !k || sel.options.length < 2; bDi.disabled = !k || !sel.value;
+    dem.textContent = k ? "Đã chọn " + k + " em" : khach ? "Tích ô vuông để chọn các em, rồi chọn lớp để đưa vào." : "Tích ô vuông để chọn em cần bỏ khỏi lớp hoặc chuyển lớp."; };
+  sel.addEventListener("change", veNut);
+  thao.append(dem); if (bBo) thao.appendChild(bBo); thao.append(sel, bDi); than.appendChild(thao);
+  if (lopTimHs) loc(); else veHet(); veNut();
+}
+// Hộp “Thêm học sinh vào lớp”: ô tìm + chọn nhiều em chưa có lớp
+async function lopThemHS(ten) {
+  if (!lopHs.length && !lopHsLoi) await lopTaiHs();
+  const ds = lopHs.filter((h) => !h.lop).sort((a, b) => lopSo(tenRiengHS(a), tenRiengHS(b)));
+  if (!ds.length) { await QT.dialog("Thêm học sinh vào lớp " + ten, lopHop("Không còn em nào chưa có lớp.", "Thêm tài khoản mới ở thẻ “🔑 Tài khoản học sinh”. Muốn đưa em từ lớp khác sang: mở lớp đó, tích em, chọn “Chuyển sang lớp”."), [{ t: "Đã hiểu", v: 0 }]); return; }
+  const chon = new Set(), box = QT.el("div", "lop-them-hs");
+  const tim = QT.el("input", "inp"); tim.type = "search"; tim.placeholder = "Gõ vài chữ của tên hoặc tên đăng nhập"; tim.setAttribute("aria-label", "Tìm học sinh chưa có lớp");
+  const cong = QT.el("div", "lop-them-cong"), hl = QT.el("label", "lop-them-het"), het = QT.el("input"); het.type = "checkbox"; hl.append(het, " Chọn tất cả em đang hiện");
+  const dem = QT.el("span", "hint"); cong.append(hl, dem);
+  const list = QT.el("div", "lop-them-ds"); list.setAttribute("role", "group"); list.setAttribute("aria-label", "Học sinh chưa có lớp");
+  const dong = ds.map((h) => { const lb = QT.el("label", "lop-them-dong"), cb = QT.el("input"); cb.type = "checkbox";
+    lb.append(cb, QT.el("b", "", h.ho_ten || "(chưa ghi tên)"), QT.el("small", "", lopHienDN(h.email))); list.appendChild(lb);
+    cb.addEventListener("change", () => { cb.checked ? chon.add(h.id) : chon.delete(h.id); lb.classList.toggle("chon", cb.checked); ve(); });
+    return { h, lb, cb, k: QT.D.boDau((h.ho_ten || "") + " " + lopHienDN(h.email)) }; });
+  const khop = QT.el("p", "hint", "Không có em nào khớp."); khop.hidden = true;
+  box.append(QT.el("p", "", ds.length + " em chưa có lớp. Tích các em cần thêm vào lớp " + ten + ", chọn được nhiều em một lúc."), tim, cong, list, khop);
+  const hien = () => dong.filter((x) => !x.lb.hidden);
+  let bt = null;
+  const ve = () => { const v = hien(); het.checked = v.length > 0 && v.every((x) => chon.has(x.h.id)); het.indeterminate = !het.checked && v.some((x) => chon.has(x.h.id)); het.disabled = !v.length;
+    dem.textContent = chon.size ? "Đã chọn " + chon.size + " em" : "Chưa chọn em nào"; if (bt) bt.textContent = chon.size ? "Thêm " + chon.size + " em vào lớp " + ten : "Thêm vào lớp " + ten; };
+  tim.addEventListener("input", () => { const q = QT.D.boDau(tim.value.trim()); dong.forEach((x) => (x.lb.hidden = !!q && !x.k.includes(q))); khop.hidden = !q || hien().length > 0; ve(); });
+  het.addEventListener("change", () => { hien().forEach((x) => { x.cb.checked = het.checked; het.checked ? chon.add(x.h.id) : chon.delete(x.h.id); x.lb.classList.toggle("chon", het.checked); }); ve(); });
+  const p = QT.dialog("Thêm học sinh vào lớp " + ten, box, [{ t: "Thôi", v: 0, cls: "alt" }, { t: "Thêm vào lớp " + ten, v: 1, check: () => { if (!chon.size) { QT.toast("Chưa chọn em nào. Tích ô vuông cạnh tên em cần thêm."); return false; } return true; } }], true);
+  bt = QT.$("#dlgBtns")?.lastChild || null; ve(); setTimeout(() => tim.focus(), 60);
+  if (await p) await lopXep(ten, [...chon]);
+}
+// Hộp “Tạo lớp mới” theo mẫu form
+async function lopMoTao() {
+  const f = QT.el("div", "fm-luoi lop-tao");
+  const o = (nhan, inp, bb) => { const w = QT.el("div", "fm-o"), lb = QT.el("label", "", nhan); if (bb) lb.appendChild(QT.el("i", "fm-bb", " *")); inp.id = "lopTao" + nhan.replace(/\W/g, "").slice(0, 6) + Math.random().toString(36).slice(2, 6); lb.htmlFor = inp.id; w.append(lb, inp); return w; };
+  const ten = QT.el("input", "inp"); ten.maxLength = 30; ten.placeholder = "Ví dụ: 10A1"; ten.autocomplete = "off";
+  const khoi = QT.el("select", "inp"); khoi.appendChild(new Option("Tự nhận theo tên lớp", "")); ["6", "7", "8", "9", "10", "11", "12"].forEach((k) => khoi.appendChild(new Option("Khối " + k, k))); khoi.appendChild(new Option("Khác", "khac"));
+  const nam = QT.el("input", "inp"); nam.maxLength = 20; nam.value = lopNamHoc(); nam.placeholder = "Ví dụ: 2026-2027";
+  const gc = QT.el("input", "inp"); gc.maxLength = 200; gc.placeholder = "Không bắt buộc, ví dụ: lớp chuyên Tin";
+  const oGc = o("Ghi chú", gc); oGc.classList.add("fm-rong");
+  f.append(o("Tên lớp", ten, true), o("Khối", khoi), o("Năm học", nam), oGc);
+  const box = QT.el("div"); box.append(f, QT.el("p", "hint", "Chỉ cần tên lớp. Tạo xong, thầy cô thêm học sinh vào lớp."));
+  let tay = false; khoi.addEventListener("change", () => (tay = !!khoi.value)); ten.addEventListener("input", () => { if (!tay) khoi.value = lopKhoiTu(lopChuanTen(ten.value)) || ""; });
+  let moi = "";
+  const p = QT.dialog("Tạo lớp mới", box, [{ t: "Thôi", v: 0, cls: "alt" }, { t: "➕ Tạo lớp", v: 1, check: async () => {
+    const t = lopChuanTen(ten.value); if (!t) { QT.toast("Chưa có tên lớp."); ten.focus(); return false; }
+    if (lopDs.some((l) => l.ten === t)) { QT.toast("Lớp " + t + " đã có rồi."); return false; }
+    const { error } = await QT.sb.from("lop_hoc").insert({ ten: t, khoi: khoi.value || lopKhoiTu(t), nam_hoc: nam.value.trim() || null, ghi_chu: gc.value.trim() || null });
+    if (error) { QT.toast(/duplicate|unique/i.test(error.message) ? "Lớp " + t + " đã có rồi." : lopChuaCo(error) ? "Máy chủ chưa có bảng Lớp học. Thầy duyệt thẻ Supabase là dùng được." : /check|length/i.test(error.message) ? "Tên lớp từ 1 đến 30 ký tự." : QT.viErr(error)); return false; }
+    moi = t; return true; } }]);
+  setTimeout(() => ten.focus(), 60);
+  if (!(await p) || !moi) return;
+  lopMo = moi; lopTimHs = ""; await lopMoTab();
+  QT.toast("Đã tạo lớp " + moi + ". Lớp đã mở bên dưới, thầy cô bấm “➕ Thêm học sinh” để xếp các em vào lớp.");
 }
 async function lopDoiTen(l) {
   const f = QT.el("div", "fm-o"), lb = QT.el("label", "", "Tên mới của lớp " + l.ten), i = QT.el("input", "inp"); i.id = "lopTenMoi"; lb.htmlFor = "lopTenMoi"; i.maxLength = 30; i.value = l.ten; f.append(lb, i);
@@ -144,7 +228,7 @@ async function lopDoiTen(l) {
   const moi = lopChuanTen(i.value); if (!ok || moi === l.ten) return;
   const { error } = await QT.sb.rpc("doi_ten_lop", { p_cu: l.ten, p_moi: moi });
   if (error) return QT.toast(lopChuaCo(error) ? "Máy chủ chưa có chức năng đổi tên lớp. Thầy duyệt thẻ Supabase là dùng được." : QT.viErr(error));
-  if (lopMoCt.delete(l.ten)) lopMoCt.add(moi); QT.toast("Đã đổi tên lớp " + l.ten + " thành " + moi + "."); lopMoTab();
+  if (lopMo === l.ten) lopMo = moi; QT.toast("Đã đổi tên lớp " + l.ten + " thành " + moi + "."); lopMoTab();
 }
 async function lopXoa(l, n) {
   const f = QT.el("div"); f.appendChild(QT.el("p", "", "Chỉ xóa tên lớp " + l.ten + "." + (n ? " " + n + " học sinh trong lớp sẽ thành “chưa có lớp” (khách vãn lai)." : "")));
@@ -152,60 +236,24 @@ async function lopXoa(l, n) {
   if (!(await QT.dialog("Xóa lớp " + l.ten + "?", f, [{ t: "Thôi", v: 0, cls: "alt" }, { t: "Xóa lớp", v: 1, cls: "danger" }]))) return;
   const { error } = await QT.sb.rpc("xoa_lop", { p_ten: l.ten });
   if (error) return QT.toast(lopChuaCo(error) ? "Máy chủ chưa có chức năng xóa lớp. Thầy duyệt thẻ Supabase là dùng được." : QT.viErr(error));
-  lopMoCt.delete(l.ten); QT.toast("Đã xóa lớp " + l.ten + (n ? ". " + n + " em đã thành chưa có lớp." : ".")); lopMoTab();
+  if (lopMo === l.ten) lopMo = null; QT.toast("Đã xóa lớp " + l.ten + (n ? ". " + n + " em đã thành chưa có lớp." : ".")); lopMoTab();
 }
-
-/* ---------- Bước 2: xếp học sinh vào lớp ---------- */
-function lopChonDich(ten, chiDich) {
-  const d = QT.$("#xlDich"); if (d && [...d.options].some((o) => o.value === ten)) d.value = ten;
-  if (!chiDich) { const x = QT.$("#xlXem"); if (x) x.value = LOP_KHACH; lopVeHs(); }
-  lopNut(); const f = QT.$("#xlFm"); if (f && f.scrollIntoView) try { f.scrollIntoView({ behavior: "smooth", block: "start" }); } catch {}
-}
-function lopLocHs() {
-  const xem = LOP_KHACH, q = QT.D.boDau((QT.$("#xlTim")?.value || "").trim());
-  return lopHs.filter((h) => (!xem || (h.lop || LOP_KHACH) === xem) && (!q || QT.D.boDau((h.ho_ten || "") + " " + (h.email || "")).includes(q)))
-    .sort((a, b) => (!a.lop) - (!b.lop) || lopSo(a.lop || "", b.lop || "") || lopSo(tenRiengHS(a), tenRiengHS(b)));
-}
-function lopNut() {
-  const n = lopXlChon.size, dich = QT.$("#xlDich")?.value || "";
-  const coLop = lopHs.some((h) => lopXlChon.has(h.id) && h.lop);
-  QT.$("#xlDua").disabled = !n || !dich; QT.$("#xlBo").disabled = !n || !coLop;
-  QT.$("#xlDua").textContent = "🏫 Đưa " + (n ? n + " em " : "") + "vào " + (dich ? "lớp " + dich : "lớp");
-  QT.$("#xlBo").textContent = "Bỏ khỏi lớp" + (n ? " (" + n + ")" : "");
-  QT.$("#xlDem").textContent = n ? "Đã chọn " + n + " em." + (dich ? "" : " Thầy cô chọn lớp ở ô “Đưa các em đã chọn vào lớp”.") : "Tích ô vuông để chọn nhiều em, hoặc tích ô ở dòng tiêu đề để chọn tất cả em đang hiện.";
-}
-function lopVeHs() {
-  const tb = QT.$("#xlBody"); if (!tb) return; tb.innerHTML = ""; const rs = lopLocHs(), het = QT.$("#xlHet");
-  het.checked = rs.length > 0 && rs.every((h) => lopXlChon.has(h.id)); het.indeterminate = !het.checked && rs.some((h) => lopXlChon.has(h.id)); het.disabled = !rs.length;
-  if (lopHsLoi) { QT.emptyRow(tb, 5, "Chưa đọc được danh sách học sinh."); QT.msg(QT.$("#xlMsg"), lopHsLoi); lopNut(); return; }
-  if (!rs.length) QT.emptyRow(tb, 5, !lopHs.length ? "Chưa có tài khoản học sinh nào. Thêm học sinh ở mục “🔑 Tài khoản học sinh”." : lopHs.some((h) => !h.lop) ? "Không có em chưa có lớp nào khớp." : "Em nào cũng đã có lớp. Xem học sinh của từng lớp ở Bước 1 (bấm ▾ ở lớp đó).");
-  rs.slice(0, 600).forEach((h, i) => {
-    const tr = QT.el("tr", lopXlChon.has(h.id) ? "chon" : ""), c0 = QT.el("td", "ck"), cb = QT.el("input"); cb.type = "checkbox"; cb.checked = lopXlChon.has(h.id);
-    cb.setAttribute("aria-label", "Chọn " + (h.ho_ten || h.email)); cb.addEventListener("change", () => { cb.checked ? lopXlChon.add(h.id) : lopXlChon.delete(h.id); tr.classList.toggle("chon", cb.checked); lopVeHet(); lopNut(); });
-    c0.appendChild(cb); const lp = QT.el("td");
-    lp.appendChild(h.lop ? QT.el("span", "pill", h.lop) : QT.el("span", "pill m", "Khách"));
-    const ten = QT.el("td", "fm-ten", h.ho_ten || "(chưa ghi tên)"); if (h.phai_doi_mk) { ten.append(" "); ten.appendChild(QT.el("span", "pill o", "Chờ đổi mật khẩu")); }
-    tr.append(c0, QT.el("td", "num", String(i + 1)), ten, QT.el("td", "hint", lopHienDN(h.email)), lp); tb.appendChild(tr);
-  });
-  if (rs.length > 600) tb.appendChild(QT.el("tr")).appendChild(Object.assign(QT.el("td", "hint", "Đang hiện 600/" + rs.length + " em. Thầy cô lọc theo lớp hoặc tìm tên để thấy em khác."), { colSpan: 5 }));
-  QT.msg(QT.$("#xlMsg"), rs.length + " em chưa có lớp đang hiện" + (lopXlChon.size ? " · đã chọn " + lopXlChon.size : ""), true); lopNut();
-}
-function lopVeHet() { const rs = lopLocHs(), het = QT.$("#xlHet"); het.checked = rs.length > 0 && rs.every((h) => lopXlChon.has(h.id)); het.indeterminate = !het.checked && rs.some((h) => lopXlChon.has(h.id)); }
 const lopHop = (...ds) => { const d = QT.el("div"); ds.forEach((t) => d.appendChild(QT.el("p", "", t))); return d; };
+// Xếp các em vào lớp (lop), bỏ khỏi lớp (lop = null) hoặc chuyển lớp (tuLop = lớp cũ)
 async function lopXep(lop, chiIds, tuLop) {
-  const nguon = chiIds ? new Set(chiIds) : lopXlChon, rs = lopHs.filter((h) => nguon.has(h.id)); if (!rs.length) return;
+  const nguon = new Set(chiIds || []), rs = lopHs.filter((h) => nguon.has(h.id)); if (!rs.length) return;
   const ds = rs.slice(0, 6).map((h) => h.ho_ten || lopHienDN(h.email)).join(", ") + (rs.length > 6 ? " và " + (rs.length - 6) + " em nữa" : "");
   if (!lop) { const coLop = rs.filter((h) => h.lop); if (!coLop.length) return;
-    if (!(await QT.dialog("Bỏ " + coLop.length + " em khỏi lớp" + (tuLop ? " " + tuLop : "") + "?", lopHop(ds + ".", coLop.length + " em về danh sách “Chưa có lớp” (khách vãn lai): vẫn đăng nhập, làm bài, xem điểm, nhưng điểm không vào Sổ điểm. Không xóa tài khoản, bài làm và điểm cũ vẫn giữ."), [{ t: "Thôi", v: 0, cls: "alt" }, { t: "Bỏ khỏi lớp", v: 1, cls: "danger" }]))) return; }
+    if (!(await QT.dialog("Bỏ " + coLop.length + " em khỏi lớp" + (tuLop ? " " + tuLop : "") + "?", lopHop(ds + ".", coLop.length + " em về thẻ “Chưa có lớp” (khách vãn lai): vẫn đăng nhập, làm bài, xem điểm, nhưng điểm không vào Sổ điểm. Không xóa tài khoản, bài làm và điểm cũ vẫn giữ."), [{ t: "Thôi", v: 0, cls: "alt" }, { t: "Bỏ khỏi lớp", v: 1, cls: "danger" }]))) return; }
   else if (tuLop && !(await QT.dialog("Chuyển " + rs.length + " em sang lớp " + lop + "?", lopHop(ds + ".", "Các em rời lớp " + tuLop + " và vào lớp " + lop + ". Bài sau sẽ vào Sổ điểm lớp " + lop + "; điểm cũ vẫn giữ."), [{ t: "Thôi", v: 0, cls: "alt" }, { t: "Chuyển lớp", v: 1 }]))) return;
   const ids = (lop ? rs : rs.filter((h) => h.lop)).map((h) => h.id); let n = 0;
   for (let i = 0; i < ids.length; i += 500) { const { data, error } = await QT.sb.rpc("xep_lop", { p_ids: ids.slice(i, i + 500), p_lop: lop || null });
     if (error) { QT.toast(lopChuaCo(error) ? "Máy chủ chưa có chức năng xếp lớp. Thầy duyệt thẻ Supabase là dùng được." : QT.viErr(error)); break; } n += Number(data ?? ids.slice(i, i + 500).length) || 0; }
-  if (n) { ids.forEach((id) => { lopXlChon.delete(id); lopCtChon.forEach((s) => s.delete(id)); });
-    QT.toast(!lop ? "Đã bỏ " + n + " em khỏi lớp" + (tuLop ? " " + tuLop : "") + ". Các em đã về danh sách “Chưa có lớp” ở Bước 2, tài khoản vẫn giữ."
+  if (n) { ids.forEach((id) => lopCtChon.forEach((s) => s.delete(id)));
+    QT.toast(!lop ? "Đã bỏ " + n + " em khỏi lớp" + (tuLop ? " " + tuLop : "") + ". Các em đã về thẻ “Chưa có lớp”, tài khoản vẫn giữ."
       : tuLop ? "Đã chuyển " + n + " em từ lớp " + tuLop + " sang lớp " + lop + "."
-      : "Đã đưa " + n + " em vào lớp " + lop + ": " + ds + ". Điểm của các em sẽ vào Sổ điểm lớp " + lop + ". Các em đã rời danh sách chưa có lớp; xem ở lớp " + lop + " (Bước 1).");
-    if (lop && !tuLop) lopMoCt.add(lop); }
+      : "Đã đưa " + n + " em vào lớp " + lop + ": " + ds + ". Điểm của các em sẽ vào Sổ điểm lớp " + lop + ".");
+    if (lop && !tuLop) { lopMo = lop; lopTimHs = ""; } }
   await lopMoTab();
 }
 
@@ -366,35 +414,18 @@ QT.$("#tkThemBtn")?.addEventListener("click", () => lopMoThem(QT.$("#tkThem"), Q
 QT.$("#ndThemBtn")?.addEventListener("click", () => lopMoThem(QT.$("#ndThem"), QT.$("#ndThemBtn"), QT.laQT, () => QT.openUsers()));
 
 /* ---------- gắn sự kiện mục Lớp học ---------- */
-QT.$("#lopForm")?.addEventListener("submit", lopTao);
-QT.$("#lopTen")?.addEventListener("input", (e) => { const k = lopKhoiTu(lopChuanTen(e.target.value)); const s = QT.$("#lopKhoi"); if (s && !s.dataset.tay) s.value = k || ""; });
-QT.$("#lopKhoi")?.addEventListener("change", (e) => { e.target.dataset.tay = e.target.value ? "1" : ""; });
-if (QT.$("#lopNam")) QT.$("#lopNam").value = lopNamHoc();
-QT.$("#xlXem")?.addEventListener("change", lopVeHs);
-QT.$("#xlTim")?.addEventListener("input", lopVeHs);
-QT.$("#xlDich")?.addEventListener("change", lopNut);
-QT.$("#xlHet")?.addEventListener("change", (e) => { lopLocHs().slice(0, 600).forEach((h) => (e.target.checked ? lopXlChon.add(h.id) : lopXlChon.delete(h.id))); lopVeHs(); });
-QT.$("#xlDua")?.addEventListener("click", () => { const l = QT.$("#xlDich").value; if (!l) return QT.toast("Chưa chọn lớp để đưa các em vào."); lopXep(l); });
-QT.$("#xlBo")?.addEventListener("click", () => lopXep(null));
-/* 22/12: Bước 2 chỉ còn học sinh chưa có lớp; học sinh đã có lớp nằm trong lớp của mình (Bước 1). */
-(function lopSuaKhung() {
-  const h2 = QT.$("#xlFm .fm-hd h2"); if (h2) h2.textContent = "Bước 2 · Học sinh chưa có lớp";
-  const o = QT.$("#xlXem")?.closest(".fm-o"); if (o) o.hidden = true;
-  const bo = QT.$("#xlBo"); if (bo) bo.hidden = true;
-  const fm = QT.$("#xlFm"); if (fm) fm.classList.add("xl-chua");
-  const than = QT.$("#xlFm .fm-than"); if (than && !QT.$("#xlGoiY")) { const p = QT.el("p", "hint xl-goi-y", "Chỉ hiện các em chưa có lớp. Em nào đã xếp lớp sẽ nằm trong lớp đó (Bước 1, bấm ▾ ở lớp) và không còn ở đây. Muốn bỏ em khỏi lớp hoặc chuyển lớp: mở lớp đó ở Bước 1."); p.id = "xlGoiY"; than.prepend(p); }
-  const tim = QT.$("#xlTim"); if (tim) tim.placeholder = "Gõ vài chữ của tên em chưa có lớp";
-})();
+QT.$("#lopMoTao")?.addEventListener("click", () => lopMoTao());
+QT.$("#lopTimLop")?.addEventListener("input", () => lopVeDs());
 /* Trợ lý trang quản trị: mục hỏi đáp của phần này (chuyển từ core/tro-ly.js, đợt C 21/12/2026).
    Sửa chức năng phần này thì sửa luôn mục hỏi đáp ở đây để Trợ lý trả lời đúng. */
 try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.them([
     { t: "Tạo lớp và xếp học sinh vào lớp", go: "hs",
       k: "tao lop them lop moi lop hoc xep lop xep hoc sinh vao lop dua hoc sinh vao lop phan lop chuyen lop bo khoi lop doi ten lop xoa lop 10a1 khoi nam hoc buoc 1 buoc 2 gan lop",
-      b: "Mở “Lớp học & học sinh” (cột trái), thẻ “🏫 Lớp học”:\n1. Bước 1 · Tạo lớp: gõ tên lớp (ví dụ 10A1), khối tự nhận theo tên, năm học điền sẵn; bấm “➕ Tạo lớp”.\n2. Bước 2 · Học sinh chưa có lớp: chỉ hiện các em chưa xếp lớp. Chọn lớp đích, tích các em (gõ tên để tìm; ô ở dòng tiêu đề chọn tất cả), bấm “🏫 Đưa … em vào lớp”. Em đã vào lớp sẽ rời danh sách này.\n3. Xem học sinh của một lớp: ở Bước 1 bấm ▾ cạnh lớp đó. Trong lớp có:\n• “➕ Thêm học sinh vào lớp”: chọn thêm em chưa có lớp.\n• “➖ Bỏ khỏi lớp”: tích em rồi bấm; em về danh sách “Chưa có lớp”, không mất tài khoản, không mất điểm.\n• “↪ Chuyển lớp”: tích em, chọn lớp mới rồi bấm.\n• “✎ Đổi tên lớp”: tên lớp trong tài khoản, danh sách lớp và Sổ điểm đổi theo.\n• “🗑 Xóa lớp”: chỉ xóa tên lớp; học sinh trong lớp về “Chưa có lớp”.\nXếp vào lớp xong, điểm bài làm của em tự vào Sổ điểm của lớp đó. Giáo viên và quản trị đều làm được." },
+      b: "Mở “Lớp học & học sinh” (cột trái), thẻ “🏫 Lớp học”. Mỗi lớp là một ô thẻ: tên lớp, khối, năm học, số học sinh.\n1. Tạo lớp: bấm “➕ Tạo lớp mới”, gõ tên lớp (ví dụ 10A1; khối tự nhận theo tên, năm học điền sẵn), bấm “➕ Tạo lớp” hoặc phím Enter. Lớp mới tự mở bên dưới.\n2. Thêm học sinh: bấm “➕ Thêm học sinh” trên thẻ lớp. Hộp hiện các em chưa có lớp: gõ tên để tìm, tích nhiều em (hoặc “Chọn tất cả em đang hiện”), bấm “Thêm … em vào lớp”.\n3. Xem học sinh của lớp: bấm “👥 Mở lớp” trên thẻ. Trong lớp có ô tìm tên, “➖ Bỏ khỏi lớp”, “↪ Chuyển lớp”, “✎ Đổi tên”, “🗑 Xóa lớp”.\n4. Đổi tên, xóa lớp nhanh: bấm nút ⋯ ở góc thẻ lớp. Xóa lớp chỉ xóa tên lớp; học sinh về thẻ “🎒 Chưa có lớp”, không mất tài khoản, không mất điểm.\n5. Ô “Tìm lớp” lọc nhanh khi có nhiều lớp.\nXếp vào lớp xong, điểm bài làm của em tự vào Sổ điểm của lớp đó. Giáo viên và quản trị đều làm được." },
     { t: "Học sinh đã xếp lớp nằm ở đâu? Bỏ em khỏi lớp, chuyển lớp", go: "hs",
       k: "hoc sinh da xep lop nam o dau khong thay hoc sinh danh sach chung danh sach lop bo hoc sinh khoi lop xoa hoc sinh khoi lop chuyen lop doi lop hoc sinh vao nham lop them hoc sinh vao lop",
-      b: "Học sinh đã xếp lớp chỉ nằm trong lớp đó, không còn ở danh sách “Chưa có lớp”.\nXem: “Lớp học & học sinh” → “🏫 Lớp học” → Bước 1, bấm ▾ cạnh tên lớp.\n• Bỏ khỏi lớp: tích em → “➖ Bỏ khỏi lớp”. Em về Bước 2 (chưa có lớp); tài khoản, bài làm và điểm cũ vẫn giữ. Muốn xóa hẳn tài khoản thì vào thẻ “🔑 Tài khoản học sinh” (chỉ quản trị).\n• Chuyển lớp: tích em → chọn lớp ở ô “Chuyển sang lớp...” → “↪ Chuyển lớp”." },
+      b: "Học sinh đã xếp lớp chỉ nằm trong lớp đó, không còn ở thẻ “🎒 Chưa có lớp”.\nXem: “Lớp học & học sinh” → “🏫 Lớp học” → bấm “👥 Mở lớp” trên thẻ lớp (có ô tìm tên).\n• Bỏ khỏi lớp: tích em → “➖ Bỏ khỏi lớp”. Em về thẻ “🎒 Chưa có lớp”; tài khoản, bài làm và điểm cũ vẫn giữ. Muốn xóa hẳn tài khoản thì vào thẻ “🔑 Tài khoản học sinh” (chỉ quản trị).\n• Chuyển lớp: tích em → chọn lớp ở ô “Chuyển sang lớp...” → “↪ Chuyển lớp”.\n• Các em chưa có lớp: bấm “Xem và xếp lớp” trên thẻ “🎒 Chưa có lớp”, tích em, chọn lớp ở ô “Đưa vào lớp...” → “🏫 Đưa vào lớp”." },
     { t: "Khách vãn lai: học sinh chưa có lớp", go: "hs",
       k: "khach vang lai khach hoc sinh chua co lop khong co lop khong can lop nguoi chua dang nhap diem khong vao so diem dong bo diem so diem lop tu do hoc sinh truong khac",
-      b: "Học sinh chưa được xếp lớp (hoặc người chưa đăng nhập) là khách vãn lai:\n• Vẫn làm bài, luyện tập, chơi trò chơi và xem điểm của mình.\n• Điểm KHÔNG vào Sổ điểm của lớp nào.\n• Khi thầy cô xếp em vào lớp (Lớp học & học sinh → 🏫 Lớp học → Bước 2), các bài sau tự đồng bộ vào Sổ điểm lớp đó.\nNgười chưa đăng nhập chơi trò chơi vẫn thấy điểm, nhưng điểm không được lưu." }
+      b: "Học sinh chưa được xếp lớp (hoặc người chưa đăng nhập) là khách vãn lai:\n• Vẫn làm bài, luyện tập, chơi trò chơi và xem điểm của mình.\n• Điểm KHÔNG vào Sổ điểm của lớp nào.\n• Khi thầy cô xếp em vào lớp (Lớp học & học sinh → 🏫 Lớp học → “➕ Thêm học sinh” trên thẻ lớp), các bài sau tự đồng bộ vào Sổ điểm lớp đó.\nNgười chưa đăng nhập chơi trò chơi vẫn thấy điểm, nhưng điểm không được lưu." }
 ]); } catch (e) {}

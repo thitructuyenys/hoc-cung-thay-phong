@@ -202,9 +202,12 @@ function dialog(title, body, btns, wide) {
     if (typeof body === "string") b.appendChild(el("p", "", body)); else b.appendChild(body);
     const box = $("#dlgBtns"); box.innerHTML = "";
     box._esc = null;
-    btns.forEach((x) => { const bt = el("button", "btn" + (x.cls ? " " + x.cls : ""), x.t); bt.type = "button"; if (x.esc || (!box._esc && x.v === 0)) box._esc = bt;
+    let chonSan = null;
+    btns.forEach((x) => { const bt = el("button", "btn" + (x.cls ? " " + x.cls : ""), x.t); bt.type = "button"; if (x.esc || (!box._esc && x.v === 0)) box._esc = bt; if (x.focus) chonSan = bt;
       bt.addEventListener("click", async () => { if (x.check && !(await x.check())) return; $("#dlgBack").classList.remove("on"); res(x.v); }); box.appendChild(bt); });
-    $("#dlgBack").classList.add("on"); setTimeout(() => box.lastChild && box.lastChild.focus(), 30); });
+    if (!btns.length) box._esc = null; else if (!box._esc && btns.length === 1) box._esc = box.lastChild;
+    if (!chonSan && box.lastChild && /\bdanger\b/.test(box.lastChild.className) && box._esc) chonSan = box._esc;
+    $("#dlgBack").classList.add("on"); setTimeout(() => { const f = chonSan || box.lastChild; if (f) f.focus(); }, 30); });
 }
 function stateOf(d) { const now = Date.now();
   if (!d.cong_khai) return ["Đang ẩn", "m"];
@@ -645,7 +648,52 @@ document.addEventListener("keydown", (e) => {
   if (document.querySelector(".st-dlg-back, .st-pop") || (typeof TB !== "undefined" && TB.mo())) return;
   if ($("#dlgBack").classList.contains("on")) { const b = $("#dlgBtns")._esc; if (b) { e.preventDefault(); b.click(); } return; }
   if (typeof menuMo !== "undefined" && menuMo) return;
-  if (!$("#vEdit").hidden && !$("#app").hidden) { e.preventDefault(); huySoan(); }
+  if (!$("#vEdit").hidden && !$("#app").hidden) { e.preventDefault(); huySoan(); return; }
+  if ($("#app").hidden) return;
+  const t = e.target; if (t && t.tagName === "INPUT" && t.type === "search" && t.value) return; // Esc trong ô tìm: trình duyệt tự xóa chữ
+  const x = phimNutDong(t); if (x) { e.preventDefault(); phimDongKhung(x); }
+});
+
+/* ---------- đợt G 22/12 (Phong: “phím ESC để thoát tác vụ vừa làm, phím Enter”) ----------
+   Esc: đóng hộp thoại (nút an toàn), hủy soạn đề, hoặc đóng khung đang mở (nút ✕, Hủy, Hủy sửa). Khung có chữ vừa gõ mà chưa lưu thì hỏi trước.
+   Enter: trong hộp thoại, đang ở ô nhập một dòng thì bấm nút chính (nút cuối); trong khung nhập (.fm) không phải <form> thì bấm nút chính của khung.
+   Không bắt Enter ở ô nhiều dòng, ô tìm, ô đánh dấu, nút, trình soạn thảo, và khi đang gõ dấu tiếng Việt (bộ gõ chưa chốt chữ). */
+const PHIM_MOT_DONG = /^(text|number|email|tel|url|password|date|datetime-local|time|month|week)$/i;
+const phimMotDong = (t) => !!t && t.tagName === "INPUT" && PHIM_MOT_DONG.test(t.type || "text");
+const phimAn = (b) => !b || b.disabled || !!b.closest("[hidden], .dlg-back:not(.on), #dlgBack:not(.on)") || b.style.display === "none";
+const phimGoc = new WeakMap(); // giá trị lúc mới bấm vào ô, để biết thầy cô đã sửa chữ hay chưa
+document.addEventListener("focusin", (e) => { const t = e.target; if (!t || phimGoc.has(t)) return;
+  if (t.isContentEditable) { const r = t.closest("[contenteditable=true], [contenteditable='']") || t; if (!phimGoc.has(r)) phimGoc.set(r, r.innerHTML); return; }
+  if ((t.tagName === "INPUT" && PHIM_MOT_DONG.test(t.type || "text")) || t.tagName === "TEXTAREA" || t.tagName === "SELECT") phimGoc.set(t, t.value); }, true);
+function phimCoSua(vung) {
+  if (!vung) return false;
+  return [...vung.querySelectorAll("input, textarea, select, [contenteditable=true], [contenteditable='']")].some((x) => phimGoc.has(x) && (x.isContentEditable ? x.innerHTML : x.value) !== phimGoc.get(x));
+}
+function phimNutDong(t) {
+  const ds = [...document.querySelectorAll(".fm-x, .gc-x, #app button")].filter((b) => !phimAn(b) && !b.closest("#dlgBack, .popmenu") &&
+    (b.matches(".fm-x, .gc-x") || /^(Hủy|Hủy sửa|Đóng)$/.test((b.textContent || "").trim())));
+  if (!ds.length) return null;
+  const chua = t && t !== document.body ? ds.filter((b) => { const v = b.closest(".fm, section, #gvChat, .card"); return v && v.contains(t); }) : [];
+  return (chua.length ? chua : ds)[(chua.length ? chua : ds).length - 1];
+}
+async function phimDongKhung(x) {
+  const vung = x.closest(".fm, #gvChat, .card, section") || x.parentElement;
+  if (phimCoSua(vung) && !(await dialog("Bỏ phần vừa nhập?", "Khung này có chữ thầy cô vừa nhập mà chưa lưu. Đóng khung thì phần đó mất.", [{ t: "Ở lại", v: 0, cls: "alt", focus: true }, { t: "Bỏ và đóng", v: 1, cls: "danger" }]))) return;
+  if (x.isConnected) x.click();
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" || e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (document.querySelector(".st-dlg-back, .st-pop") || (typeof TB !== "undefined" && TB.mo())) return;
+  const t = e.target;
+  if ($("#dlgBack").classList.contains("on")) {
+    if (!(phimMotDong(t) && $("#dlgBack").contains(t)) && t !== document.body && t !== $("#dlg")) return;
+    const b = $("#dlgBtns").lastElementChild; if (b && !b.disabled) { e.preventDefault(); b.click(); } return;
+  }
+  if (!phimMotDong(t) || t.form || $("#app").hidden) return;
+  let v = t.parentElement; while (v && !v.querySelector(".fm-chan") && !v.matches(".fm")) v = v.parentElement;
+  if (!v || !v.closest(".fm")) return;
+  const chinh = [...v.querySelectorAll(".fm-chan button.btn")].filter((b) => !phimAn(b) && !/\b(alt|danger|ghost)\b/.test(b.className));
+  if (chinh.length === 1) { e.preventDefault(); chinh[0].click(); }
 });
 
 /* (đợt B) học kỳ hiện tại, dùng chung sổ điểm + soạn đề */

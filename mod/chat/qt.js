@@ -60,7 +60,7 @@ function gcVe() {
     if (!ds.length) list.appendChild(QT.el("p", "rong", "Chưa có học sinh nào nhắn trong đề này."));
     ds.forEach(([hs, last]) => {
       const c = gcChuaDoc(hs), b = QT.el("button", "th c18-th" + (c ? " moi" : "")); b.type = "button";
-      const t = GC.ten.get(hs), nm = QT.el("span", "nm"); nm.append(QT.el("b", "", gcTen(hs)), QT.el("small", "", (last.tu_gv ? "Thầy cô: " : "") + C18.xemTruoc(last)));
+      const t = GC.ten.get(hs), nm = QT.el("span", "nm"), bTen = QT.el("b", "", gcTen(hs)); bTen.dataset.ol = hs; nm.append(bTen, QT.el("small", "", (last.tu_gv ? "Thầy cô: " : "") + C18.xemTruoc(last)));
       if (last.tu_gv) nm.appendChild(gcXemNhan(QT.el("small", "c18-th-xem" + (last.da_doc || last.da_xem_luc ? " da" : ""), last.da_doc || last.da_xem_luc ? "✓ Đã xem" : "Chưa xem")));
       const lu = QT.el("span", "lu"); lu.appendChild(QT.el("span", "mini", gcGio(last.tao_luc)));
       const dd = QT.el("span", "cnt-do", String(c)); dd.hidden = !c; lu.appendChild(dd);
@@ -222,7 +222,7 @@ function tnVeDs() {
   if (!ds.length) { L.appendChild(QT.el("p", "rong", tong ? "Không có cuộc trò chuyện nào khớp." : "Chưa có học sinh nào nhắn. Khi học sinh nhắn từ trang chủ (nút Hỗ trợ → Nhắn tin giáo viên), tin sẽ hiện ở đây ngay.")); return; }
   ds.forEach(([hs, last]) => {
     const c = tnChuaXem(hs), b = QT.el("button", "c18-th" + (c ? " moi" : "") + (hs === TN.hs ? " on" : "")); b.type = "button";
-    const t = TN.ten.get(hs), nm = QT.el("span", "nm"); nm.append(QT.el("b", "", tnTen(hs)), QT.el("small", "", last ? (last.tu_gv ? "Thầy cô: " : "") + C18.xemTruoc(last) : "Cuộc trò chuyện mới"));
+    const t = TN.ten.get(hs), nm = QT.el("span", "nm"), bTen = QT.el("b", "", tnTen(hs)); bTen.dataset.ol = hs; nm.append(bTen, QT.el("small", "", last ? (last.tu_gv ? "Thầy cô: " : "") + C18.xemTruoc(last) : "Cuộc trò chuyện mới"));
     if (last && last.tu_gv) nm.appendChild(gcXemNhan(QT.el("small", "c18-th-xem" + (last.da_xem_luc ? " da" : ""), last.da_xem_luc ? "✓ Đã xem " + C18.ganDay(last.da_xem_luc) : "Chưa xem")));
     const lu = QT.el("span", "lu"); lu.appendChild(QT.el("span", "", last ? C18.ganDay(last.tao_luc) : ""));
     const dd = QT.el("span", "cnt-do", String(c)); dd.hidden = !c; lu.appendChild(dd);
@@ -267,7 +267,7 @@ async function tnTimHs() {
   if (!TN.timMoi) return; box.textContent = "";
   const ds = (data || []).filter((p) => p.vai_tro !== "giao_vien");
   if (error || !ds.length) { box.appendChild(QT.el("p", "mini", error ? "Chưa tìm được. " + QT.viErr(error) : "Không thấy học sinh nào tên như vậy.")); return; }
-  ds.forEach((p) => { TN.ten.set(p.id, p); const b = QT.el("button", "c18-th"); b.type = "button"; const nm = QT.el("span", "nm"); nm.append(QT.el("b", "", p.ho_ten || "(chưa có tên)"), QT.el("small", "", p.lop ? "Lớp " + p.lop : "Chưa có lớp"));
+  ds.forEach((p) => { TN.ten.set(p.id, p); const b = QT.el("button", "c18-th"); b.type = "button"; const nm = QT.el("span", "nm"), bTen = QT.el("b", "", p.ho_ten || "(chưa có tên)"); bTen.dataset.ol = p.id; nm.append(bTen, QT.el("small", "", p.lop ? "Lớp " + p.lop : "Chưa có lớp"));
     b.append(C18.avatar(p.ho_ten, p.id), nm); b.addEventListener("click", () => { TN.timMoi = false; QT.$("#tnMoiBtn").textContent = "✏️ Nhắn mới"; QT.$("#tnTim").value = ""; QT.$("#tnTim").placeholder = "Tìm theo tên hoặc lớp…"; box.hidden = true; location.hash = "tin/" + p.id; }); box.appendChild(b); });
 }
 function tnBatDau(uid) {

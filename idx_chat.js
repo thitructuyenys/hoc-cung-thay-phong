@@ -107,7 +107,7 @@
     const L = el("div", "c18s-ds");
     ds.forEach((g) => {
       const c = chua.get(g.id) || 0, last = cuoi.get(g.id), b = el("button", "c18-th" + (c ? " moi" : "")); b.type = "button";
-      const nm = el("span", "nm"); nm.appendChild(el("b", "", g.ho_ten || "Thầy cô"));
+      const nm = el("span", "nm"), bTen = el("b", "", g.ho_ten || "Thầy cô"); bTen.dataset.ol = g.id; nm.appendChild(bTen); // chấm xanh khi thầy cô đang online (core/online-cham.js)
       const mon = monTen(g.mon_day);
       nm.appendChild(el("small", "", last ? (last.tu_gv ? "" : "Em: ") + C.xemTruoc(last) : mon || "Giáo viên"));
       if (last && mon) nm.appendChild(el("small", "c18s-mon", mon));

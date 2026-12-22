@@ -7,7 +7,7 @@
    - Mỗi tệp nạp riêng; tệp lỗi chỉ báo lỗi của module đó (HCTP.loi), các module khác vẫn chạy. */
 const MAC_DINH = {
   module: {
-    "dich-vu": { ten: "Nén ảnh, người online", tep: { "nen_anh.js": "18", "online.js": "20261220a" } },
+    "dich-vu": { ten: "Nén ảnh, người online", tep: { "nen_anh.js": "18", "online.js": "20261220a", "core/online-cham.js": "20261222g" } },
     "thong-bao": { ten: "Thông báo & bài đăng", tep: { "idx_tb.js": "20261220a" } },
     "chat": { ten: "Nhắn tin", tep: { "chat18_core.js": "18", "idx_chat.js": "20261220a" } },
     "tro-giup": { ten: "Câu hỏi thường gặp", tep: { "idx_faq18.js": "20261220a" } },

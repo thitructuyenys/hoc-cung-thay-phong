@@ -99,14 +99,17 @@ function tenPhan(p, i) { const t = (p?.ten || "").trim(), so = "PHẦN " + (LA[i
 const loaiCua = (ct, q) => (ct[(q.phan || 1) - 1] || ct[0] || {}).loai || "tn";
 
 /* ---------- Hộp thoại ---------- */
+// Esc (đợt G 22/12): đóng hộp thoại bằng nút an toàn (Để sau, Thôi, Làm tiếp, Ở lại). Không bao giờ nộp bài hay đăng xuất bằng phím.
+document.addEventListener("keydown", (e) => { if (e.key !== "Escape" || e.defaultPrevented || !$("#dlgBack").classList.contains("on")) return; const b = $("#dlgBtns")._esc; if (b) { e.preventDefault(); b.click(); } });
 function dialog(title, body, btns, warn) {
   return new Promise((res) => {
     $("#dlgTitle").textContent = title; const b = $("#dlgBody"); b.innerHTML = "";
     if (typeof body === "string") b.appendChild(el("p", "", body)); else b.appendChild(body);
     $("#dlg").classList.toggle("warn", !!warn);
     const box = $("#dlgBtns"); box.innerHTML = "";
-    btns.forEach((x, i) => { const bt = el("button", "btn" + (x.cls ? " " + x.cls : ""), x.t); bt.type = "button";
-      bt.addEventListener("click", () => { $("#dlgBack").classList.remove("on"); res(x.v); }); box.appendChild(bt); if (i === btns.length - 1 && !x.noFocus) setTimeout(() => bt.focus(), 30); });
+    box._esc = null; const fx = btns.findIndex((x) => x.focus);
+    btns.forEach((x, i) => { const bt = el("button", "btn" + (x.cls ? " " + x.cls : ""), x.t); bt.type = "button"; if (!box._esc && (x.v === 0 || btns.length === 1)) box._esc = bt;
+      bt.addEventListener("click", () => { $("#dlgBack").classList.remove("on"); res(x.v); }); box.appendChild(bt); if (fx >= 0 ? i === fx : i === btns.length - 1 && !x.noFocus) setTimeout(() => bt.focus(), 30); });
     $("#dlgBack").classList.add("on");
   });
 }
@@ -114,7 +117,7 @@ function dialog(title, body, btns, warn) {
 /* ---------- Đăng nhập ---------- */
 // "Email hoặc tên đăng nhập": không có "@" thì là tài khoản học sinh do thầy cô tạo
 function emailDN(v) { v = String(v || "").trim(); if (!v) return v; return (function (e) { e = String(e || "").trim(); if (/^[\d\s.\-]+$/.test(e) && /\d/.test(e)) e = e.replace(/\D/g, ""); return e.includes("@") ? e : e.toLowerCase() + "@hs.hoccungthayphong.local"; })(v); }
-{ const i = $("#inEmail"); if (i) { i.type = "text"; i.autocomplete = "username"; i.setAttribute("autocapitalize", "none"); i.setAttribute("spellcheck", "false"); i.placeholder = "HS trong trường: mã định danh · GV: email"; const l = $('label[for="inEmail"]'); if (l) l.textContent = "Mã định danh hoặc tên đăng nhập"; } }
+{ const i = $("#inEmail"); if (i) { i.type = "text"; i.autocomplete = "username"; i.setAttribute("autocapitalize", "none"); i.setAttribute("spellcheck", "false"); i.placeholder = "Mã định danh, tên hoặc email"; const l = $('label[for="inEmail"]'); if (l) l.textContent = "Mã định danh hoặc tên đăng nhập"; } }
 $$("[data-t]").forEach((b) => b.addEventListener("click", () => {
   $$("[data-t]").forEach((o) => o.setAttribute("aria-pressed", o === b ? "true" : "false"));
   $("#fIn").hidden = b.dataset.t !== "in"; $("#fUp").hidden = b.dataset.t !== "up"; msg($("#authMsg"), "");
@@ -133,7 +136,7 @@ $("#fUp").addEventListener("submit", async (ev) => {
   if (!data.session) msg($("#authMsg"), "Đã tạo tài khoản. Em mở email và bấm link xác nhận, rồi quay lại đăng nhập nhé.", true);
 });
 $("#outBtn").addEventListener("click", async () => {
-  if (run && !(await dialog("Đăng xuất?", "Em đang làm bài. Bài đã làm được lưu, nhưng đồng hồ vẫn chạy.", [{ t: "Ở lại", v: 0, cls: "alt" }, { t: "Đăng xuất", v: 1 }]))) return;
+  if (run && !(await dialog("Đăng xuất?", "Em đang làm bài. Bài đã làm được lưu, nhưng đồng hồ vẫn chạy.", [{ t: "Ở lại", v: 0, cls: "alt", focus: true }, { t: "Đăng xuất", v: 1 }]))) return;
   stopRun(); await sb.auth.signOut();
 });
 
@@ -563,7 +566,7 @@ $("#submitBtn").addEventListener("click", async () => {
   if (!run || (run.nopDuoc && !run.nopMo)) return;
   const n = run.cau.filter((q) => !daLam(q, run.tl[String(q.id)])).length, f = run.flag.size;
   const t = (n ? "Em còn " + n + " câu chưa làm xong. " : "") + (f ? "Em đang đánh dấu " + f + " câu để xem lại. " : "") + "Nộp bài là không sửa được nữa.";
-  const ok = await dialog("Nộp bài?", t, [{ t: "Làm tiếp", v: 0, cls: "alt" }, { t: "Nộp bài", v: 1, cls: "orange" }]);
+  const ok = await dialog("Nộp bài?", t, [{ t: "Làm tiếp", v: 0, cls: "alt", focus: true }, { t: "Nộp bài", v: 1, cls: "orange" }]);
   if (ok) submit(false);
 });
 async function submit(auto, note) {

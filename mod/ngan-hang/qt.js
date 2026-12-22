@@ -70,7 +70,8 @@ function dungKhung() {
   const head = QT.el("div", "head"); const tt = QT.el("div"); tt.append(QT.el("span", "eyebrow", "Đề thi"), QT.el("h1", "", "Ngân hàng câu hỏi"));
   const nut = QT.el("div", "row");
   V.btnImp = QT.btn("⬆ Nhập câu hỏi theo bài", "btn alt", () => nhapNganHang()); V.btnNew = QT.btn("+ Thêm câu", "btn orange", () => suaBank(null));
-  nut.append(V.btnImp, V.btnNew); head.append(tt, nut); sec.appendChild(head);
+  V.btnDe = QT.btn("📑 Lấy câu từ nhiều đề", "btn alt", () => layTuNhieuDe()); V.btnDe.title = "Tích nhiều đề đã có, đưa hết câu vào ngân hàng một lần";
+  nut.append(V.btnDe, V.btnImp, V.btnNew); head.append(tt, nut); sec.appendChild(head);
   V.khoi = QT.el("div", "fm-seg nh-khoi"); V.khoi.setAttribute("role", "group"); V.khoi.setAttribute("aria-label", "Chọn khối lớp"); sec.appendChild(V.khoi);
   const loc = QT.el("div", "row nh-loc");
   V.tim = QT.el("input", "inp"); V.tim.type = "search"; V.tim.placeholder = "Tìm nội dung..."; V.tim.setAttribute("aria-label", "Tìm câu");
@@ -400,6 +401,55 @@ window.addEventListener("hctp:da-luu-de", async (e) => {
 });
 
 /* ---------- gắn vào trang quản trị ---------- */
+/* ---------- đợt G 22/12 (Phong: “ngân hàng đề cũng có thể cho chọn nhiều bộ đề thêm vào”) ----------
+   Nút “📑 Lấy câu từ nhiều đề”: tích nhiều đề đã có, đưa hết câu của các đề đó vào ngân hàng một lần.
+   Dùng lại hộp nhDuaCauVao (chọn khối, chủ đề, bài; bỏ câu đã có). Đề khác môn thì đưa lần lượt theo từng môn. */
+async function layTuNhieuDe() {
+  let r = await QT.sb.from("de_thi").select("id, tieu_de, mon, khoi, cau_truc, created_at, cau_hoi(count)").order("created_at", { ascending: false });
+  if (r.error) r = await QT.sb.from("de_thi").select("id, tieu_de, mon, khoi, cau_truc, created_at").order("created_at", { ascending: false });
+  if (r.error) return QT.toast(QT.viErr(r.error));
+  const soCau = (d) => (Array.isArray(d.cau_hoi) && d.cau_hoi[0] ? Number(d.cau_hoi[0].count) || 0 : null);
+  const des = (r.data || []).filter((d) => soCau(d) !== 0);
+  if (!des.length) return QT.dialog("Chưa có đề nào", "Thầy cô chưa có đề nào có câu hỏi để đưa vào ngân hàng.", [{ t: "Đã hiểu", v: 0 }]);
+  const chon = new Set(), box = QT.el("div", "lop-them-hs nh-nhieu-de");
+  const tim = QT.el("input", "inp"); tim.type = "search"; tim.placeholder = "Tìm tên đề"; tim.setAttribute("aria-label", "Tìm đề");
+  const cong = QT.el("div", "lop-them-cong"), hl = QT.el("label", "lop-them-het"), het = QT.el("input"); het.type = "checkbox"; hl.append(het, " Chọn tất cả đề đang hiện");
+  const dem = QT.el("span", "hint"); cong.append(hl, dem);
+  const list = QT.el("div", "lop-them-ds"); list.setAttribute("role", "group"); list.setAttribute("aria-label", "Các đề đã có");
+  const dong = des.map((d) => { const lb = QT.el("label", "lop-them-dong"), cb = QT.el("input"); cb.type = "checkbox"; const n = soCau(d);
+    lb.append(cb, QT.el("b", "", d.tieu_de || "(đề chưa có tên)"), QT.el("small", "", [QT.MON[d.mon] || d.mon || "", d.khoi ? "Lớp " + d.khoi : "", n != null ? n + " câu" : ""].filter(Boolean).join(" · ")));
+    list.appendChild(lb); cb.addEventListener("change", () => { cb.checked ? chon.add(d.id) : chon.delete(d.id); lb.classList.toggle("chon", cb.checked); ve(); });
+    return { d, lb, cb, k: QT.D.boDau(d.tieu_de || "") }; });
+  const khop = QT.el("p", "hint", "Không có đề nào khớp."); khop.hidden = true;
+  box.append(QT.el("p", "", "Tích các đề cần lấy câu, chọn được nhiều đề. Bước sau thầy cô chọn khối, chủ đề, bài; câu đã có trong ngân hàng tự bỏ qua."), tim, cong, list, khop);
+  const hien = () => dong.filter((x) => !x.lb.hidden); let bt = null;
+  const ve = () => { const v = hien(); het.checked = v.length > 0 && v.every((x) => chon.has(x.d.id)); het.indeterminate = !het.checked && v.some((x) => chon.has(x.d.id)); het.disabled = !v.length;
+    const nc = dong.filter((x) => chon.has(x.d.id)).reduce((s, x) => s + (soCau(x.d) || 0), 0);
+    dem.textContent = chon.size ? "Đã chọn " + chon.size + " đề" + (nc ? ", khoảng " + nc + " câu" : "") : "Chưa chọn đề nào";
+    if (bt) bt.textContent = chon.size ? "Lấy câu từ " + chon.size + " đề" : "Lấy câu"; };
+  tim.addEventListener("input", () => { const q = QT.D.boDau(tim.value.trim()); dong.forEach((x) => (x.lb.hidden = !!q && !x.k.includes(q))); khop.hidden = !q || hien().length > 0; ve(); });
+  het.addEventListener("change", () => { hien().forEach((x) => { x.cb.checked = het.checked; het.checked ? chon.add(x.d.id) : chon.delete(x.d.id); x.lb.classList.toggle("chon", het.checked); }); ve(); });
+  const p = QT.dialog("Lấy câu từ nhiều đề vào ngân hàng", box, [{ t: "Thôi", v: 0, cls: "alt" }, { t: "Lấy câu", v: 1, check: () => { if (!chon.size) { QT.toast("Chưa chọn đề nào. Tích ô vuông cạnh tên đề."); return false; } return true; } }], true);
+  bt = QT.$("#dlgBtns")?.lastChild || null; ve(); setTimeout(() => tim.focus(), 60);
+  if (!(await p)) return;
+  // đọc câu của các đề đã chọn
+  const ds = des.filter((d) => chon.has(d.id)), ids = ds.map((d) => d.id), cau = [];
+  for (let i = 0; i < ids.length; i += 40) {
+    const q = await QT.sb.from("cau_hoi").select("*").in("de_id", ids.slice(i, i + 40)).order("phan").order("thu_tu").order("id");
+    if (q.error) return QT.toast(QT.viErr(q.error)); cau.push(...(q.data || [])); }
+  const theoDe = new Map(ds.map((d) => [d.id, QT.ctOf(d)]));
+  const nhom = new Map(); // môn -> { qs, khoi:Set }
+  ds.forEach((d) => { const m = d.mon || ""; if (!nhom.has(m)) nhom.set(m, { qs: [], khoi: new Set() }); if (d.khoi) nhom.get(m).khoi.add(String(d.khoi)); });
+  cau.forEach((c) => { const d = ds.find((x) => x.id === c.de_id); if (!d) return; const q = QT.tuDong(c), ct = theoDe.get(d.id);
+    q.phan = Math.min(Math.max(q.phan || 1, 1), ct.length); q._lo = QT.loaiOf(q, ct); nhom.get(d.mon || "").qs.push(q); });
+  if (!cau.length) return QT.toast("Các đề đã chọn chưa có câu hỏi nào.");
+  let tong = 0;
+  for (const [mon, g] of nhom) { if (!g.qs.length) continue;
+    tong += (await nhDuaCauVao(g.qs, { mon, khoi: g.khoi.size === 1 ? [...g.khoi][0] : "10", loaiOf: (q) => q._lo })) || 0; }
+  if (nhom.size > 1) QT.toast("Xong. Đã đưa tổng cộng " + tong + " câu mới từ " + ds.length + " đề vào ngân hàng.");
+  if (!QT.$("#vBank")?.hidden) await openBank();
+}
+
 const xuat = { openBank, mBocChoDeMoi, nhDuaCauVao, nhBank: () => NH.bank, nhCoBai: () => NH.coBai };
 Object.entries(xuat).forEach(([k, v]) => Object.defineProperty(QT, k, { value: v, configurable: true, enumerable: true, writable: true }));
 QT.nhChonBai = (kho, cd) => [...new Set(kho.filter((c) => !cd || (c.chu_de || "") === cd).map((c) => c.bai || ""))].filter(Boolean).sort(ss);
@@ -422,6 +472,9 @@ dungKhung(); dungOVao();
 
 /* Trợ lý trang quản trị: mục hỏi đáp của phần này. Sửa chức năng ngân hàng thì sửa luôn ở đây. */
 try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.them([
+    { t: "Lấy câu từ nhiều đề vào ngân hàng một lần", go: "bank",
+      k: "lay cau tu nhieu de chon nhieu de nhieu bo de dua de vao ngan hang them nhieu de vao ngan hang gom cau hoi tu de cu de da co ngan hang de",
+      b: "Mở “Ngân hàng câu hỏi” → bấm “📑 Lấy câu từ nhiều đề”:\n1. Tích các đề cần lấy câu (gõ tên để tìm; “Chọn tất cả đề đang hiện” để chọn hết).\n2. Bấm “Lấy câu từ … đề”.\n3. Chọn khối, chủ đề, tiêu đề bài cho các câu (để trống chủ đề thì giữ chủ đề sẵn có của từng câu), bấm “Đưa vào”.\nCâu đã có trong ngân hàng (cùng loại, cùng nội dung) tự bỏ qua; câu còn thiếu đáp án cũng bỏ qua. Đề khác môn thì trang hỏi lần lượt từng môn. Xong trang báo số câu đã thêm." },
     { t: "Ngân hàng câu hỏi chia theo khối và bài", go: "bank",
       k: "ngan hang cau hoi theo khoi lop 10 lop 11 lop 12 chung tach khoi tieu de bai ten bai chu de bai cay thu muc loc theo bai cau nay cua bai nao xem cau theo lop",
       b: "Mở “Ngân hàng câu hỏi”:\n• Hàng nút trên cùng: Lớp 10, Lớp 11, Lớp 12, Chung, Tất cả. Bấm một khối để chỉ xem câu của khối đó (số bên cạnh là số câu).\n• Cột trái: chủ đề, bấm chủ đề để mở ra các bài bên trong (▸/▾). Bấm một bài để xem câu của bài đó. Câu chưa gắn bài nằm ở “Chưa gắn bài”.\n• Cột “Chủ đề · Bài” trong bảng cho biết câu thuộc bài nào.\n• Chọn một bài rồi bấm “✎ Đổi tên bài”, “📝 Tạo đề từ bài này” hoặc “🎮 Cho trò chơi dùng bài này”." },

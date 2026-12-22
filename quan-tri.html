@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://qoigfrlxvkekimkkzydk.supabase.co" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm">
 <link rel="modulepreload" href="core/hctp.js?v=20261220a">
-<link rel="modulepreload" href="core/qt-nap.js?v=20261222f">
+<link rel="modulepreload" href="core/qt-nap.js?v=20261222g">
 <link rel="modulepreload" href="core/qt-khung.js?v=20261222f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="mod/so-diem/qt.css?v=20261221c">
 <link rel="stylesheet" href="mod/chat/qt.css?v=20261221c">
 <link rel="stylesheet" href="core/qt-form.css?v=20261221c">
-<link rel="stylesheet" href="mod/lop-hoc/qt.css?v=20261222a">
+<link rel="stylesheet" href="mod/lop-hoc/qt.css?v=20261222g">
 <link rel="stylesheet" href="mod/he-thong/qt-dung-luong.css?v=20261221c">
 <link rel="stylesheet" href="mod/thong-bao/qt.css?v=20261221c">
 <link rel="stylesheet" href="mod/trang-chu/qt-bo-hinh.css?v=20261221c">
@@ -55,7 +55,7 @@
     </div>
     <form id="fIn">
       <div class="field gate-f"><label for="inEmail">Mã định danh hoặc tên đăng nhập</label>
-        <div class="gate-o"><span class="gate-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span><input class="inp" id="inEmail" name="email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="HS trong trường: mã định danh · GV: email" required></div></div>
+        <div class="gate-o"><span class="gate-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span><input class="inp" id="inEmail" name="email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Mã định danh, tên hoặc email" required></div></div>
       <div class="field gate-f"><div class="gate-nhan"><label for="inPass">Mật khẩu</label><a href="#" id="gateQuen" class="gate-quen">Quên mật khẩu?</a></div>
         <div class="gate-o"><span class="gate-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></span><input class="inp" id="inPass" name="password" type="password" autocomplete="current-password" placeholder="Mật khẩu của thầy cô" required><button class="gate-mat" type="button" id="gateMat" aria-label="Hiện mật khẩu" aria-pressed="false" title="Hiện mật khẩu"><span class="gm-hien"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="gm-an"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></span></button></div></div>
       <button class="btn gate-nut" type="submit">Đăng nhập</button>
@@ -359,47 +359,15 @@ else if(g){g.hidden=false;if(b){b.disabled=true;b.setAttribute("data-cho","1");b
       </div>
       <div id="hsLopHoc">
         <div class="lop-khach" role="note"><b>🎒 Học sinh chưa có lớp là khách vãn lai.</b> Các em vẫn làm bài, chơi trò chơi và xem điểm của mình, nhưng điểm <b>không vào Sổ điểm</b>. Khi thầy cô xếp em vào lớp, điểm của em được đưa vào Sổ điểm của lớp đó.</div>
-        <div class="fm" id="lopFm">
-          <div class="fm-hd"><span class="fm-ic" aria-hidden="true">🏫</span><h2>Bước 1 · Tạo lớp</h2></div>
-          <form class="fm-than" id="lopForm" autocomplete="off" novalidate>
-            <div class="fm-luoi">
-              <div class="fm-o"><label for="lopTen">Tên lớp <i class="fm-bb">*</i></label><input class="inp" id="lopTen" maxlength="30" placeholder="Ví dụ: 10A1" required></div>
-              <div class="fm-o"><label for="lopKhoi">Khối</label><select class="inp" id="lopKhoi"><option value="">Tự nhận theo tên lớp</option><option value="6">Khối 6</option><option value="7">Khối 7</option><option value="8">Khối 8</option><option value="9">Khối 9</option><option value="10">Khối 10</option><option value="11">Khối 11</option><option value="12">Khối 12</option><option value="khac">Khác</option></select></div>
-              <div class="fm-o"><label for="lopNam">Năm học</label><input class="inp" id="lopNam" maxlength="20" placeholder="Ví dụ: 2026-2027"></div>
-              <div class="fm-o fm-rong"><label for="lopGhiChu">Ghi chú</label><input class="inp" id="lopGhiChu" maxlength="200" placeholder="Không bắt buộc, ví dụ: lớp chuyên Tin, buổi chiều"></div>
-            </div>
-            <div class="fm-chan"><button class="btn" type="submit" id="lopTao">➕ Tạo lớp</button><p class="hint">Chỉ cần tên lớp. Tạo xong, thầy cô xếp học sinh vào lớp ở Bước 2.</p></div>
-          </form>
-          <div class="fm-kq">
-            <p class="fm-nguon" id="lopTong">Đang tải danh sách lớp...</p>
-            <div class="tblwrap fm-bang"><table>
-              <thead><tr><th class="num">STT</th><th>Tên lớp</th><th>Khối · Năm học</th><th class="num">Học sinh</th><th><span class="sr">Mở chi tiết</span></th></tr></thead>
-              <tbody id="lopBody"></tbody>
-            </table></div>
+        <div class="fm lop-v2" id="lopFm">
+          <div class="fm-hd"><span class="fm-ic" aria-hidden="true">🏫</span><h2>Các lớp</h2><button class="btn sm" type="button" id="lopMoTao">➕ Tạo lớp mới</button></div>
+          <div class="fm-than lop-loc">
+            <div class="lop-so" id="lopTong">Đang tải danh sách lớp...</div>
+            <input class="inp" id="lopTimLop" type="search" placeholder="Tìm lớp, ví dụ 10A" aria-label="Tìm lớp">
           </div>
+          <div class="lop-luoi" id="lopLuoi"></div>
         </div>
-        <div class="fm" id="xlFm">
-          <div class="fm-hd"><span class="fm-ic" aria-hidden="true">🧑‍🎓</span><h2>Bước 2 · Xếp học sinh vào lớp</h2></div>
-          <div class="fm-than">
-            <div class="fm-luoi">
-              <div class="fm-o"><label for="xlXem">Xem học sinh</label><select class="inp" id="xlXem"><option value="">Tất cả tài khoản học sinh</option><option value="__">Chưa có lớp (khách)</option></select></div>
-              <div class="fm-o"><label for="xlTim">Tìm tên hoặc email</label><input class="inp" id="xlTim" type="search" placeholder="Gõ vài chữ của tên"></div>
-              <div class="fm-o"><label for="xlDich">Đưa các em đã chọn vào lớp</label><select class="inp" id="xlDich"><option value="">Chọn lớp...</option></select></div>
-            </div>
-            <div class="fm-chan">
-              <button class="btn" type="button" id="xlDua" disabled>🏫 Đưa vào lớp</button>
-              <button class="btn alt" type="button" id="xlBo" disabled>Bỏ khỏi lớp</button>
-              <p class="hint" id="xlDem">Tích ô vuông để chọn nhiều em, hoặc tích ô ở dòng tiêu đề để chọn tất cả em đang hiện.</p>
-            </div>
-          </div>
-          <div class="fm-kq">
-            <div class="tblwrap fm-bang"><table>
-              <thead><tr><th class="ck"><input type="checkbox" id="xlHet" aria-label="Chọn tất cả học sinh đang hiện"></th><th class="num">STT</th><th>Họ và tên</th><th>Email / tên đăng nhập</th><th>Lớp</th></tr></thead>
-              <tbody id="xlBody"></tbody>
-            </table></div>
-            <p class="msg" id="xlMsg"></p>
-          </div>
-        </div>
+        <section class="fm lop-ct" id="lopCt" hidden aria-labelledby="lopCtTen"></section>
       </div>
       <div id="hsDS" hidden>
       <div class="row" style="margin-bottom:10px">
@@ -509,11 +477,12 @@ else if(g){g.hidden=false;if(b){b.disabled=true;b.setAttribute("data-cho","1");b
 <script src="thu-vien/parser.js?v=20261222f" defer></script>
 <script src="thu-vien/hien-thi.js?v=20261221b" defer></script>
 <script src="thu-vien/xh.js?v=20261221b" defer></script>
-<script src="core/tro-ly.js?v=20261222f" defer></script>
+<script src="core/tro-ly.js?v=20261222g" defer></script>
 <script src="mod/trang-chu/tc-chung.js?v=20261221b" defer></script>
 <script src="nen_anh.js?v=18" defer></script>
 <script src="online.js?v=20261221c" defer></script>
+<script src="core/online-cham.js?v=20261222g" defer></script>
 <script src="chat18_core.js?v=20261222f" defer></script>
-<script type="module" src="core/qt-nap.js?v=20261222f"></script>
+<script type="module" src="core/qt-nap.js?v=20261222g"></script>
 </body>
 </html>
