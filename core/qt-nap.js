@@ -9,7 +9,7 @@ const MAC_DINH = [
   "id": "qt-khung",
   "ten": "Khung quản trị: đăng nhập, danh sách đề, điều hướng tab, hộp thoại",
   "tep": "core/qt-khung.js",
-  "v": "20261221d"
+  "v": "20261221e"
  },
  {
   "id": "thi-soan-de",
@@ -70,6 +70,12 @@ const MAC_DINH = [
   "ten": "Dung lượng và lưu trữ",
   "tep": "mod/he-thong/qt-dung-luong.js",
   "v": "20261221c"
+ },
+ {
+  "id": "sao-luu",
+  "ten": "Sao lưu và khôi phục dữ liệu lên Google Drive",
+  "tep": "mod/he-thong/qt-sao-luu.js",
+  "v": "20261221e"
  },
  {
   "id": "thong-bao-qt",

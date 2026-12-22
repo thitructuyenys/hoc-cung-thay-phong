@@ -626,3 +626,24 @@ body{background-color:#dff1e7;background-image:radial-gradient(circle at 1px 1px
 .vua-luu{animation:vuaLuu 2.6s ease}
 @keyframes vuaLuu{0%,35%{background:#fff3c4;box-shadow:0 0 0 3px #f3c24f inset}100%{background:transparent;box-shadow:none}}
 @media (prefers-reduced-motion:reduce){.vua-luu{animation:none;outline:3px solid #f3c24f}}
+
+/* ô Lượt làm trong danh sách đề: tổng ở trên, đang làm và đã nộp nhỏ bên dưới */
+.luot{display:grid;justify-items:end;gap:1px;line-height:1.25;white-space:nowrap}
+.luot-tong{font-size:1rem}
+.luot-dang,.luot-nop{font-size:.76rem;color:var(--muted,#64748b)}
+.luot-dang.co{color:var(--good,#15803d);font-weight:700}
+[data-theme="dark"] .vua-luu{animation-name:vuaLuuToi}
+@keyframes vuaLuuToi{0%,35%{background:rgba(243,194,79,.22);box-shadow:0 0 0 3px #f3c24f inset}100%{background:transparent;box-shadow:none}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .vua-luu{animation-name:vuaLuuToi}}
+
+/* tab Sao lưu dữ liệu (mod/he-thong/qt-sao-luu.js) */
+#vSaoLuu .sl-tieude{margin-bottom:12px;max-width:900px}
+#vSaoLuu .sl-tieude h1{font-size:1.5rem;font-weight:800;margin:2px 0 4px}
+#vSaoLuu .sl-fm{margin-bottom:16px}
+.sl-chon{display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointer;line-height:1.4}
+.sl-chon input{margin-top:3px;accent-color:var(--brand);width:17px;height:17px;flex:none}
+.sl-ds-bang{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;margin:8px 0 12px}
+.sl-ten{word-break:break-all}
+.sl-chua-noi{background:color-mix(in srgb,#f3c24f 18%,var(--surface,#fff));border:1px solid #f3c24f;border-radius:10px;padding:8px 12px;margin:0 0 10px}
+.sl-kq{margin:8px 0;padding-left:20px;line-height:1.6}
+@media (max-width:640px){#vSaoLuu .sl-tieude h1{font-size:1.3rem}.sl-ds-bang{grid-template-columns:minmax(0,1fr)}}

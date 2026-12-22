@@ -3,7 +3,7 @@
    - Tệp tĩnh cùng trang (js, css, ảnh, phông...): dùng bản đã lưu cho nhanh, đồng thời tải bản mới về thay.
    - KHÔNG BAO GIỜ lưu yêu cầu tới Supabase (dữ liệu, đăng nhập, ảnh trong kho) hay bất kỳ trang nào khác tên miền.
    - Đổi PHIEN mỗi lần muốn xóa toàn bộ bản lưu cũ. */
-var PHIEN = "v21d-1";
+var PHIEN = "v21e-1";
 var TIEN_TO = "hctp-";
 var KHO_TRANG = TIEN_TO + "trang-" + PHIEN;
 var KHO_TINH = TIEN_TO + "tinh-" + PHIEN;

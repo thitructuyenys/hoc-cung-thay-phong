@@ -444,11 +444,30 @@ async function route() {
 
 /* ---------- danh sách đề ---------- */
 async function loadDes() {
-  const { data, error } = await sb.from("de_thi").select("*, cau_hoi(count), bai_lam(count)").order("created_at", { ascending: false });
-  if (error) throw error; des = data || []; return des;
+  // lượt làm = mọi bài đã bắt đầu; đã nộp = có giờ nộp; đang làm = chưa nộp và còn giờ làm bài
+  let r; try { r = await sb.from("de_thi").select("*, cau_hoi(count), bai_lam(count), da_nop:bai_lam(count), dang_lam:bai_lam(count)")
+    .not("da_nop.nop_luc", "is", null).is("dang_lam.nop_luc", null).gte("dang_lam.han_nop", new Date().toISOString()).order("created_at", { ascending: false }); } catch (e) { r = { error: e }; }
+  if (r.error) r = await sb.from("de_thi").select("*, cau_hoi(count), bai_lam(count)").order("created_at", { ascending: false });
+  if (r.error) throw r.error; des = r.data || []; return des;
 }
+// ô “Lượt làm” trong danh sách đề: tổng lượt, số em đang làm (chấm xanh), số bài đã nộp
+function oLuot(d) {
+  const tong = d.bai_lam?.[0]?.count ?? 0, td = el("td", "num luot-o"), w = el("div", "luot");
+  w.appendChild(el("b", "luot-tong", String(tong))); w.lastChild.title = "Tổng lượt làm (cả bài đang làm)";
+  if (d.da_nop || d.dang_lam) {
+    const nop = d.da_nop?.[0]?.count ?? 0, dang = d.dang_lam?.[0]?.count ?? 0;
+    const a = el("span", "luot-dang" + (dang ? " co" : ""), (dang ? "● " : "") + dang + " đang làm"); a.title = "Đã vào làm, chưa nộp và còn giờ";
+    const b = el("span", "luot-nop", "✓ " + nop + " đã nộp"); b.title = "Bài đã nộp";
+    w.append(a, b);
+  }
+  td.appendChild(w); return td;
+}
+let henLuot = null;
+function tuCapNhatLuot() { clearInterval(henLuot); henLuot = setInterval(async () => {
+  if ($("#vList").hidden) { clearInterval(henLuot); henLuot = null; return; } if (document.hidden) return;
+  try { await loadDes(); renderList(); } catch {} }, 30000); }
 async function openList() {
-  show("vList"); msg($("#listMsg"), "Đang tải...", true);
+  show("vList"); tuCapNhatLuot(); msg($("#listMsg"), "Đang tải...", true);
   try { await loadDes(); msg($("#listMsg"), ""); } catch (e) { msg($("#listMsg"), viErr(e)); }
   renderList();
 }
@@ -560,7 +579,7 @@ function renderList() {
     act.appendChild(r);
     const ck = el("td"), cb = el("input"); cb.type = "checkbox"; cb.checked = chon.has(d.id); cb.setAttribute("aria-label", "Chọn đề " + d.tieu_de);
     cb.addEventListener("change", () => { cb.checked ? chon.add(d.id) : chon.delete(d.id); tr.classList.toggle("chon", cb.checked); capNhatChon(list); }); ck.appendChild(cb); if (cb.checked) tr.classList.add("chon");
-    tr.append(ck, t, el("td", "nw", (MON[d.mon] || d.mon) + " · " + (d.khoi === "chung" ? "chung" : d.khoi)), el("td", "num", String(d.cau_hoi?.[0]?.count ?? 0)), el("td", "num nw", d.thoi_gian_phut + " phút"), lich, el("td", "num", String(d.bai_lam?.[0]?.count ?? 0)), stt, act);
+    tr.append(ck, t, el("td", "nw", (MON[d.mon] || d.mon) + " · " + (d.khoi === "chung" ? "chung" : d.khoi)), el("td", "num", String(d.cau_hoi?.[0]?.count ?? 0)), el("td", "num nw", d.thoi_gian_phut + " phút"), lich, oLuot(d), stt, act);
     tb.appendChild(tr);
   });
 }

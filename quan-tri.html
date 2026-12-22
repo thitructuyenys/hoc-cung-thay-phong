@@ -16,14 +16,14 @@
 <link rel="preconnect" href="https://qoigfrlxvkekimkkzydk.supabase.co" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm">
 <link rel="modulepreload" href="core/hctp.js?v=20261220a">
-<link rel="modulepreload" href="core/qt-nap.js?v=20261221d">
-<link rel="modulepreload" href="core/qt-khung.js?v=20261221d">
+<link rel="modulepreload" href="core/qt-nap.js?v=20261221e">
+<link rel="modulepreload" href="core/qt-khung.js?v=20261221e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem('hctp-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <!-- đợt C: giao diện quản trị tách theo phần; giữ đúng thứ tự cũ -->
-<link rel="stylesheet" href="core/qt.css?v=20261221d">
+<link rel="stylesheet" href="core/qt.css?v=20261221e">
 <link rel="stylesheet" href="mod/so-diem/qt.css?v=20261221c">
 <link rel="stylesheet" href="mod/chat/qt.css?v=20261221c">
 <link rel="stylesheet" href="core/qt-form.css?v=20261221c">
@@ -139,7 +139,7 @@ else if(g){g.hidden=false;if(b){b.disabled=true;b.setAttribute("data-cho","1");b
         <button class="btn alt sm" type="button" id="btnBulkBo">Bỏ chọn</button>
       </div>
       <div class="tblwrap"><table>
-        <thead><tr><th style="width:34px"><input type="checkbox" id="chkAll" aria-label="Chọn tất cả đề đang hiện"></th><th>Tên đề</th><th>Môn · Lớp</th><th class="num">Số câu</th><th class="num">Thời gian</th><th>Lịch mở</th><th class="num">Bài làm</th><th>Trạng thái</th><th></th></tr></thead>
+        <thead><tr><th style="width:34px"><input type="checkbox" id="chkAll" aria-label="Chọn tất cả đề đang hiện"></th><th>Tên đề</th><th>Môn · Lớp</th><th class="num">Số câu</th><th class="num">Thời gian</th><th>Lịch mở</th><th class="num" title="Tổng lượt làm, số em đang làm, số bài đã nộp">Lượt làm</th><th>Trạng thái</th><th></th></tr></thead>
         <tbody id="deBody"></tbody>
       </table></div>
       <p class="msg" id="listMsg"></p>
@@ -506,11 +506,11 @@ else if(g){g.hidden=false;if(b){b.disabled=true;b.setAttribute("data-cho","1");b
 <script src="thu-vien/parser.js?v=20261221b" defer></script>
 <script src="thu-vien/hien-thi.js?v=20261221b" defer></script>
 <script src="thu-vien/xh.js?v=20261221b" defer></script>
-<script src="core/tro-ly.js?v=20261221d" defer></script>
+<script src="core/tro-ly.js?v=20261221e" defer></script>
 <script src="mod/trang-chu/tc-chung.js?v=20261221b" defer></script>
 <script src="nen_anh.js?v=18" defer></script>
 <script src="online.js?v=20261221c" defer></script>
 <script src="chat18_core.js?v=18" defer></script>
-<script type="module" src="core/qt-nap.js?v=20261221d"></script>
+<script type="module" src="core/qt-nap.js?v=20261221e"></script>
 </body>
 </html>
