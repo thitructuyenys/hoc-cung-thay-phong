@@ -6,6 +6,9 @@
    - Ô "Đưa các câu này vào ngân hàng" trong khung xem trước khi tải đề lên; câu được đưa vào sau khi thầy bấm Lưu đề
      (nghe sự kiện "hctp:da-luu-de" do phần soạn đề phát).
    - Cần cột ngan_hang.bai (sql mig22). Chưa chạy mig22 thì trang vẫn chạy như cũ, chỉ ẩn phần "bài".
+   Đợt H2 (22/12, thầy Phong: "chưa thấy cho gắn bài nếu quên, giờ không lẻ tìm từng câu gắn từng bài"; chọn "Làm cả hai"):
+   lọc theo nguồn (lần nhập, đề gốc, câu chưa gắn bài) rồi gắn cả nhóm; menu ⋯ / chuột phải ở cây; "🏷 Gắn bài tự động"
+   (mục lục bài + từ khóa, câu cùng một lần nhập xếp chung một bài, thầy duyệt rồi gắn). Mục lục lưu ở cau_hinh "nh_muc_luc".
    Lỗi trong tệp này chỉ làm hỏng phần này; các tab khác vẫn chạy. */
 const H = (window.HCTP = window.HCTP || {});
 const QT = H.qt || (H.qt = {});
@@ -15,6 +18,86 @@ const ss = (a, b) => String(a).localeCompare(String(b), "vi", { numeric: true, s
 const sach = (s) => String(s == null ? "" : s).replace(/\s+/g, " ").trim();
 const khoaCau = (loai, nd) => loai + "|" + QT.HT.vanBan(nd || "").trim();
 const choiDuoc = (c) => ["tn", "ds", "tln"].includes(c.loai);
+/* ===GB-ENGINE=== (gắn bài tự động: mục lục + chấm điểm từ khóa + gộp theo lần nhập; không dùng dịch vụ ngoài) */
+const GB_MAU = {
+  tin_hoc: `# Lớp 10
+Máy tính và xã hội tri thức | Bài 1. Thông tin và xử lí thông tin | thông tin, dữ liệu, xử lí thông tin, đơn vị lưu trữ, byte, bit, KB, MB, GB, TB, vật mang tin
+| Bài 2. Vai trò của thiết bị thông minh và tin học đối với xã hội | thiết bị thông minh, cách mạng công nghiệp, Internet vạn vật, IoT, xã hội tri thức, lịch vạn niên, tự động
+| Bài 3. Một số kiểu dữ liệu và dữ liệu văn bản | kiểu dữ liệu, mã hoá, ASCII, Unicode, bảng mã, dữ liệu văn bản, TCVN3
+| Bài 4. Hệ nhị phân và dữ liệu số nguyên | hệ nhị phân, nhị phân, thập phân, đổi cơ số, cơ số, số nguyên, hệ đếm, cộng nhị phân
+| Bài 5. Dữ liệu lôgic | lôgic, logic, mệnh đề, AND, OR, NOT, XOR, phép toán lôgic, bảng chân trị, đại số lôgic, Boole
+| Bài 6. Dữ liệu âm thanh và hình ảnh | âm thanh, hình ảnh, số hoá, lấy mẫu, tần số, độ sâu màu, điểm ảnh, pixel, RGB, độ phân giải, ảnh bitmap, MP3, WAV
+| Bài 7. Thực hành sử dụng thiết bị số thông dụng | điện thoại, máy tính bảng, PDA, nút Home, Android, màn hình chính, thiết bị số, Overview, cảm ứng
+Mạng máy tính và Internet | Bài 8. Mạng máy tính trong cuộc sống hiện đại | mạng máy tính, LAN, WAN, Hub, Switch, bộ định tuyến, router, điện toán đám mây, đám mây, Google Drive, mạng cục bộ, mạng diện rộng
+| Bài 9. An toàn trên không gian mạng | an toàn, phần mềm độc hại, virus, Trojan, sâu máy tính, worm, mã độc, lừa đảo, bắt nạt, thông tin cá nhân, mật khẩu, tường lửa, diệt virus
+| Bài 10. Thực hành khai thác tài nguyên trên Internet | Google Translate, phần mềm dịch, dịch, tài nguyên, tìm kiếm, igiaoduc, ngôn ngữ nguồn, ngôn ngữ đích, máy tìm kiếm
+Đạo đức, pháp luật và văn hoá trong môi trường số | Bài 11. Ứng xử trên môi trường số. Nghĩa vụ tôn trọng bản quyền | đạo đức, pháp luật, văn hoá, bản quyền, phần mềm lậu, tin giả, tin bịa, ứng xử, hành vi, môi trường số, sở hữu trí tuệ, chuẩn mực
+Ứng dụng tin học | Bài 12. Phần mềm thiết kế đồ hoạ | đồ hoạ vectơ, đồ hoạ điểm ảnh, vectơ, Inkscape, ngôi sao, Corners, công cụ vẽ, loại đồ hoạ
+| Bài 13. Bổ sung các đối tượng đồ hoạ | Intersection, phép giao, phép hợp, Union, Difference, phép hiệu, ghép đối tượng, màu tô, màu vẽ, thuộc tính W, Fill, Stroke
+| Bài 14. Làm việc với đối tượng đường và văn bản | đối tượng đường, điểm neo, đường cong, Bezier, văn bản theo đường, đặt văn bản, độ cong
+| Bài 15. Hoàn thiện hình ảnh đồ hoạ | tờ rơi, Export, PNG, xuất ảnh, bong bóng hội thoại, nét đứt, dây cờ, vẽ nền, hoàn thiện
+Giải quyết vấn đề với sự trợ giúp của máy tính | Bài 16. Ngôn ngữ lập trình bậc cao và Python | ngôn ngữ lập trình bậc cao, ngôn ngữ máy, Python, Guido, chương trình dịch, thông dịch, biên dịch, exit(), chế độ gõ lệnh
+| Bài 17. Biến và lệnh gán | biến, lệnh gán, đặt tên biến, tên biến, phần dư, phép chia lấy dư, vùng nhớ
+| Bài 18. Các lệnh vào ra đơn giản | input, nhập dữ liệu, chuyển đổi kiểu, int(, float(, str(, lệnh vào ra, bàn phím
+| Bài 19. Câu lệnh rẽ nhánh if | if, else, rẽ nhánh, điều kiện, biểu thức lôgic, True, False, cấu trúc lệnh if
+| Bài 20. Câu lệnh lặp for | for, range, số lần biết trước, lệnh for, vòng lặp for
+| Bài 21. Câu lệnh lặp while | while, số lần chưa biết, cấu trúc lập trình, lệnh while, vòng lặp while
+| Bài 22. Kiểu dữ liệu danh sách | kiểu dữ liệu danh sách, list, chỉ số, len, append, del, duyệt danh sách, khởi tạo, phần tử đầu tiên, phần tử cuối
+| Bài 23. Một số lệnh làm việc với dữ liệu danh sách | clear, remove, insert, toán tử in, reverse, xoá toàn bộ, chèn, phần tử âm
+| Bài 24. Xâu kí tự | xâu kí tự, xâu con, thay đổi xâu, kí tự, duyệt xâu, ch in
+| Bài 25. Một số lệnh làm việc với xâu kí tự | find, split, join, upper, lower, replace, dấu cách, tách
+| Bài 26. Hàm trong Python | hàm, def, return, định nghĩa hàm, hàm có sẵn, hàm tự định nghĩa
+| Bài 27. Tham số của hàm | tham số, đối số, lời gọi hàm, gọi hàm, truyền giá trị
+| Bài 28. Phạm vi của biến | phạm vi, biến cục bộ, biến toàn cục, global, bên trong hàm, ngoài hàm
+| Bài 29. Nhận biết lỗi chương trình | lỗi, ngoại lệ, SyntaxError, NameError, TypeError, ValueError, IndexError, ZeroDivisionError, lỗi cú pháp, mã lỗi
+| Bài 30. Kiểm thử và gỡ lỗi chương trình | kiểm thử, gỡ lỗi, bộ test, vùng biên, lỗi không tường minh, giá trị trung gian, debug
+| Bài 31. Thực hành viết chương trình đơn giản | phương trình bậc hai, delta, thừa số nguyên tố, số nguyên tố, chương trình hoàn chỉnh
+| Bài 32. Ôn tập lập trình Python | ôn tập, ngày hợp lệ, năm nhuận, hành tinh, nhiệm vụ thực hành
+Hướng nghiệp với tin học | Bài 33. Nghề thiết kế đồ hoạ máy tính | nghề, thiết kế đồ hoạ, nhà thiết kế, ngành, tốt nghiệp, việc làm, kĩ năng
+| Bài 34. Nghề phát triển phần mềm | phát triển phần mềm, lập trình viên, kiểm thử viên, sản xuất phần mềm, công đoạn, phân tích yêu cầu, thiết kế hệ thống, bảo trì
+# Lớp 12
+Máy tính và xã hội tri thức | Bài 1. Làm quen với Trí tuệ nhân tạo | trí tuệ nhân tạo, AI, học máy, nhận dạng, xe tự lái, đặc trưng của AI, AI hẹp, AI tổng quát
+| Bài 2. Trí tuệ nhân tạo trong khoa học và đời sống | ứng dụng AI, nguy cơ, cảnh báo, y tế, trợ lí ảo, đời sống`
+};
+const gbBo = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+const gbCd = (s) => gbBo(s).replace(/^\s*chu de\s*([0-9]+|[a-z])\s*[.:\-)]?\s*/, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+const GB_NGUNG = new Set("cua va voi cac mot trong tren cho nhung khi bai lam thuc hanh doi".split(" "));
+/* Đọc mục lục: mỗi dòng "Chủ đề | Bài | từ khóa, từ khóa"; chủ đề để trống = như dòng trên; "# Lớp 10" chia theo lớp. */
+function gbDoc(text) { const ds = []; let khoi = null, cd = "";
+  String(text || "").split(/\r?\n/).forEach((dong, i) => { const t = dong.trim(); if (!t) return;
+    const h = t.match(/^#\s*(?:l[oớ]p|kh[oố]i)?\s*(10|11|12|chung)\b/i); if (h) { khoi = h[1].toLowerCase(); return; } if (t[0] === "#") return;
+    const p = t.split("|").map((x) => x.trim()); if (p.length < 2) { if (p[0]) ds.push({ loi: "Dòng " + (i + 1) + " thiếu dấu | giữa chủ đề và bài" }); return; }
+    if (p[0]) cd = p[0]; const bai = p[1]; if (!bai) return;
+    const kw = (p[2] || "").split(/[,;]/).map((x) => gbBo(x).trim()).filter(Boolean);
+    const tw = gbBo(bai).replace(/^bai\s*\d+\s*[.:]?/, "").split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !GB_NGUNG.has(w));
+    ds.push({ khoi, cd, bai, cdk: gbCd(cd), kw, tw }); });
+  return ds; }
+const gbCo = (txt, kw) => /^[a-z0-9 ]+$/.test(kw) ? new RegExp("(^|[^a-z0-9])" + kw.replace(/ /g, "\\s+") + "($|[^a-z0-9])").test(txt) : txt.includes(kw);
+/* caus: [{id, khoi, chu_de, txt (đã gbBo), nhom}] ; ml: kết quả gbDoc. Trả Map id -> {i (chỉ số bài trong ml hoặc -1), conf: cao|vua|thap|0, lan (gộp theo lần nhập)} */
+function gbGoiY(caus, ml, kho) { const kq = new Map(), bai = ml.filter((b) => !b.loi);
+  // từ khóa càng hiếm trong ngân hàng thì càng đáng tin (đếm trên cả kho câu)
+  const nen = (kho && kho.length ? kho : caus.map((c) => c.txt)), N = nen.length, df = new Map();
+  bai.forEach((b) => b.kw.forEach((k) => { if (!df.has(k)) df.set(k, nen.filter((t) => gbCo(t, k)).length); }));
+  const nang = (k) => Math.min(2, Math.max(0.25, Math.log((N + 1) / ((df.get(k) || 0) + 1)) / 2.5));
+  caus.forEach((c) => { const cck = gbCd(c.chu_de);
+    let ung = bai.map((b, i) => i).filter((i) => !bai[i].khoi || !c.khoi || c.khoi === "chung" || bai[i].khoi === "chung" || bai[i].khoi === String(c.khoi));
+    if (cck) { const cung = ung.filter((i) => bai[i].cdk && (bai[i].cdk.includes(cck) || cck.includes(bai[i].cdk))); if (cung.length) ung = cung; }
+    let tot = -1, d1 = 0, d2 = 0;
+    ung.forEach((i) => { const b = bai[i]; let d = 0;
+      b.kw.forEach((k) => { if (gbCo(c.txt, k)) d += (1 + (k.includes(" ") ? 1 : 0)) * nang(k); });
+      b.tw.forEach((w) => { if (gbCo(c.txt, w)) d += 0.3; });
+      if (d > d1) { d2 = d1; d1 = d; tot = i; } else if (d > d2) d2 = d; });
+    const conf = d1 < 0.5 ? "0" : d1 >= 2.5 && d1 >= 1.5 * d2 ? "cao" : d1 >= 1.5 && d1 > 1.15 * d2 ? "vua" : "thap";
+    kq.set(c.id, { i: conf === "0" ? -1 : ml.indexOf(bai[tot]), conf, lan: false }); });
+  // gộp theo lần nhập: một tệp nhập thường là một bài
+  const nhom = new Map(); caus.forEach((c) => { if (!c.nhom) return; if (!nhom.has(c.nhom)) nhom.set(c.nhom, []); nhom.get(c.nhom).push(c); });
+  nhom.forEach((arr) => { if (arr.length < 5) return; const phieu = new Map();
+    arr.forEach((c) => { const g = kq.get(c.id); if (g.i >= 0) phieu.set(g.i, (phieu.get(g.i) || 0) + (g.conf === "cao" ? 2 : g.conf === "vua" ? 1 : 0.5)); });
+    const xep = [...phieu.entries()].sort((a, b) => b[1] - a[1]); if (!xep.length) return;
+    const [i1, p1] = xep[0], p2 = xep[1] ? xep[1][1] : 0;
+    if (p1 >= Math.max(3, arr.length * 0.3) && p1 >= 1.5 * p2) arr.forEach((c) => kq.set(c.id, { i: i1, conf: "cao", lan: true })); });
+  return kq; }
+/* ===/GB-ENGINE=== */
 const NH = { bank: [], dung: new Map(), sel: new Set(), coBai: true, coTroChoi: true,
   khoi: localStorage.getItem("hctp_nh_khoi") || "tat", cd: null, bai: null, mo: new Set(), vuaLuu: null };
 
@@ -37,7 +120,28 @@ const NH = { bank: [], dung: new Map(), sel: new Set(), coBai: true, coTroChoi: 
 .m-nh-vao .fm-than{padding:12px 14px}
 .m-nh-vao label.nh-bat{display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer}
 .m-nh-vao label.nh-bat input{width:18px;height:18px;accent-color:var(--brand)}
-@media (max-width:900px){.m-nh .nh-cay{flex-direction:column}.m-nh .nh-cd-n{width:100%}}
+.m-nh .nh-node{display:flex;gap:4px;align-items:stretch;min-width:0}
+.m-nh .nh-node>.nh-cd{flex:1 1 auto;min-width:0}
+.m-nh .nh-them{flex:0 0 auto;width:30px;border:1px solid var(--line);background:var(--surface,#fff);border-radius:10px;cursor:pointer;font:inherit;font-weight:700;color:var(--muted);padding:0}
+.m-nh .nh-them:hover,.m-nh .nh-them:focus-visible{color:var(--brand);border-color:var(--brand)}
+.m-nh .nh-nhac{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:1px dashed var(--brand);background:var(--soft);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+.m-nh .nh-nhac>span{flex:1 1 220px;font-weight:600}
+.m-nh select.nh-nguon{max-width:340px}
+.m-nh select.nh-nguon.on{border-color:var(--brand);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 25%,transparent)}
+.gb-ml{width:100%;min-height:230px;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre;overflow:auto;resize:vertical}
+.gb-tom{font-weight:600;margin:0 0 6px}
+.gb-hang{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:6px 0}
+.gb-ds{display:flex;flex-direction:column;gap:6px;max-height:min(52vh,520px);overflow:auto;padding-right:4px;margin-top:6px}
+.gb-nh{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface,#fff)}
+.gb-nh-hd,.gb-cau{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) auto;gap:8px;align-items:center}
+.gb-nh-hd b{display:block}
+.gb-nh-hd small,.gb-cau small{display:block;color:var(--muted);font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gb-cau{padding:6px 0;border-top:1px dashed var(--line);font-size:.88rem}
+.gb-cau>span{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.gb-xem{margin-top:4px}
+.gb-nh select,.gb-cau select{width:100%;min-width:0}
+@media (max-width:699px){.gb-nh-hd,.gb-cau{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.m-nh .nh-cay{flex-direction:column}.m-nh .nh-cd-n{width:100%}.m-nh .nh-cay>.nh-cd,.m-nh .nh-cd-n>.nh-cd,.m-nh .nh-bai-ds>.nh-cd{flex:0 0 auto}}
 @media (max-width:699px){.m-nh .an-dt{display:none}.m-nh .nh-loc .inp{flex:1 1 140px}.m-nh .head .row .btn{flex:1 1 auto}.m-nh .fm-seg{display:flex;width:100%}.m-nh .fm-seg button{flex:1 1 auto;padding:7px 8px}}
 `; document.head.appendChild(s); })();
 
@@ -71,15 +175,17 @@ function dungKhung() {
   const nut = QT.el("div", "row");
   V.btnImp = QT.btn("⬆ Nhập câu hỏi theo bài", "btn alt", () => nhapNganHang()); V.btnNew = QT.btn("+ Thêm câu", "btn orange", () => suaBank(null));
   V.btnDe = QT.btn("📑 Lấy câu từ nhiều đề", "btn alt", () => layTuNhieuDe()); V.btnDe.title = "Tích nhiều đề đã có, đưa hết câu vào ngân hàng một lần";
-  nut.append(V.btnDe, V.btnImp, V.btnNew); head.append(tt, nut); sec.appendChild(head);
+  V.btnTD = QT.btn("🏷 Gắn bài tự động", "btn", () => ganBaiTuDong()); V.btnTD.title = "Máy gợi ý bài cho các câu chưa gắn bài theo mục lục; thầy cô duyệt rồi gắn một lần";
+  nut.append(V.btnTD, V.btnDe, V.btnImp, V.btnNew); head.append(tt, nut); sec.appendChild(head);
   V.khoi = QT.el("div", "fm-seg nh-khoi"); V.khoi.setAttribute("role", "group"); V.khoi.setAttribute("aria-label", "Chọn khối lớp"); sec.appendChild(V.khoi);
   const loc = QT.el("div", "row nh-loc");
   V.tim = QT.el("input", "inp"); V.tim.type = "search"; V.tim.placeholder = "Tìm nội dung..."; V.tim.setAttribute("aria-label", "Tìm câu");
   V.mon = QT.el("select", "inp"); V.mon.setAttribute("aria-label", "Lọc môn");
   V.loai = QT.el("select", "inp"); V.loai.setAttribute("aria-label", "Lọc loại câu"); V.loai.appendChild(new Option("Mọi loại câu", "")); Object.entries(QT.LOAI).forEach(([k, v]) => V.loai.appendChild(new Option(v, k)));
   V.muc = QT.el("select", "inp"); V.muc.setAttribute("aria-label", "Lọc mức độ"); V.muc.appendChild(new Option("Mọi mức độ", "")); Object.entries(QT.MUC).forEach(([k, v]) => V.muc.appendChild(new Option(v, k)));
-  loc.append(V.tim, V.mon, V.loai, V.muc); sec.appendChild(loc);
-  [V.mon, V.loai, V.muc].forEach((x) => x.addEventListener("change", ve)); V.tim.addEventListener("input", ve);
+  V.nguon = QT.el("select", "inp nh-nguon"); V.nguon.setAttribute("aria-label", "Lọc theo nguồn câu: lần nhập, đề gốc"); V.nguon.title = "Lọc câu theo lần nhập (mỗi lần tải một tệp) hoặc theo đề có câu đó, rồi gắn bài cả nhóm";
+  loc.append(V.tim, V.mon, V.loai, V.muc, V.nguon); sec.appendChild(loc);
+  [V.mon, V.loai, V.muc, V.nguon].forEach((x) => x.addEventListener("change", ve)); V.tim.addEventListener("input", ve);
   V.kpi = QT.el("div", "kpis"); sec.appendChild(V.kpi);
   const wrap = QT.el("div", "nh-wrap"); V.cay = QT.el("aside", "nh-cay"); V.cay.setAttribute("aria-label", "Chủ đề và bài");
   const main = QT.el("div", "nh-main"); V.chon = QT.el("div", "row nh-bar"); V.chon.hidden = true;
@@ -87,7 +193,8 @@ function dungKhung() {
   V.all = QT.el("input"); V.all.type = "checkbox"; V.all.setAttribute("aria-label", "Chọn tất cả câu đang lọc"); const t0 = QT.el("th"); t0.appendChild(V.all); tr.appendChild(t0);
   [["Loại"], ["Mức độ"], ["Chủ đề · Bài"], ["Nội dung"], ["Đã dùng", "an-dt"], ["Môn · Lớp", "an-dt"], [""]].forEach(([t, c]) => tr.appendChild(QT.el("th", c || "", t)));
   th.appendChild(tr); V.body = QT.el("tbody"); tb.append(th, V.body); tw.appendChild(tb); V.msg = QT.el("p", "msg");
-  main.append(V.chon, tw, V.msg); wrap.append(V.cay, main); sec.appendChild(wrap);
+  V.nhac = QT.el("div", "nh-nhac"); V.nhac.hidden = true; V.nhac.setAttribute("role", "status");
+  main.append(V.nhac, V.chon, tw, V.msg); wrap.append(V.cay, main); sec.appendChild(wrap);
   return true;
 }
 function napMon() { const v = V.mon.value; V.mon.innerHTML = ""; V.mon.appendChild(new Option("Mọi môn", ""));
@@ -107,37 +214,72 @@ async function openBank() {
   napMon(); ve();
 }
 const theoKhoi = (c) => NH.khoi === "tat" || (c.khoi || "chung") === NH.khoi;
+/* ---------- nguồn câu: lần nhập (mỗi lần tải một tệp), đề gốc, câu chưa gắn bài ---------- */
+const lanNhap = (c) => { const t = Date.parse(c.created_at); return isNaN(t) ? "" : new Date(Math.floor(t / 1000) * 1000).toISOString(); };
+const tgNgan = (iso) => { const d = new Date(iso); return d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" }) + " " + d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }); };
+function coNguon(c, v) { if (!v) return true; if (v === "x:chua") return !c.bai;
+  if (v.startsWith("n:")) return lanNhap(c) === v.slice(2); if (v.startsWith("d:")) return (NH.dung.get(c.id) || []).some((r) => String(r.de_id) === v.slice(2)); return true; }
+function napNguon() { const s = V.nguon; if (!s) return; const v = s.value; s.innerHTML = ""; s.appendChild(new Option("Mọi nguồn", ""));
+  const kho = NH.bank.filter(theoKhoi);
+  if (NH.coBai) { const n = kho.filter((c) => !c.bai).length; if (n) s.appendChild(new Option("🏷 Câu chưa gắn bài (" + n + ")", "x:chua")); }
+  const lan = new Map(); kho.forEach((c) => { const k = lanNhap(c); if (!k) return; if (!lan.has(k)) lan.set(k, []); lan.get(k).push(c); });
+  const gl = QT.el("optgroup"); gl.label = "Theo lần nhập (mỗi lần tải một tệp)";
+  [...lan.entries()].filter(([, a]) => a.length >= 2).sort((a, b) => (a[0] < b[0] ? 1 : -1)).forEach(([k, a]) => { const chua = a.filter((c) => !c.bai).length, bs = [...new Set(a.map((c) => c.bai).filter(Boolean))];
+    gl.appendChild(new Option("Lần nhập " + tgNgan(k) + " · " + a.length + " câu" + (NH.coBai ? (chua === a.length ? " · chưa gắn bài" : bs.length === 1 && !chua ? " · " + bs[0] : chua ? " · " + chua + " câu chưa gắn" : "") : ""), "n:" + k)); });
+  if (gl.children.length) s.appendChild(gl);
+  const de = new Map(); kho.forEach((c) => (NH.dung.get(c.id) || []).forEach((r) => { if (!de.has(r.de_id)) de.set(r.de_id, { t: r.tieu_de || "(đề chưa có tên)", n: 0 }); de.get(r.de_id).n++; }));
+  const gd = QT.el("optgroup"); gd.label = "Theo đề gốc (câu có trong đề)";
+  [...de.entries()].sort((a, b) => ss(a[1].t, b[1].t)).forEach(([id, x]) => gd.appendChild(new Option("Từ đề: " + x.t + " · " + x.n + " câu", "d:" + id)));
+  if (gd.children.length) s.appendChild(gd);
+  s.value = [...s.options].some((o) => o.value === v) ? v : ""; s.classList.toggle("on", !!s.value); }
+const caCd = (k) => NH.bank.filter((c) => theoKhoi(c) && (c.chu_de || "") === k);
+const caBai = (k, b) => caCd(k).filter((c) => (c.bai || "") === b);
+const ganNhom = (a) => { NH.sel.clear(); a.forEach((c) => NH.sel.add(c.id)); veChon(); chuyenBai(); };
 function locChung(c) { const kw = QT.D.boDau(V.tim.value);
-  return (!V.mon.value || c.mon === V.mon.value) && (!V.loai.value || c.loai === V.loai.value) && (!V.muc.value || c.muc_do === V.muc.value) && (!kw || QT.D.boDau(QT.HT.vanBan(c.noi_dung)).includes(kw)); }
+  return (!V.mon.value || c.mon === V.mon.value) && (!V.loai.value || c.loai === V.loai.value) && (!V.muc.value || c.muc_do === V.muc.value) && (!kw || QT.D.boDau(QT.HT.vanBan(c.noi_dung)).includes(kw)) && coNguon(c, V.nguon ? V.nguon.value : ""); }
 function locBank(boQuaCay) { return NH.bank.filter((c) => theoKhoi(c) && locChung(c) && (boQuaCay || NH.cd == null || ((c.chu_de || "") === NH.cd && (NH.bai == null || (c.bai || "") === NH.bai)))); }
-function ve() { veKhoi(); veCay(); veBang(); }
+function ve() { napNguon(); veKhoi(); veCay(); veBang(); }
 function veKhoi() { V.khoi.innerHTML = "";
   const dem = (k) => NH.bank.filter((c) => (k === "tat" || (c.khoi || "chung") === k) && locChung(c)).length;
   [...KHOI, ["tat", "Tất cả"]].forEach(([k, t]) => { const b = QT.el("button", "", t); b.type = "button"; b.append(QT.el("b", "", String(dem(k)))); b.setAttribute("aria-pressed", String(NH.khoi === k));
     b.addEventListener("click", () => { NH.khoi = k; localStorage.setItem("hctp_nh_khoi", k); NH.cd = NH.bai = null; ve(); }); V.khoi.appendChild(b); }); }
 const mucTom = (arr) => Object.entries(QT.MUC_NGAN).map(([k, v]) => [v, arr.filter((c) => c.muc_do === k).length]).filter(([, n]) => n).map(([v, n]) => v + " " + n).join(" · ");
-function nutCay(ten, arr, on, fn, mo) { const b = QT.btn("", "nh-cd" + (on ? " on" : "")); const t = QT.el("b", ""); if (mo != null) t.appendChild(QT.el("span", "mo", mo ? "▾ " : "▸ ")); t.append(ten); t.title = ten;
+function nutCay(ten, arr, on, fn, mo, menu) { const b = QT.btn("", "nh-cd" + (on ? " on" : "")); const t = QT.el("b", ""); if (mo != null) t.appendChild(QT.el("span", "mo", mo ? "▾ " : "▸ ")); t.append(ten); t.title = ten;
   b.append(t, QT.el("span", "n", String(arr.length)), QT.el("small", "", mucTom(arr) || "trống"));
   const ntc = arr.filter((c) => c.cho_tro_choi).length; if (ntc) { b.title = ntc + " câu dùng cho trò chơi"; b.querySelector("small").append(" · 🎮 " + ntc); }
-  b.addEventListener("click", fn); return b; }
+  b.addEventListener("click", fn); if (!menu) return b;
+  const w = QT.el("div", "nh-node"), m = QT.btn("⋯", "nh-them", () => QT.moMenu(m, menu()), "Thao tác với “" + ten + "”: đổi tên, gắn bài, chọn hết"); m.setAttribute("aria-haspopup", "menu");
+  b.addEventListener("contextmenu", (e) => { e.preventDefault(); e.stopPropagation(); const x = e.clientX, y = e.clientY; QT.moMenu({ getBoundingClientRect: () => ({ left: x, right: x + 220, top: y, bottom: y }), focus() {} }, menu()); });
+  w.append(b, m); return w; }
+function menuCd(k) { const a = caCd(k), chua = NH.coBai ? a.filter((c) => !c.bai) : [], it = [];
+  if (k) it.push(["✎ Đổi tên chủ đề", () => { NH.cd = k; NH.bai = null; doiTen("chu_de", k); }]);
+  if (chua.length) it.push(["🏷 Gắn bài cho " + chua.length + " câu chưa gắn", () => ganNhom(chua)], ["🤖 Gợi ý bài tự động (" + chua.length + " câu)", () => ganBaiTuDong({ chi: chua })]);
+  it.push([(NH.coBai ? "📁 Chuyển cả chủ đề (" : "📁 Chuyển cả chủ đề sang lớp khác (") + a.length + " câu)", () => ganNhom(a)], ["☑ Chọn hết " + a.length + " câu", () => { a.forEach((c) => NH.sel.add(c.id)); NH.cd = k; NH.bai = null; NH.mo.add(k); ve(); }]); return it; }
+function menuBai(k, b) { const a = caBai(k, b), it = [];
+  if (b) it.push(["✎ Đổi tên bài", () => { NH.cd = k; NH.bai = b; doiTen("bai", b); }]);
+  it.push([b ? "🏷 Chuyển các câu sang bài khác (" + a.length + ")" : "🏷 Gắn bài cho tất cả " + a.length + " câu", () => ganNhom(a)]);
+  if (!b) it.push(["🤖 Gợi ý bài tự động (" + a.length + " câu)", () => ganBaiTuDong({ chi: a })]);
+  it.push(["☑ Chọn hết " + a.length + " câu", () => { a.forEach((c) => NH.sel.add(c.id)); NH.cd = k; NH.bai = b; ve(); }]); return it; }
 function veCay() { const cay = V.cay; cay.innerHTML = ""; const ds = locBank(true), nhom = new Map();
   ds.forEach((c) => { const k = c.chu_de || ""; if (!nhom.has(k)) nhom.set(k, []); nhom.get(k).push(c); });
   cay.appendChild(QT.el("div", "nh-cay-t", "📁 " + (NH.khoi === "tat" ? "Mọi lớp" : tenKhoi(NH.khoi)) + (NH.coBai ? ": chủ đề → bài" : ": chủ đề")));
   cay.appendChild(nutCay("Tất cả", ds, NH.cd == null, () => { NH.cd = NH.bai = null; ve(); }));
   const keys = [...nhom.keys()].sort((a, b) => (!a) - (!b) || ss(a, b));
   keys.forEach((k) => { const arr = nhom.get(k), wrap = QT.el("div", "nh-cd-n"), mo = NH.mo.has(k) || NH.cd === k;
-    wrap.appendChild(nutCay(k || "Chưa có chủ đề", arr, NH.cd === k && NH.bai == null, () => { if (NH.cd === k && NH.bai == null && NH.mo.has(k)) NH.mo.delete(k); else NH.mo.add(k); NH.cd = k; NH.bai = null; ve(); }, NH.coBai ? mo : null));
+    wrap.appendChild(nutCay(k || "Chưa có chủ đề", arr, NH.cd === k && NH.bai == null, () => { if (NH.cd === k && NH.bai == null && NH.mo.has(k)) NH.mo.delete(k); else NH.mo.add(k); NH.cd = k; NH.bai = null; ve(); }, NH.coBai ? mo : null, () => menuCd(k)));
     if (NH.coBai && mo) { const bd = QT.el("div", "nh-bai-ds"), nb = new Map();
       arr.forEach((c) => { const b = c.bai || ""; if (!nb.has(b)) nb.set(b, []); nb.get(b).push(c); });
-      [...nb.keys()].sort((a, b) => (!a) - (!b) || ss(a, b)).forEach((b) => bd.appendChild(nutCay(b || "Chưa gắn bài", nb.get(b), NH.cd === k && NH.bai === b, () => { NH.cd = k; NH.bai = b; ve(); })));
+      [...nb.keys()].sort((a, b) => (!a) - (!b) || ss(a, b)).forEach((b) => bd.appendChild(nutCay(b || "Chưa gắn bài", nb.get(b), NH.cd === k && NH.bai === b, () => { NH.cd = k; NH.bai = b; ve(); }, null, () => menuBai(k, b))));
       wrap.appendChild(bd); }
     cay.appendChild(wrap); });
   if (NH.cd != null) veHanhDong(cay, nhom.get(NH.cd) || []);
 }
 function veHanhDong(cay, arrCd) { const r = QT.el("div", "nh-cay-act"); const cd = NH.cd, bai = NH.bai;
   const arr = bai == null ? arrCd : arrCd.filter((c) => (c.bai || "") === bai);
-  if (bai != null && bai !== "") r.appendChild(QT.btn("✎ Đổi tên bài", "btn alt sm", () => doiTen("bai", bai, arr)));
-  if (cd !== "" && bai == null) r.appendChild(QT.btn("✎ Đổi tên chủ đề", "btn alt sm", () => doiTen("chu_de", cd, arrCd)));
+  if (NH.coBai && bai === "" && arr.length) { const a = caBai(cd, ""); r.append(QT.btn("🏷 Gắn bài cho tất cả " + a.length + " câu", "btn sm", () => ganNhom(a)), QT.btn("🤖 Gợi ý bài tự động", "btn alt sm", () => ganBaiTuDong({ chi: a }))); }
+  if (NH.coBai && bai == null) { const chua = caCd(cd).filter((c) => !c.bai); if (chua.length) r.appendChild(QT.btn("🏷 Gắn bài cho " + chua.length + " câu chưa gắn", "btn sm", () => ganNhom(chua))); }
+  if (bai != null && bai !== "") r.appendChild(QT.btn("✎ Đổi tên bài", "btn alt sm", () => doiTen("bai", bai)));
+  if (cd !== "" && bai == null) r.appendChild(QT.btn("✎ Đổi tên chủ đề", "btn alt sm", () => doiTen("chu_de", cd)));
   if (arr.length) r.appendChild(QT.btn(bai ? "📝 Tạo đề từ bài này" : "📝 Tạo đề từ chủ đề này", "btn sm", () => taoDe(arr)));
   if (NH.coTroChoi) { const tc = arr.filter(choiDuoc), het = tc.length && tc.every((c) => c.cho_tro_choi);
     if (tc.length) r.appendChild(QT.btn(het ? "🎮 Tắt trò chơi cho " + (bai != null ? "bài" : "chủ đề") + " này" : "🎮 Cho trò chơi dùng " + (bai != null ? "bài" : "chủ đề") + " này", "btn alt sm", async () => { if (await datTroChoi(arr, !het)) ve(); })); }
@@ -148,7 +290,7 @@ function veBang() {
   [[NH.khoi === "tat" ? "Câu trong ngân hàng" : "Câu " + tenKhoi(NH.khoi).toLowerCase(), tk.length], ...Object.entries(QT.LOAI_NGAN).map(([lo, t]) => [t, tk.filter((c) => c.loai === lo).length]),
     ...(NH.coBai ? [["Chưa gắn bài", tk.filter((c) => !c.bai).length]] : []), ...(NH.coTroChoi ? [["Dùng cho trò chơi", tk.filter((c) => c.cho_tro_choi).length]] : []), ["Đang lọc", list.length]]
     .forEach(([a, b]) => { const c = QT.el("div", "card kpi"); c.style.marginTop = "0"; c.append(QT.el("b", "", String(b)), QT.el("span", "", a)); V.kpi.appendChild(c); });
-  veChon(); const tb = V.body; tb.innerHTML = "";
+  veNhac(list); veChon(); const tb = V.body; tb.innerHTML = "";
   V.all.checked = list.length > 0 && list.slice(0, 400).every((c) => NH.sel.has(c.id)); V.all.onchange = () => { list.slice(0, 400).forEach((c) => (V.all.checked ? NH.sel.add(c.id) : NH.sel.delete(c.id))); veBang(); };
   if (!list.length) return QT.emptyRow(tb, 8, NH.bank.length ? "Không có câu nào khớp bộ lọc." + (NH.khoi !== "tat" ? " Thầy cô bấm “Tất cả” ở hàng khối để xem mọi lớp." : "") : "Ngân hàng đang trống. Thầy cô bấm “⬆ Nhập câu hỏi theo bài” để nhập file Word/Excel, bấm “+ Thêm câu”, hoặc khi tải đề lên thì tích ô “Đưa các câu này vào ngân hàng”.");
   list.slice(0, 400).forEach((c) => { const tr = QT.el("tr"); tr.dataset.id = c.id; if (NH.vuaLuu === c.id) tr.classList.add("vua-luu");
@@ -161,14 +303,24 @@ function veBang() {
     const cbai = QT.el("td", "nh-tb"); cbai.append(QT.el("b", "", NH.coBai ? c.bai || "Chưa gắn bài" : c.chu_de || "")); if (NH.coBai && c.chu_de) cbai.append(QT.el("small", "", c.chu_de)); if (NH.coBai && !c.bai) cbai.firstChild.style.color = "var(--muted)";
     const act = QT.el("td"); const r = QT.el("div", "row"); r.style.flexWrap = "nowrap";
     r.append(QT.btn("Sửa", "btn alt sm", () => suaBank(c)), QT.btn("Xóa", "btn danger sm", () => xoaCau([c])));
+    tr._acts = [["✏️ Sửa câu", () => suaBank(c)], ...(NH.coBai ? [["🏷 Gắn chủ đề · bài cho câu này", () => ganNhom([c])]] : []), ["🗑 Xóa câu", () => xoaCau([c])]];
     act.appendChild(r);
     tr.append(ck, QT.el("td", "", QT.LOAI_NGAN[c.loai] || c.loai), QT.el("td", "", QT.MUC_NGAN[c.muc_do] || ""), cbai, nd, dt, QT.el("td", "hint an-dt", (QT.MON[c.mon] || c.mon) + " · " + tenKhoi(c.khoi || "chung")), act); tb.appendChild(tr); });
   if (list.length > 400) QT.msg(V.msg, "Đang hiện 400/" + list.length + " câu. Thầy cô chọn chủ đề, bài hoặc lọc thêm để thấy câu khác.", true);
   if (NH.vuaLuu != null) { const e = tb.querySelector('tr[data-id="' + NH.vuaLuu + '"]'); NH.vuaLuu = null; if (e) QT.xongLuu("", { cuon: e }); }
 }
+function veNhac(list) { const b = V.nhac; if (!b) return; b.innerHTML = ""; b.hidden = true; if (!NH.coBai) return;
+  const v = V.nguon.value;
+  if (v && list.length) { b.hidden = false; const ten = V.nguon.options[V.nguon.selectedIndex].text.replace(/^🏷 /, "");
+    b.append(QT.el("span", "", "Đang xem " + list.length + " câu: " + ten + "."), QT.btn("🏷 Gắn chủ đề · bài cho " + list.length + " câu", "btn sm", () => ganNhom(list)),
+      QT.btn("🤖 Gợi ý bài", "btn alt sm", () => ganBaiTuDong({ chi: list })), QT.btn("✕ Bỏ lọc nguồn", "btn alt sm", () => { V.nguon.value = ""; ve(); })); return; }
+  const chua = NH.bank.filter((c) => theoKhoi(c) && !c.bai).length;
+  if (chua && !v) { b.hidden = false; b.append(QT.el("span", "", "🏷 " + chua + " câu" + (NH.khoi !== "tat" ? " " + tenKhoi(NH.khoi).toLowerCase() : "") + " chưa gắn bài."),
+    QT.btn("🤖 Gắn bài tự động", "btn sm", () => ganBaiTuDong()), QT.btn("Xem các câu này", "btn alt sm", () => { V.nguon.value = "x:chua"; NH.cd = NH.bai = null; ve(); })); } }
 function veChon() { const bar = V.chon; bar.hidden = !NH.sel.size; bar.innerHTML = ""; if (!NH.sel.size) return;
   const ds = () => NH.bank.filter((c) => NH.sel.has(c.id));
-  bar.append(QT.el("b", "", "Đã chọn " + NH.sel.size + " câu"), QT.btn(NH.coBai ? "📁 Chuyển lớp · chủ đề · bài" : "📁 Chuyển lớp · chủ đề", "btn alt sm", chuyenBai), QT.btn("🎚 Đổi mức độ", "btn alt sm", doiMucDo),
+  bar.append(QT.el("b", "", "Đã chọn " + NH.sel.size + " câu"), QT.btn(NH.coBai ? "🏷 Gắn chủ đề · bài" : "📁 Chuyển lớp · chủ đề", "btn sm", chuyenBai, NH.coBai ? "Gắn hoặc đổi lớp, chủ đề, bài cho các câu đã chọn" : ""),
+    ...(NH.coBai ? [QT.btn("🤖 Gợi ý bài", "btn alt sm", () => ganBaiTuDong({ chi: ds() }))] : []), QT.btn("🎚 Đổi mức độ", "btn alt sm", doiMucDo),
     ...(NH.coTroChoi ? [QT.btn("🎮 Cho trò chơi dùng", "btn alt sm", async () => { if (await datTroChoi(ds(), true)) ve(); }), QT.btn("Tắt trò chơi", "btn alt sm", async () => { if (await datTroChoi(ds(), false)) ve(); })] : []),
     QT.btn("🗑 Xóa các câu đã chọn", "btn danger sm", () => xoaCau(ds())), QT.btn("Bỏ chọn", "btn alt sm", () => { NH.sel.clear(); veBang(); })); }
 
@@ -184,11 +336,11 @@ async function datTroChoi(ds, bat) {
 async function chuyenBai() {
   const ds = NH.bank.filter((c) => NH.sel.has(c.id)), c0 = ds[0] || {}, cung = (k) => ds.every((c) => (c[k] || "") === (c0[k] || ""));
   const loi = QT.el("p", "msg"), k = boKCB({ khoi: cung("khoi") ? c0.khoi : NH.khoi !== "tat" ? NH.khoi : "10", chu_de: cung("chu_de") ? c0.chu_de : "", bai: cung("bai") ? c0.bai : "", mon: () => (cung("mon") ? c0.mon : "") });
-  const box = khungFm("Chuyển " + ds.length + " câu sang lớp, chủ đề" + (NH.coBai ? ", bài" : ""), "📁", luoi(k.o)); box.appendChild(QT.el("p", "fm-nguon", "Để trống chủ đề hoặc bài là bỏ chủ đề hoặc bài của các câu này.")); box.appendChild(loi);
-  const ok = await QT.dialog("Chuyển câu hỏi", box, [{ t: "Thôi", v: 0, cls: "alt" }, { t: "Chuyển", v: 1 }]); if (!ok) return;
+  const box = khungFm((NH.coBai ? "Gắn " : "Chuyển ") + ds.length + " câu vào lớp, chủ đề" + (NH.coBai ? ", bài" : ""), NH.coBai ? "🏷" : "📁", luoi(k.o)); box.appendChild(QT.el("p", "fm-nguon", "Gõ tên bài mới hoặc chọn bài đã có trong danh sách gợi ý. Để trống chủ đề hoặc bài là bỏ chủ đề hoặc bài của các câu này.")); box.appendChild(loi);
+  const ok = await QT.dialog(NH.coBai ? "Gắn chủ đề, bài" : "Chuyển câu hỏi", box, [{ t: "Thôi", v: 0, cls: "alt" }, { t: NH.coBai ? "Gắn cho " + ds.length + " câu" : "Chuyển", v: 1 }]); if (!ok) return;
   const p = k.lay(); if (!NH.coBai) delete p.bai;
   if (await capNhat(ds.map((c) => c.id), p)) { NH.sel.clear(); NH.khoi = p.khoi; localStorage.setItem("hctp_nh_khoi", p.khoi); NH.cd = p.chu_de || ""; NH.bai = NH.coBai ? p.bai || "" : null; NH.mo.add(NH.cd);
-    ve(); QT.toast("Đã chuyển " + ds.length + " câu sang " + tenKhoi(p.khoi) + (p.bai ? " · " + p.bai : p.chu_de ? " · " + p.chu_de : "")); }
+    if (V.nguon) V.nguon.value = ""; ve(); QT.toast((NH.coBai ? "Đã gắn " : "Đã chuyển ") + ds.length + " câu vào " + tenKhoi(p.khoi) + (p.bai ? " · " + p.bai : p.chu_de ? " · " + p.chu_de : "")); }
 }
 async function doiMucDo() {
   const s = QT.el("select", "inp"); Object.entries(QT.MUC).forEach(([k, v]) => s.appendChild(new Option(v, k)));
@@ -199,13 +351,88 @@ async function xoaCau(ds) {
   const ok = await QT.dialog("Xóa " + ds.length + " câu khỏi ngân hàng?", "Câu đã đưa vào các đề vẫn giữ nguyên trong đề" + (dung ? " (" + dung + " câu trong số này đã dùng ở đề)" : "") + ". Không khôi phục được.", [{ t: "Thôi", v: 0, cls: "alt" }, { t: "Xóa " + ds.length + " câu", v: 1, cls: "danger" }]); if (!ok) return;
   const ids = ds.map((c) => c.id); for (let i = 0; i < ids.length; i += 200) { const { error } = await QT.sb.from("ngan_hang").delete().in("id", ids.slice(i, i + 200)); if (error) return QT.toast(QT.viErr(error)); }
   const set = new Set(ids); NH.bank = NH.bank.filter((c) => !set.has(c.id)); ids.forEach((id) => NH.sel.delete(id)); QT.donHinh(ds.flatMap((c) => c.hinh || [])); ve(); QT.toast("Đã xóa " + ds.length + " câu"); }
-async function doiTen(cot, cu, arr) {
+async function doiTen(cot, cu) { const arr = cot === "bai" ? caBai(NH.cd || "", cu) : caCd(cu);
   const i = QT.el("input", "inp"); i.value = cu; i.maxLength = cot === "bai" ? 200 : 120;
   const ten = cot === "bai" ? "bài" : "chủ đề";
   const box = khungFm("Đổi tên " + ten + " “" + cu + "”", "✎", luoi(oFm("Tên mới", i, true))); box.appendChild(QT.el("p", "fm-nguon", arr.length + " câu" + (NH.khoi !== "tat" ? " của " + tenKhoi(NH.khoi) : "") + ". Gõ trùng tên " + ten + " khác thì hai " + ten + " gộp làm một."));
   const ok = await QT.dialog("Đổi tên " + ten, box, [{ t: "Thôi", v: 0, cls: "alt" }, { t: "Đổi tên", v: 1 }]); if (!ok) return;
   const moi = sach(i.value); if (!moi || moi === cu) return;
   if (await capNhat(arr.map((c) => c.id), { [cot]: moi })) { if (cot === "bai") NH.bai = moi; else { NH.cd = moi; NH.mo.add(moi); } ve(); QT.toast("Đã đổi tên " + ten + " thành “" + moi + "”"); } }
+/* ---------- gắn bài tự động (đợt H2) ---------- */
+const ML_KEY = "nh_muc_luc", ML_MAY = "hctp_nh_muc_luc";
+const mlMay = () => { try { return JSON.parse(localStorage.getItem(ML_MAY) || "{}") || {}; } catch { return {}; } };
+async function mlServer() { try { const r = await QT.sb.from("cau_hinh").select("v").eq("k", ML_KEY).maybeSingle(); return r.data && r.data.v && typeof r.data.v === "object" ? r.data.v : {}; } catch { return {}; } }
+async function docMucLuc() { return Object.assign({}, await mlServer(), mlMay()); }
+async function luuMucLuc(mon, text) { const may = mlMay();
+  if (QT.laQT) { const cu = await mlServer(); cu[mon] = text; const { error } = await QT.sb.from("cau_hinh").upsert({ k: ML_KEY, v: cu, cap_nhat: new Date().toISOString() });
+    if (!error) { delete may[mon]; localStorage.setItem(ML_MAY, JSON.stringify(may)); return true; } }
+  may[mon] = text; localStorage.setItem(ML_MAY, JSON.stringify(may)); return false; }
+const gbTxt = (c) => gbBo([c.noi_dung, c.pa_a, c.pa_b, c.pa_c, c.pa_d].map((x) => QT.HT.vanBan(x || "")).join(" "));
+const tomCau = (c, n) => { const t = QT.HT.vanBan(c.noi_dung || "").replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n) + "…" : t; };
+async function ganBaiTuDong(o) { o = o || {};
+  if (!NH.coBai) return QT.toast("Máy chủ chưa có cột bài nên chưa gắn bài được.");
+  let pham = o.chi ? o.chi.slice() : NH.bank.filter((c) => theoKhoi(c) && !c.bai && (!V.mon.value || c.mon === V.mon.value));
+  if (!pham.length) return QT.dialog("Không còn câu nào chưa gắn bài", NH.khoi !== "tat" ? "Mọi câu của " + tenKhoi(NH.khoi) + " đã có bài. Bấm “Tất cả” ở hàng khối để xem các lớp khác." : "Mọi câu trong ngân hàng đã có bài.", [{ t: "Đã hiểu", v: 0 }]);
+  const demMon = new Map(); pham.forEach((c) => demMon.set(c.mon, (demMon.get(c.mon) || 0) + 1));
+  const da = await docMucLuc();
+  /* bước 1: mục lục */
+  const sm = QT.el("select", "inp"); [...demMon.entries()].sort((a, b) => b[1] - a[1]).forEach(([m, n]) => sm.appendChild(new Option((QT.MON[m] || m || "Chưa có môn") + " (" + n + " câu)", m)));
+  const ta = QT.el("textarea", "inp gb-ml"); ta.spellcheck = false; ta.rows = 12; ta.placeholder = "Chủ đề A | Bài 1. Tên bài | từ khóa, từ khóa\n| Bài 2. Tên bài | từ khóa, từ khóa";
+  const datTa = () => { ta.value = da[sm.value] || GB_MAU[sm.value] || ""; }; datTa(); sm.addEventListener("change", datTa);
+  const luu = QT.el("input"); luu.type = "checkbox"; luu.checked = true; const ll = QT.el("label", "nh-bat"); ll.append(luu, " Lưu mục lục này cho lần sau" + (QT.laQT ? "" : " (lưu trên máy này)"));
+  const nutMau = QT.btn("↺ Dùng mục lục gợi ý", "btn alt sm", () => { if (GB_MAU[sm.value]) ta.value = GB_MAU[sm.value]; else QT.toast("Chưa có mục lục gợi ý cho môn này. Thầy cô dán mục lục sách vào khung rồi thêm vài từ khóa cho mỗi bài."); });
+  const loi = QT.el("p", "msg"), than = QT.el("div", "fm-than"), hang = QT.el("div", "gb-hang"); hang.append(nutMau, ll);
+  than.append(QT.el("p", "gb-tom", "Gợi ý bài cho " + pham.length + " câu" + (o.chi ? " đã chọn" : " chưa gắn bài" + (NH.khoi !== "tat" ? " của " + tenKhoi(NH.khoi) : "")) + "."),
+    QT.el("p", "fm-nguon", "Mỗi dòng một bài: Chủ đề | Tên bài | vài từ khóa cách nhau dấu phẩy. Chủ đề để trống thì lấy như dòng trên. Dòng “# Lớp 10” để chia theo lớp. Máy so nội dung từng câu với từ khóa; các câu nhập cùng một lần (cùng một tệp) được xếp chung một bài."),
+    hang, loi);
+  const box = khungFm("Gắn bài tự động · bước 1/2: mục lục bài", "🏷", luoi(oFm("Môn", sm), oFm("Mục lục bài", ta, true))); box.appendChild(than);
+  let ml = [];
+  const ok1 = await QT.dialog("Gắn bài tự động", box, [{ t: "Thôi", v: 0, cls: "alt", esc: 1 }, { t: "Xem gợi ý →", v: 1, check: () => { ml = gbDoc(ta.value); const l = ml.filter((x) => x.loi);
+    if (l.length) { QT.msg(loi, l.slice(0, 3).map((x) => x.loi).join("; ") + "."); return false; } if (!ml.length) { QT.msg(loi, "Mục lục chưa có bài nào. Thầy cô bấm “↺ Dùng mục lục gợi ý” hoặc dán mục lục vào khung."); return false; } return true; } }], true);
+  if (!ok1) return;
+  const mon = sm.value; pham = pham.filter((c) => c.mon === mon);
+  if (luu.checked && ta.value !== (da[mon] || "")) { const sv = await luuMucLuc(mon, ta.value); QT.toast(sv ? "Đã lưu mục lục cho lần sau" : "Đã lưu mục lục trên máy này"); }
+  /* bước 2: gợi ý và duyệt */
+  const caus = pham.map((c) => ({ id: c.id, khoi: c.khoi, chu_de: c.chu_de, txt: gbTxt(c), nhom: lanNhap(c) }));
+  const kq = gbGoiY(caus, ml, NH.bank.filter((c) => c.mon === mon).map(gbTxt));
+  const theoId = new Map(pham.map((c) => [c.id, c])), gt = new Map(), sua = new Set();
+  pham.forEach((c) => { const g = kq.get(c.id); gt.set(c.id, g.i >= 0 ? String(g.i) : ""); });
+  const mau = QT.el("select", "inp"); mau.appendChild(new Option("— Bỏ qua, chưa gắn —", ""));
+  const nhomMl = new Map(); ml.forEach((b, i) => { const k = (b.khoi ? "Lớp " + b.khoi + " · " : "") + b.cd; if (!nhomMl.has(k)) nhomMl.set(k, []); nhomMl.get(k).push(i); });
+  nhomMl.forEach((ds, k) => { const g = QT.el("optgroup"); g.label = k || "Chưa có chủ đề"; ds.forEach((i) => g.appendChild(new Option(ml[i].bai, String(i)))); mau.appendChild(g); });
+  const PILL = { cao: ["pill g", "Chắc"], vua: ["pill o", "Khá chắc"], thap: ["pill r", "Chưa chắc"], 0: ["pill m", "Không đoán được"] };
+  const pill = (conf, lan) => { const p = PILL[conf] || PILL[0]; const e = QT.el("span", p[0], lan ? "Chắc (cùng lần nhập)" : p[1]); return e; };
+  const tom = QT.el("p", "gb-tom"), ds = QT.el("div", "gb-ds"); let btnHet = null;
+  const dem = () => { let co = 0, cao = 0; pham.forEach((c) => { if (gt.get(c.id)) { co++; if (kq.get(c.id).conf === "cao" || sua.has(c.id)) cao++; } });
+    tom.textContent = "Em gợi ý được bài cho " + co + "/" + pham.length + " câu, trong đó " + cao + " câu chắc. Thầy cô xem lại, đổi bài ở ô chọn nếu sai, rồi bấm Đồng ý.";
+    if (btnHet) btnHet.textContent = "Đồng ý, gắn " + co + " câu"; return { co, cao }; };
+  const dongCau = (c) => { const r = QT.el("div", "gb-cau"), t = QT.el("span", "", tomCau(c, 140)); if (c.chu_de) { const sm2 = QT.el("small", "", c.chu_de); const w = QT.el("div"); w.append(t, sm2); r.appendChild(w); } else r.appendChild(t);
+    const s = mau.cloneNode(true); s.setAttribute("aria-label", "Bài cho câu: " + tomCau(c, 60)); s.value = gt.get(c.id); s.addEventListener("change", () => { gt.set(c.id, s.value); sua.add(c.id); dem(); }); r._s = s;
+    const g = kq.get(c.id); r.append(s, pill(g.conf, g.lan)); return r; };
+  const lanMap = new Map(), le = []; pham.forEach((c) => { const g = kq.get(c.id); if (g.lan) { const k = lanNhap(c); if (!lanMap.has(k)) lanMap.set(k, []); lanMap.get(k).push(c); } else le.push(c); });
+  [...lanMap.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)).forEach(([k, arr]) => { const kh = QT.el("div", "gb-nh"), hd = QT.el("div", "gb-nh-hd"), tt = QT.el("div");
+    tt.append(QT.el("b", "", "Lần nhập " + tgNgan(k) + " · " + arr.length + " câu"), QT.el("small", "", tomCau(arr[0], 90)));
+    const s = mau.cloneNode(true); s.setAttribute("aria-label", "Bài cho cả " + arr.length + " câu của lần nhập " + tgNgan(k)); s.value = gt.get(arr[0].id);
+    const than2 = QT.el("div"); than2.hidden = true; let dung = false;
+    s.addEventListener("change", () => { arr.forEach((c) => { gt.set(c.id, s.value); sua.add(c.id); }); than2.querySelectorAll("select").forEach((x) => (x.value = s.value)); dem(); });
+    hd.append(tt, s, pill("cao", true));
+    const xem = QT.btn("Xem " + arr.length + " câu ▾", "btn alt sm gb-xem", () => { if (!dung) { arr.forEach((c) => than2.appendChild(dongCau(c))); dung = true; } than2.hidden = !than2.hidden; xem.textContent = (than2.hidden ? "Xem " : "Ẩn ") + arr.length + " câu " + (than2.hidden ? "▾" : "▴"); });
+    kh.append(hd, xem, than2); ds.appendChild(kh); });
+  if (le.length) { const kh = QT.el("div", "gb-nh"); kh.appendChild(QT.el("b", "", (lanMap.size ? "Câu lẻ, máy đoán từng câu" : "Từng câu") + " · " + le.length + " câu"));
+    le.forEach((c) => kh.appendChild(dongCau(c))); ds.appendChild(kh); }
+  const doiCd = QT.el("input"); doiCd.type = "checkbox"; const lc = QT.el("label", "nh-bat"); lc.append(doiCd, " Đổi luôn chủ đề của câu theo mục lục (câu chưa có chủ đề thì luôn lấy theo mục lục)");
+  const box2 = khungFm("Gắn bài tự động · bước 2/2: xem lại gợi ý", "🏷"), than3 = QT.el("div", "fm-than"); than3.append(tom, lc, ds); box2.appendChild(than3);
+  const p2 = QT.dialog("Gắn bài tự động", box2, [{ t: "Thôi", v: 0, cls: "alt", esc: 1 }, { t: "Chỉ gắn câu chắc", v: 2, cls: "alt" }, { t: "Đồng ý, gắn", v: 1 }], true);
+  btnHet = QT.$("#dlgBtns")?.lastChild || null; const tk = dem(); const kieu = await p2; if (!kieu) return;
+  const lay = pham.filter((c) => gt.get(c.id) && (kieu === 1 || kq.get(c.id).conf === "cao" || sua.has(c.id)));
+  if (!lay.length) return QT.toast("Chưa có câu nào được chọn bài.");
+  const nhom = new Map(); lay.forEach((c) => { const i = +gt.get(c.id), b = ml[i], dc = doiCd.checked || !c.chu_de; const k = i + "|" + (dc ? 1 : 0); if (!nhom.has(k)) nhom.set(k, { p: dc ? { bai: b.bai, chu_de: b.cd || c.chu_de || null } : { bai: b.bai }, ids: [] }); nhom.get(k).ids.push(c.id); });
+  QT.msg(V.msg, "Đang gắn bài cho " + lay.length + " câu...", true); let xong = 0;
+  for (const g of nhom.values()) { if (!(await capNhat(g.ids, g.p))) break; xong += g.ids.length; }
+  NH.sel.clear(); if (V.nguon) V.nguon.value = ""; NH.cd = NH.bai = null; ve();
+  const soBai = new Set(lay.slice(0, xong).map((c) => gt.get(c.id))).size;
+  await QT.dialog("Đã gắn bài", "Đã gắn bài cho " + xong + " câu vào " + soBai + " bài." + (pham.length - xong > 0 ? " " + (pham.length - xong) + " câu chưa gắn, vẫn ở mục “Chưa gắn bài” để thầy cô gắn sau." : "") + " Thầy cô xem lại ở cột trái: mỗi chủ đề đã chia theo bài.", [{ t: "Xong", v: 0 }]);
+  void tk; void theoId; }
 function taoDe(arr) { const c = arr[0] || {};
   sessionStorage.setItem("hctp_boc_cd", NH.cd || ""); sessionStorage.setItem("hctp_boc_bai", NH.bai == null ? "" : NH.bai); sessionStorage.setItem("hctp_boc_khoi", c.khoi || ""); sessionStorage.setItem("hctp_boc_mon", c.mon || ""); sessionStorage.setItem("hctp_boc_co", "1");
   location.hash = "new"; }
@@ -478,9 +705,15 @@ try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.
     { t: "Ngân hàng câu hỏi chia theo khối và bài", go: "bank",
       k: "ngan hang cau hoi theo khoi lop 10 lop 11 lop 12 chung tach khoi tieu de bai ten bai chu de bai cay thu muc loc theo bai cau nay cua bai nao xem cau theo lop",
       b: "Mở “Ngân hàng câu hỏi”:\n• Hàng nút trên cùng: Lớp 10, Lớp 11, Lớp 12, Chung, Tất cả. Bấm một khối để chỉ xem câu của khối đó (số bên cạnh là số câu).\n• Cột trái: chủ đề, bấm chủ đề để mở ra các bài bên trong (▸/▾). Bấm một bài để xem câu của bài đó. Câu chưa gắn bài nằm ở “Chưa gắn bài”.\n• Cột “Chủ đề · Bài” trong bảng cho biết câu thuộc bài nào.\n• Chọn một bài rồi bấm “✎ Đổi tên bài”, “📝 Tạo đề từ bài này” hoặc “🎮 Cho trò chơi dùng bài này”." },
+    { t: "Gắn bài cho nhiều câu một lần (quên gắn bài khi nhập)", go: "bank",
+      k: "gan bai hang loat quen gan bai chua gan bai gan bai cho tat ca gan nhieu cau mot lan khong le tim tung cau gan bai tu dong goi y bai muc luc lan nhap de goc nguon cau",
+      b: "Mở “Ngân hàng câu hỏi”, có 3 cách, không phải gắn từng câu:\n1. 🏷 Gắn bài tự động (nút trên cùng hoặc trên dải “… câu chưa gắn bài”): bước 1 xem mục lục bài (Chủ đề | Tên bài | từ khóa; có sẵn mục lục gợi ý Tin học 10, 12; sửa hoặc dán mục lục khác được, máy nhớ cho lần sau). Bước 2 máy gợi ý bài cho từng câu; các câu nhập cùng một lần (cùng một tệp) được xếp chung một bài. Thầy cô đổi bài ở ô chọn nếu sai rồi bấm “Đồng ý, gắn” (hoặc “Chỉ gắn câu chắc”).\n2. Theo nguồn: ô “Mọi nguồn” cạnh ô lọc mức độ, chọn “Lần nhập …” (mỗi lần tải một tệp) hoặc “Từ đề …”, rồi bấm “🏷 Gắn chủ đề · bài cho N câu”.\n3. Ở cột trái, bấm “Chưa gắn bài” rồi “🏷 Gắn bài cho tất cả”, hoặc bấm ⋯ (hay chuột phải) cạnh chủ đề, bài để gắn, đổi tên, chọn hết.\nGắn xong hộp tự đóng và báo số câu đã gắn." },
+    { t: "Đổi tên chủ đề hoặc bài trong ngân hàng", go: "bank",
+      k: "doi ten chu de doi ten bai sua ten bai sua ten chu de gop bai gop chu de quen ten bai go sai ten bai",
+      b: "Ở cột trái của “Ngân hàng câu hỏi”, bấm ⋯ cạnh chủ đề hoặc bài (hoặc chuột phải vào nó) > “✎ Đổi tên chủ đề” / “✎ Đổi tên bài”, gõ tên mới, bấm “Đổi tên”. Mọi câu của chủ đề, bài đó (trong khối đang xem) đổi theo. Gõ trùng tên một bài khác thì hai bài gộp làm một." },
     { t: "Gắn bài cho câu hỏi, chuyển câu sang lớp hoặc bài khác", go: "bank",
       k: "gan bai cho cau hoi doi bai chuyen bai chuyen lop chuyen khoi chuyen chu de sua tieu de bai cau chua gan bai nhieu cau cung luc",
-      b: "• Một câu: bấm “Sửa”, chọn Lớp (khối), gõ hoặc chọn Chủ đề và Tiêu đề bài, rồi bấm “Lưu câu”. Lưu xong hộp tự đóng, câu vừa lưu được tô sáng trong bảng.\n• Nhiều câu: tích ô đầu dòng các câu, bấm “📁 Chuyển lớp · chủ đề · bài”, chọn nơi mới rồi bấm “Chuyển”. Để trống bài là bỏ bài của các câu đó.\n• Đổi tên cả một bài: bấm bài ở cột trái rồi bấm “✎ Đổi tên bài”. Gõ trùng tên bài khác thì hai bài gộp làm một." },
+      b: "• Một câu: bấm “Sửa”, chọn Lớp (khối), gõ hoặc chọn Chủ đề và Tiêu đề bài, rồi bấm “Lưu câu”. Lưu xong hộp tự đóng, câu vừa lưu được tô sáng trong bảng.\n• Nhiều câu: tích ô đầu dòng các câu, bấm “🏷 Gắn chủ đề · bài”, chọn lớp, chủ đề, bài rồi bấm “Gắn cho N câu”. Để trống bài là bỏ bài của các câu đó. Muốn chọn cả nhóm: lọc “Mọi nguồn” theo lần nhập hoặc theo đề, hoặc bấm ⋯ cạnh chủ đề > “☑ Chọn hết”.\n• Đổi tên cả một bài: bấm ⋯ cạnh bài ở cột trái (hoặc chuột phải) > “✎ Đổi tên bài”. Gõ trùng tên bài khác thì hai bài gộp làm một." },
     { t: "Nhập câu hỏi vào ngân hàng theo bài (Word, Excel)", go: "bank",
       k: "nhap cau hoi vao ngan hang theo bai nhap file word excel csv vao ngan hang file mau excel cot bai tai len ngan hang dan chu",
       b: "Ở “Ngân hàng câu hỏi” bấm “⬆ Nhập câu hỏi theo bài”:\n1. Chọn Lớp (khối), gõ hoặc chọn Chủ đề và Tiêu đề bài, chọn môn.\n2. Tải file Word (.docx) hoặc Excel/CSV (kéo thả được), hoặc bấm “Dán chữ”.\n3. Xem số câu đọc được rồi bấm “Thêm vào ngân hàng”. Câu đã có trong ngân hàng được bỏ qua.\nFile Excel có thể có cột “Chủ đề” và cột “Bài” riêng cho từng câu: bấm “Tải file Excel mẫu (có cột Bài)” để lấy mẫu." },

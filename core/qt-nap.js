@@ -33,7 +33,7 @@ const MAC_DINH = [
   "id": "ngan-hang",
   "ten": "Ngân hàng câu hỏi theo khối, chủ đề, bài",
   "tep": "mod/ngan-hang/qt.js",
-  "v": "20261222g"
+  "v": "20261222h2"
  },
  {
   "id": "nguoi-dung",

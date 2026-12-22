@@ -1,5 +1,5 @@
 {
-  "ban": "20261222h",
+  "ban": "20261222h2",
   "ghi_chu": "Số phiên bản từng tệp module. Sửa một module: tải tệp đó + tệp này (đổi số). 'tat': tắt khẩn cấp module lỗi. 'quan_tri': các phần của trang quản trị, nạp theo thứ tự.",
   "module": {
     "dich-vu": {
@@ -82,7 +82,7 @@
       "id": "ngan-hang",
       "ten": "Ngân hàng câu hỏi theo khối, chủ đề, bài",
       "tep": "mod/ngan-hang/qt.js",
-      "v": "20261222g"
+      "v": "20261222h2"
     },
     {
       "id": "nguoi-dung",
