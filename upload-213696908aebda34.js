@@ -1,0 +1,196 @@
+/* mod/lop-hoc/tro-giup.js — vai trò "HS trợ giúp" (23/12/2026). Module quản trị riêng, lỗi ở đây không làm hỏng phần khác.
+   HS trợ giúp = học sinh được giáo viên/quản trị cấp quyền (bảng tro_giup, SQL mig26). Em vẫn là học sinh, thêm quyền:
+   - vào trang quản trị, chỉ thấy: Danh sách đề (đề luyện tập của em), Soạn đề (giống trang soạn đề của thầy cô), Ngân hàng câu hỏi (câu của em);
+   - đề em soạn luôn là ĐỀ LUYỆN TẬP và ở trạng thái CHỜ DUYỆT; thầy cô đã cấp quyền (hoặc quản trị) xem lại rồi bật "Công khai" để mở cho học sinh;
+   - không xem đề thi / câu hỏi của thầy cô, không xem điểm của học sinh khác (máy chủ chặn, không chỉ ẩn trên giao diện).
+   Phần cho thầy cô: thẻ "⭐ Học sinh trợ giúp" trong mục Lớp học & học sinh → 🏫 Lớp học (cấp quyền, bỏ quyền, xem số đề chờ duyệt).
+   Cần core/qt-khung.js đã vá (cổng đăng nhập cho HS trợ giúp, QT.laTG). */
+const QT = (window.HCTP = window.HCTP || {}).qt || (window.HCTP.qt = {});
+const TG = { ds: null, hs: [], lop: [], loi: "", chon: new Set(), dangTai: null };
+const tgChuaCo = (e) => /does not exist|schema cache|not find|PGRST20[0-9]|42P01|42883/i.test((e && (e.message || e.code)) || "");
+const TG_CHUA = "Máy chủ chưa có chức năng HS trợ giúp. Thầy duyệt thẻ Supabase (mig26) là dùng được.";
+const tgSo = (a, b) => String(a || "").localeCompare(String(b || ""), "vi", { numeric: true });
+const tgDN = (e) => { e = String(e || ""); return e.endsWith("@hs.hoccungthayphong.local") ? e.slice(0, -26) : e; };
+const laTG = () => !!(QT.laTG || document.body.classList.contains("la-tg"));
+
+/* ---------- giao diện chung ---------- */
+(function tgCss() {
+  if (document.getElementById("tgCss")) return;
+  const s = document.createElement("style"); s.id = "tgCss";
+  s.textContent = [
+    /* HS trợ giúp: chỉ 3 nút Danh sách đề, Soạn đề mới, Ngân hàng */
+    'body.la-tg .side button[data-v]:not([data-v="list"]):not([data-v="new"]):not([data-v="bank"]){display:none!important}',
+    "body.la-tg #vHome,body.la-tg #lChatBtn,body.la-tg #gvChat,body.la-tg #tgFm{display:none!important}",
+    ".tg-bao{margin:0 0 12px;padding:10px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--accent,#e9801a) 40%,var(--line,#ddd));background:color-mix(in srgb,var(--accent,#e9801a) 9%,var(--surface,#fff));color:var(--ink,#14261c);font-size:.92rem;line-height:1.5}",
+    ".tg-bao b{color:var(--ink,#14261c)}",
+    "body:not(.la-tg) .tg-bao{display:none}",
+    "body.la-tg .tg-an{display:none!important}",
+    ".tg-sao{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:.78rem;font-weight:700;background:color-mix(in srgb,#f5b400 22%,var(--surface,#fff));color:var(--ink,#14261c);white-space:nowrap}",
+    "#tgFm .tg-ds-chon{max-height:340px}",
+    "#tgFm .fm-chan{gap:8px;flex-wrap:wrap}",
+    "#tgFm .tg-quyen{margin:0 0 10px;padding-left:20px;font-size:.9rem;line-height:1.6}",
+    "@media (max-width:699px){#tgFm .fm-chan .btn{flex:1 1 100%}#tgFm .tg-quyen{font-size:.86rem}}"
+  ].join("\n");
+  document.head.appendChild(s);
+})();
+function tgBao(sec, html) {
+  const s = QT.$(sec); if (!s || s.querySelector(":scope > .tg-bao")) return;
+  const d = document.createElement("div"); d.className = "tg-bao"; d.setAttribute("role", "note"); d.innerHTML = html;
+  const head = s.querySelector(":scope > .head"); if (head) head.after(d); else s.prepend(d);
+}
+
+/* ---------- 1) HS trợ giúp: khóa các ô của trang soạn đề ---------- */
+function tgKhoaSoan() {
+  if (!laTG()) return;
+  const cd = QT.$("#fCheDo");
+  if (cd) { [...cd.options].forEach((o) => { o.disabled = o.value !== "luyen_tap"; });
+    if (cd.value !== "luyen_tap") { cd.value = "luyen_tap"; cd.dispatchEvent(new Event("change", { bubbles: true })); }
+    cd.disabled = true; cd.title = "HS trợ giúp chỉ soạn đề luyện tập"; }
+  const ck = QT.$("#fCongKhai"); if (ck) { ck.checked = false; ck.disabled = true; ck.title = "Thầy cô duyệt rồi mới mở đề cho học sinh"; }
+  const sd = QT.$("#fSoDiemCot"); if (sd) { sd.value = ""; const o = sd.closest(".field, .fm-o"); if (o) o.classList.add("tg-an"); }
+  const mp = QT.$("#fMaPhong"); if (mp) { mp.value = ""; const o = mp.closest(".field, .fm-o"); if (o) o.classList.add("tg-an"); }
+}
+function tgGanHS() {
+  tgBao("#vList", "🧑‍🎓 <b>Em đang dùng quyền HS trợ giúp.</b> Danh sách chỉ có đề luyện tập em soạn. Đề mới lưu ở trạng thái <b>chờ duyệt</b>: thầy cô xem lại rồi mới mở cho các bạn luyện tập. Đề đã mở thì em không sửa được nữa, nhờ thầy cô tắt “Công khai” nếu cần sửa.");
+  tgBao("#vEdit", "🧑‍🎓 <b>Soạn đề luyện tập (HS trợ giúp).</b> Đề luôn là đề luyện tập và chờ thầy cô duyệt. Em soạn câu, nhập Word/Excel, lấy câu từ ngân hàng giống trang của thầy cô.");
+  tgBao("#vBank", "🧑‍🎓 <b>Ngân hàng câu hỏi (HS trợ giúp).</b> Em chỉ thấy và sửa câu em tải lên. Thầy cô đã cấp quyền cho em và quản trị xem được các câu này để dùng chung.");
+  tgKhoaSoan();
+}
+(function tgTheoDoi() {
+  const ed = QT.$("#vEdit");
+  if (ed && typeof MutationObserver === "function") new MutationObserver(() => { if (!ed.hidden && laTG()) { tgKhoaSoan(); setTimeout(tgKhoaSoan, 120); setTimeout(tgKhoaSoan, 450); } }).observe(ed, { attributes: true, attributeFilter: ["hidden"] });
+  /* trước khi bấm Lưu đề: khóa lại lần nữa (pha bắt, chạy trước nút) */
+  document.addEventListener("click", (e) => { if (laTG() && e.target && e.target.closest && e.target.closest("#btnSave")) tgKhoaSoan(); }, true);
+  if (typeof MutationObserver === "function") new MutationObserver(() => { if (laTG()) tgGanHS(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  if (laTG()) tgGanHS();
+})();
+
+/* ---------- 2) Thầy cô: cấp / bỏ quyền HS trợ giúp ---------- */
+function tgKhung() {
+  const host = QT.$("#hsLopHoc"); if (!host || QT.$("#tgFm")) return;
+  const fm = QT.el("div", "fm"); fm.id = "tgFm";
+  fm.innerHTML = '<div class="fm-hd"><span class="fm-ic" aria-hidden="true">⭐</span><h2>Học sinh trợ giúp</h2></div>' +
+    '<div class="fm-than"><ul class="tg-quyen">' +
+    "<li>HS trợ giúp vẫn là học sinh (vẫn ở lớp, vẫn làm bài, điểm vào sổ như các bạn).</li>" +
+    "<li>Được: vào trang quản trị để <b>soạn đề luyện tập</b> (giống trang soạn đề của thầy cô) và <b>tải câu lên ngân hàng</b>.</li>" +
+    "<li>Đề em soạn ở trạng thái <b>chờ duyệt</b>; thầy cô mở đề ở Danh sách đề (bật “Công khai”).</li>" +
+    "<li>Không được: xem đề thi, câu hỏi của thầy cô; xem điểm, bài làm của bạn khác.</li></ul>" +
+    '<div class="fm-luoi"><div class="fm-o"><label for="tgLop">Lớp</label><select class="inp" id="tgLop"><option value="">Chọn lớp...</option></select></div>' +
+    '<div class="fm-o"><label for="tgTim">Tìm tên hoặc tên đăng nhập</label><input class="inp" id="tgTim" type="search" placeholder="Gõ vài chữ của tên"></div></div>' +
+    '<div class="tblwrap fm-bang tg-ds-chon"><table><thead><tr><th class="ck"><input type="checkbox" id="tgHet" aria-label="Chọn tất cả học sinh đang hiện"></th><th class="num">STT</th><th>Họ và tên</th><th>Tên đăng nhập</th></tr></thead><tbody id="tgChon"></tbody></table></div>' +
+    '<div class="fm-chan"><button class="btn" type="button" id="tgCap" disabled>⭐ Cấp quyền HS trợ giúp</button><p class="hint" id="tgDem">Chọn lớp rồi tích các em cần cấp quyền.</p></div></div>' +
+    '<div class="fm-kq"><p class="fm-nguon" id="tgTong">Đang tải...</p><div class="tblwrap fm-bang"><table><thead><tr><th class="num">STT</th><th>Họ và tên</th><th>Lớp</th><th>Cấp bởi</th><th class="num">Đề luyện tập</th><th class="num">Câu ngân hàng</th><th><span class="sr">Thao tác</span></th></tr></thead><tbody id="tgBody"></tbody></table></div></div>';
+  host.appendChild(fm);
+  QT.$("#tgLop").addEventListener("change", () => { TG.chon.clear(); tgVeChon(); });
+  QT.$("#tgTim").addEventListener("input", tgVeChon);
+  QT.$("#tgHet").addEventListener("change", (e) => { tgLoc().forEach((h) => (e.target.checked ? TG.chon.add(h.id) : TG.chon.delete(h.id))); tgVeChon(); });
+  QT.$("#tgCap").addEventListener("click", tgCap);
+}
+async function tgTai() {
+  if (TG.dangTai) return TG.dangTai;
+  TG.dangTai = (async () => {
+    tgKhung(); if (!QT.$("#tgFm")) return; QT.$("#tgTong").textContent = "Đang tải...";
+    const [a, b, c] = await Promise.all([QT.sb.rpc("ds_tro_giup"), QT.sb.rpc("ds_hs_xep_lop", { p_lop: null }), QT.sb.from("lop_hoc").select("ten").order("ten")]);
+    if (a.error) { TG.ds = null; TG.loi = tgChuaCo(a.error) ? TG_CHUA : QT.viErr(a.error); } else { TG.ds = a.data || []; TG.loi = ""; }
+    TG.hs = b.error ? [] : (b.data || []).filter((x) => !x.vai_tro || x.vai_tro === "hoc_sinh");
+    TG.lop = [...new Set([...(c.error ? [] : (c.data || []).map((x) => x.ten)), ...TG.hs.map((h) => h.lop).filter(Boolean)])].sort(tgSo);
+    tgVeDs(); tgVeLop(); tgVeChon();
+  })().finally(() => { TG.dangTai = null; });
+  return TG.dangTai;
+}
+function tgVeDs() {
+  const tb = QT.$("#tgBody"); if (!tb) return; tb.innerHTML = "";
+  if (TG.loi) { QT.$("#tgTong").textContent = TG.loi; QT.emptyRow(tb, 7, "Chưa đọc được danh sách HS trợ giúp."); QT.$("#tgCap").disabled = true; return; }
+  const ds = (TG.ds || []).slice().sort((x, y) => tgSo(x.lop, y.lop) || tgSo(x.ho_ten, y.ho_ten));
+  const cho = ds.reduce((n, x) => n + (x.so_de_cho_duyet || 0), 0);
+  QT.$("#tgTong").textContent = ds.length ? ds.length + " HS trợ giúp" + (cho ? " · " + cho + " đề luyện tập đang chờ duyệt (xem ở Danh sách đề)" : "") : "Chưa có HS trợ giúp nào. Chọn lớp và tích các em ở trên để cấp quyền.";
+  if (!ds.length) return QT.emptyRow(tb, 7, "Chưa có HS trợ giúp nào.");
+  ds.forEach((x, i) => {
+    const tr = QT.el("tr"), ten = QT.el("td", "fm-ten", x.ho_ten || tgDN(x.email)); ten.appendChild(QT.el("span", "tg-sao", "⭐ Trợ giúp"));
+    ten.appendChild(QT.el("div", "hint", tgDN(x.email)));
+    const de = QT.el("td", "num", String(x.so_de || 0)); if (x.so_de_cho_duyet) { de.append(" "); const a = QT.el("a", "pill o", x.so_de_cho_duyet + " chờ duyệt"); a.href = "#list"; de.appendChild(a); }
+    const cuoi = QT.el("td", "fm-cuoi");
+    if (x.cua_toi) cuoi.appendChild(QT.btn("Bỏ quyền", "btn alt sm", () => tgBo(x), "Bỏ quyền HS trợ giúp của " + (x.ho_ten || tgDN(x.email))));
+    else cuoi.appendChild(QT.el("span", "hint", "Thầy cô khác cấp"));
+    tr.append(QT.el("td", "num", String(i + 1)), ten, QT.el("td", "", x.lop || "Khách"), QT.el("td", "hint", x.cap_boi_ten || "–"), de, QT.el("td", "num", String(x.so_cau_ngan_hang || 0)), cuoi);
+    tb.appendChild(tr);
+  });
+}
+function tgVeLop() {
+  const s = QT.$("#tgLop"); if (!s) return; const v = s.value; s.innerHTML = ""; s.appendChild(new Option("Chọn lớp...", ""));
+  const dem = new Map(); TG.hs.forEach((h) => { const l = h.lop || "__"; dem.set(l, (dem.get(l) || 0) + 1); });
+  TG.lop.forEach((l) => s.appendChild(new Option("Lớp " + l + " (" + (dem.get(l) || 0) + ")", l)));
+  if (dem.get("__")) s.appendChild(new Option("Chưa có lớp (" + dem.get("__") + ")", "__"));
+  if ([...s.options].some((o) => o.value === v)) s.value = v;
+}
+function tgLoc() {
+  const lop = QT.$("#tgLop")?.value || "", q = QT.D && QT.D.boDau ? QT.D.boDau((QT.$("#tgTim")?.value || "").trim()) : (QT.$("#tgTim")?.value || "").trim().toLowerCase();
+  if (!lop) return [];
+  const co = new Set((TG.ds || []).map((x) => x.hs_id));
+  const bd = (t) => (QT.D && QT.D.boDau ? QT.D.boDau(t) : String(t).toLowerCase());
+  return TG.hs.filter((h) => (h.lop || "__") === lop && !co.has(h.id) && (!q || bd((h.ho_ten || "") + " " + (h.email || "")).includes(q)))
+    .sort((a, b) => tgSo(a.ho_ten, b.ho_ten));
+}
+function tgVeChon() {
+  const tb = QT.$("#tgChon"); if (!tb) return; tb.innerHTML = ""; const rs = tgLoc(), het = QT.$("#tgHet");
+  [...TG.chon].forEach((id) => { if (!rs.some((h) => h.id === id)) TG.chon.delete(id); });
+  het.checked = rs.length > 0 && rs.every((h) => TG.chon.has(h.id)); het.indeterminate = !het.checked && rs.some((h) => TG.chon.has(h.id)); het.disabled = !rs.length;
+  if (!QT.$("#tgLop").value) QT.emptyRow(tb, 4, "Chọn lớp để thấy học sinh.");
+  else if (!rs.length) QT.emptyRow(tb, 4, "Không còn em nào để cấp quyền ở lớp này (các em đã là HS trợ giúp hoặc không khớp tìm kiếm).");
+  rs.forEach((h, i) => {
+    const tr = QT.el("tr", TG.chon.has(h.id) ? "chon" : ""), c0 = QT.el("td", "ck"), cb = QT.el("input"); cb.type = "checkbox"; cb.checked = TG.chon.has(h.id);
+    cb.setAttribute("aria-label", "Chọn " + (h.ho_ten || tgDN(h.email)));
+    cb.addEventListener("change", () => { cb.checked ? TG.chon.add(h.id) : TG.chon.delete(h.id); tr.classList.toggle("chon", cb.checked); tgNut(); });
+    c0.appendChild(cb); tr.append(c0, QT.el("td", "num", String(i + 1)), QT.el("td", "fm-ten", h.ho_ten || "(chưa ghi tên)"), QT.el("td", "hint", tgDN(h.email))); tb.appendChild(tr);
+  });
+  tgNut();
+}
+function tgNut() {
+  const n = TG.chon.size, b = QT.$("#tgCap"); if (!b) return;
+  b.disabled = !n || !!TG.loi; b.textContent = "⭐ Cấp quyền HS trợ giúp" + (n ? " (" + n + " em)" : "");
+  QT.$("#tgDem").textContent = TG.loi ? TG.loi : n ? "Đã chọn " + n + " em." : "Chọn lớp rồi tích các em cần cấp quyền.";
+}
+function tgHop(...ds) { const d = QT.el("div"); ds.forEach((t) => d.appendChild(QT.el("p", "", t))); return d; }
+async function tgCap() {
+  const rs = TG.hs.filter((h) => TG.chon.has(h.id)); if (!rs.length) return;
+  const ten = rs.slice(0, 6).map((h) => h.ho_ten || tgDN(h.email)).join(", ") + (rs.length > 6 ? " và " + (rs.length - 6) + " em nữa" : "");
+  if (!(await QT.dialog("Cấp quyền HS trợ giúp cho " + rs.length + " em?", tgHop(ten + ".",
+    "Các em được soạn đề luyện tập (chờ thầy cô duyệt) và tải câu lên ngân hàng. Các em không xem được đề thi của thầy cô và điểm của bạn khác.",
+    "Các em đăng nhập trang quản trị bằng tài khoản học sinh của mình."), [{ t: "Thôi", v: 0, cls: "alt" }, { t: "Cấp quyền", v: 1 }]))) return;
+  const b = QT.$("#tgCap"); b.disabled = true;
+  try {
+    const { data, error } = await QT.sb.rpc("dat_tro_giup", { p_ids: rs.map((h) => h.id), p_bat: true });
+    if (error) return QT.toast(tgChuaCo(error) ? TG_CHUA : QT.viErr(error));
+    TG.chon.clear(); QT.$("#tgTim").value = "";
+    QT.toast("Đã cấp quyền HS trợ giúp cho " + (Number(data) || 0) + " em: " + ten + ". Các em đã có trong danh sách HS trợ giúp bên dưới.");
+    await tgTai(); const kq = QT.$("#tgTong"); if (kq && kq.scrollIntoView) try { kq.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+  } finally { tgNut(); }
+}
+async function tgBo(x) {
+  const ten = x.ho_ten || tgDN(x.email);
+  if (!(await QT.dialog("Bỏ quyền HS trợ giúp của " + ten + "?", tgHop("Em trở lại là học sinh bình thường, không vào trang quản trị được nữa.",
+    "Đề luyện tập và câu ngân hàng em đã soạn vẫn giữ; thầy cô và quản trị vẫn thấy để dùng hoặc xóa."), [{ t: "Thôi", v: 0, cls: "alt" }, { t: "Bỏ quyền", v: 1, cls: "danger" }]))) return;
+  const { error } = await QT.sb.rpc("dat_tro_giup", { p_ids: [x.hs_id], p_bat: false });
+  if (error) return QT.toast(tgChuaCo(error) ? TG_CHUA : QT.viErr(error));
+  QT.toast("Đã bỏ quyền HS trợ giúp của " + ten + "."); tgTai();
+}
+(function tgGanGV() {
+  const sec = QT.$("#vHS"); if (!sec) return;
+  const mo = () => { if (!sec.hidden && !laTG() && QT.$("#hsLopHoc") && !QT.$("#hsLopHoc").hidden) tgTai(); };
+  if (typeof MutationObserver === "function") { new MutationObserver(mo).observe(sec, { attributes: true, attributeFilter: ["hidden"] });
+    const lh = QT.$("#hsLopHoc"); if (lh) new MutationObserver(mo).observe(lh, { attributes: true, attributeFilter: ["hidden"] }); }
+  if (!laTG()) tgKhung(); mo();
+})();
+
+/* ---------- 3) Trợ lý ---------- */
+try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.them([
+  { t: "HS trợ giúp: cấp quyền cho học sinh soạn đề luyện tập", go: "hs",
+    k: "doi vai tro hs tro giup hoc sinh tro giup cap quyen hoc sinh soan de nho hoc sinh upload ngan hang de luyen tap quan tri hoc sinh quyen tren hoc sinh duoi giao vien bo quyen",
+    b: "HS trợ giúp là học sinh được thầy cô cấp thêm quyền (trên học sinh, dưới giáo viên).\nCấp quyền một em: “Người dùng” → bấm “Vai trò” ở dòng của em → chọn “⭐ HS trợ giúp” → Lưu. Cấp nhiều em một lúc: “Lớp học & học sinh” → “🏫 Lớp học” → thẻ “⭐ Học sinh trợ giúp”: chọn lớp, tích em, bấm “⭐ Cấp quyền HS trợ giúp”. Bỏ quyền: chọn lại “🎒 Học sinh” trong hộp Vai trò, hoặc bấm “Bỏ quyền” ở thẻ Học sinh trợ giúp.\nHS trợ giúp được: vào trang quản trị bằng tài khoản học sinh của mình, soạn đề luyện tập (giống trang soạn đề), tải câu lên ngân hàng.\nKhông được: soạn đề thi, mở đề cho học sinh, xem đề thi và câu hỏi của thầy cô, xem điểm và bài làm của bạn khác (máy chủ chặn).\nGiáo viên và quản trị đều cấp được; giáo viên chỉ bỏ được quyền mình đã cấp." },
+  { t: "Duyệt đề luyện tập HS trợ giúp soạn", go: "list",
+    k: "duyet de hs tro giup de cho duyet mo de hoc sinh soan cong khai de luyen tap cua hoc sinh kiem tra de hoc sinh soan cau ngan hang hoc sinh tai len",
+    b: "Đề HS trợ giúp soạn luôn là đề luyện tập, ở trạng thái chờ duyệt (chưa công khai).\n• Thẻ “⭐ Học sinh trợ giúp” ghi số đề chờ duyệt của từng em.\n• Mở “Danh sách đề”, bấm sửa đề của em, xem câu hỏi và đáp án; đúng rồi thì bật “Công khai” và Lưu đề để các bạn luyện tập.\n• Đề đã công khai thì em không sửa được nữa; thầy cô tắt “Công khai” nếu cần em sửa tiếp.\n• Câu em tải lên ngân hàng: thầy cô đã cấp quyền cho em và quản trị xem, sửa, dùng được trong ngân hàng." },
+  { t: "Em là HS trợ giúp: làm được gì?", go: "list",
+    k: "em la hs tro giup hoc sinh tro giup lam duoc gi soan de luyen tap tai cau ngan hang khong thay de thi khong sua duoc de",
+    b: "Em vào trang quản trị bằng tài khoản học sinh của mình. Em thấy 3 mục:\n• Danh sách đề: các đề luyện tập em soạn (chờ duyệt hoặc đã mở).\n• Soạn đề: giống trang của thầy cô (soạn câu, nhập Word/Excel, lấy câu ngân hàng). Đề luôn là đề luyện tập, lưu xong chờ thầy cô duyệt.\n• Ngân hàng câu hỏi: câu em tải lên.\nĐề đã được mở thì em không sửa được; nhờ thầy cô tắt “Công khai”. Em không xem được đề thi của thầy cô và điểm của bạn khác." }
+]); } catch (e) {}
