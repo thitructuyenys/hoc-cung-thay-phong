@@ -458,7 +458,7 @@ async function loadDes() {
   let r; try { r = await sb.from("de_thi").select("*, cau_hoi(count), bai_lam(count), da_nop:bai_lam(count), dang_lam:bai_lam(count)")
     .not("da_nop.nop_luc", "is", null).is("dang_lam.nop_luc", null).gte("dang_lam.han_nop", new Date().toISOString()).order("created_at", { ascending: false }); } catch (e) { r = { error: e }; }
   if (r.error) r = await sb.from("de_thi").select("*, cau_hoi(count), bai_lam(count)").order("created_at", { ascending: false });
-  if (r.error) throw r.error; des = (r.data || []).filter((d) => !laTG || d.tao_boi === user?.id); return des;
+  if (r.error) throw r.error; des = (r.data || []).filter((d) => !laTG || d.che_do === "luyen_tap"); /* 23/12: HS trợ giúp thấy mọi đề luyện tập, không thấy đề thi */ return des;
 }
 // ô “Lượt làm” trong danh sách đề: tổng lượt, số em đang làm (chấm xanh), số bài đã nộp
 function oLuot(d) {
@@ -621,13 +621,17 @@ function renderList() {
      ["🔗 Chép link cho học sinh", () => copy(linkDe(d.id))],
      ["⧉ Nhân bản đề", () => duplicate(d)],
      ["🗑 Xóa đề", () => xoaDes([d])]];
-    if (laTG) items = items.filter((x) => /^(✏️ Sửa đề|⧉ Nhân bản đề|🗑 Xóa đề)/.test(x[0]));
+    const tgCuaEm = !laTG || d.tao_boi === user?.id;
+    if (laTG) items = tgCuaEm ? items.filter((x) => /^(✏️ Sửa đề|⧉ Nhân bản đề|🗑 Xóa đề)/.test(x[0]))
+      : [["👁 Xem đề (đề của thầy cô)", () => (location.hash = "edit/" + d.id)], ["⧉ Nhân bản đề để em sửa", () => duplicate(d)]];
+    if (laTG && !tgCuaEm) tags.appendChild(el("span", "pill m", "Đề của thầy cô"));
     tr._acts = items;
     const bm = btn("", "btn alt sm act more", () => moMenu(bm, items), "Thao tác với đề “" + d.tieu_de + "”");
     bm.setAttribute("aria-haspopup", "menu"); bm.append(el("span", "ic", "⋯"));
     r.append(bm);
     act.appendChild(r);
     const ck = el("td"), cb = el("input"); cb.type = "checkbox"; cb.checked = chon.has(d.id); cb.setAttribute("aria-label", "Chọn đề " + d.tieu_de);
+    if (!tgCuaEm) { cb.disabled = true; cb.checked = false; chon.delete(d.id); cb.title = "Đề của thầy cô: em chỉ xem hoặc nhân bản"; }
     cb.addEventListener("change", () => { cb.checked ? chon.add(d.id) : chon.delete(d.id); tr.classList.toggle("chon", cb.checked); capNhatChon(list); }); ck.appendChild(cb); if (cb.checked) tr.classList.add("chon");
     tr.append(ck, t, el("td", "nw", (MON[d.mon] || d.mon) + " · " + (d.khoi === "chung" ? "chung" : d.khoi)), el("td", "num", String(d.cau_hoi?.[0]?.count ?? 0)), el("td", "num nw", d.thoi_gian_phut + " phút"), lich, oLuot(d), stt, act);
     tb.appendChild(tr);

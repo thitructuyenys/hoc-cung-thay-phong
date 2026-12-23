@@ -292,6 +292,9 @@ async function openBank() {
   const ids = new Set(NH.bank.map((x) => x.id)); NH.sel.forEach((id) => { if (!ids.has(id)) NH.sel.delete(id); });
   napMon(); ve();
 }
+/* 23/12: HS trợ giúp xem cả ngân hàng chung, chỉ sửa/xóa câu em tải lên */
+const nhTG = () => !!(QT.laTG || document.body.classList.contains("la-tg"));
+const nhCuaEm = (c) => !nhTG() || c.tao_boi === (window.HCTP && window.HCTP.nguoi && window.HCTP.nguoi.id);
 const theoKhoi = (c) => NH.khoi === "tat" || (c.khoi || "chung") === NH.khoi;
 /* ---------- nguồn câu: lần nhập (mỗi lần tải một tệp), đề gốc, câu chưa gắn bài ---------- */
 const lanNhap = (c) => { const t = Date.parse(c.created_at); return isNaN(t) ? "" : new Date(Math.floor(t / 1000) * 1000).toISOString(); };
@@ -382,9 +385,9 @@ function veHanhDong(cay, arrCd) { const r = QT.el("div", "nh-cay-act"); const cd
   if (NH.coBai && bai === "" && arr.length) { const a = caBai(cd, ""); r.append(QT.btn("🏷 Gắn bài cho tất cả " + a.length + " câu", "btn sm", () => ganNhom(a)), QT.btn("🤖 Gợi ý bài tự động", "btn alt sm", () => ganBaiTuDong({ chi: a }))); }
   if (NH.coBai && bai == null) { const chua = caCd(cd).filter((c) => !c.bai); if (chua.length) r.appendChild(QT.btn("🏷 Gắn bài cho " + chua.length + " câu chưa gắn", "btn sm", () => ganNhom(chua))); }
   if (bai != null && bai !== "") r.appendChild(QT.btn("✎ Đổi tên bài", "btn alt sm", () => doiTen("bai", bai)));
-  if (cd !== "" && bai == null) r.appendChild(QT.btn("✎ Đổi tên chủ đề", "btn alt sm", () => doiTen("chu_de", cd)));
+  if (cd !== "" && bai == null && !nhTG()) r.appendChild(QT.btn("✎ Đổi tên chủ đề", "btn alt sm", () => doiTen("chu_de", cd)));
   if (arr.length) r.appendChild(QT.btn(bai ? "📝 Tạo đề từ bài này" : "📝 Tạo đề từ chủ đề này", "btn sm", () => taoDe(arr)));
-  if (NH.coTroChoi) { const tc = arr.filter(choiDuoc), het = tc.length && tc.every((c) => c.cho_tro_choi);
+  if (NH.coTroChoi && !nhTG()) { const tc = arr.filter(choiDuoc), het = tc.length && tc.every((c) => c.cho_tro_choi);
     if (tc.length) r.appendChild(QT.btn(het ? "🎮 Tắt trò chơi cho " + (bai != null ? "bài" : "chủ đề") + " này" : "🎮 Cho trò chơi dùng " + (bai != null ? "bài" : "chủ đề") + " này", "btn alt sm", async () => { if (await datTroChoi(arr, !het)) ve(); })); }
   cay.appendChild(r); }
 function veBang() {
@@ -401,12 +404,14 @@ function veBang() {
     if (c.hinh?.length) nd.appendChild(QT.el("span", "pill m", c.hinh.length + " hình"));
     if (c.cho_tro_choi) { const p = QT.el("span", "pill g", "🎮 Trò chơi"); p.title = "Câu này dùng cho trò chơi (học sinh tự luyện được)"; nd.appendChild(p); }
     const ck = QT.el("td"); const cb = QT.el("input"); cb.type = "checkbox"; cb.checked = NH.sel.has(c.id); cb.setAttribute("aria-label", "Chọn câu"); cb.addEventListener("change", () => { cb.checked ? NH.sel.add(c.id) : NH.sel.delete(c.id); veChon(); }); ck.appendChild(cb);
+    const em = nhCuaEm(c); if (!em) { cb.disabled = true; cb.checked = false; NH.sel.delete(c.id); cb.title = "Câu của thầy cô: em chỉ xem và lấy vào đề luyện tập"; }
     const du = NH.dung.get(c.id) || [], dt = QT.el("td", "hint an-dt");
     if (du.length) { dt.textContent = du.length + " đề"; dt.title = du.map((r) => r.tieu_de + " (" + new Date(r.ngay).toLocaleDateString("vi-VN") + ")").join("\n"); } else dt.textContent = "Chưa dùng";
     const cbai = QT.el("td", "nh-tb"); cbai.append(QT.el("b", "", NH.coBai ? c.bai || "Chưa gắn bài" : c.chu_de || "")); if (NH.coBai && c.chu_de) cbai.append(QT.el("small", "", c.chu_de)); if (NH.coBai && !c.bai) cbai.firstChild.style.color = "var(--muted)";
     const act = QT.el("td"); const r = QT.el("div", "row"); r.style.flexWrap = "nowrap";
-    r.append(QT.btn("Sửa", "btn alt sm", () => suaBank(c)), QT.btn("Xóa", "btn danger sm", () => xoaCau([c])));
-    tr._acts = [["✏️ Sửa câu", () => suaBank(c)], ...(NH.coBai ? [["🏷 Gắn chủ đề · bài cho câu này", () => ganNhom([c])]] : []), ["🗑 Xóa câu", () => xoaCau([c])]];
+    if (em) { r.append(QT.btn("Sửa", "btn alt sm", () => suaBank(c)), QT.btn("Xóa", "btn danger sm", () => xoaCau([c])));
+    tr._acts = [["✏️ Sửa câu", () => suaBank(c)], ...(NH.coBai ? [["🏷 Gắn chủ đề · bài cho câu này", () => ganNhom([c])]] : []), ["🗑 Xóa câu", () => xoaCau([c])]]; }
+    else { const p = QT.el("span", "pill m", "Câu của thầy cô"); p.title = "Em xem và lấy câu này vào đề luyện tập, không sửa hay xóa được"; r.append(p); tr._acts = []; }
     act.appendChild(r);
     tr.append(ck, QT.el("td", "", QT.LOAI_NGAN[c.loai] || c.loai), QT.el("td", "", QT.MUC_NGAN[c.muc_do] || ""), cbai, nd, dt, QT.el("td", "hint an-dt", (QT.MON[c.mon] || c.mon) + " · " + tenKhoi(c.khoi || "chung")), act); tb.appendChild(tr); });
   if (list.length > 400) QT.msg(V.msg, "Đang hiện 400/" + list.length + " câu. Thầy cô chọn chủ đề, bài hoặc lọc thêm để thấy câu khác.", true);

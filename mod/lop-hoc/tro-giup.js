@@ -1,6 +1,6 @@
 /* mod/lop-hoc/tro-giup.js — vai trò "HS trợ giúp" (23/12/2026). Module quản trị riêng, lỗi ở đây không làm hỏng phần khác.
    HS trợ giúp = học sinh được giáo viên/quản trị cấp quyền (bảng tro_giup, SQL mig26). Em vẫn là học sinh, thêm quyền:
-   - vào trang quản trị, chỉ thấy: Danh sách đề (đề luyện tập của em), Soạn đề (giống trang soạn đề của thầy cô), Ngân hàng câu hỏi (câu của em);
+   - vào trang quản trị, chỉ thấy: Danh sách đề (đề luyện tập của em), Soạn đề (giống trang soạn đề của thầy cô), Ngân hàng câu hỏi (xem cả ngân hàng chung, sửa câu của em);
    - đề em soạn luôn là ĐỀ LUYỆN TẬP và ở trạng thái CHỜ DUYỆT; thầy cô đã cấp quyền (hoặc quản trị) xem lại rồi bật "Công khai" để mở cho học sinh;
    - không xem đề thi / câu hỏi của thầy cô, không xem điểm của học sinh khác (máy chủ chặn, không chỉ ẩn trên giao diện).
    Phần cho thầy cô: thẻ "⭐ Học sinh trợ giúp" trong mục Lớp học & học sinh → 🏫 Lớp học (cấp quyền, bỏ quyền, xem số đề chờ duyệt).
@@ -40,8 +40,13 @@ function tgBao(sec, html) {
 }
 
 /* ---------- 1) HS trợ giúp: khóa các ô của trang soạn đề ---------- */
+/* đề đang mở trong trang soạn là của em? (đề mới chưa lưu = của em) */
+function tgDeCuaEm() { const c = QT.cur, toi = window.HCTP && window.HCTP.nguoi && window.HCTP.nguoi.id; return !c || !c.id || !c.tao_boi || c.tao_boi === toi; }
+function tgChiXem() { const ed = QT.$("#vEdit"); if (!ed) return; const xem = laTG() && !tgDeCuaEm(); let b = ed.querySelector(":scope > .tg-xem");
+  if (xem && !b) { b = document.createElement("div"); b.className = "tg-bao tg-xem"; b.setAttribute("role", "note"); b.innerHTML = "👁 <b>Đề của thầy cô: em chỉ xem.</b> Muốn sửa, em về Danh sách đề, bấm ⋯ → <b>Nhân bản đề để em sửa</b>."; const h = ed.querySelector(":scope > .head"); if (h) h.after(b); else ed.prepend(b); }
+  if (!xem && b) b.remove(); const sv = QT.$("#btnSave"); if (sv) { if (xem) { sv.disabled = true; sv.dataset.tgKhoa = "1"; sv.title = "Đề của thầy cô, em chỉ xem"; } else if (sv.dataset.tgKhoa) { delete sv.dataset.tgKhoa; sv.disabled = false; sv.title = ""; } } }
 function tgKhoaSoan() {
-  if (!laTG()) return;
+  if (!laTG()) return; tgChiXem();
   const cd = QT.$("#fCheDo");
   if (cd) { [...cd.options].forEach((o) => { o.disabled = o.value !== "luyen_tap"; });
     if (cd.value !== "luyen_tap") { cd.value = "luyen_tap"; cd.dispatchEvent(new Event("change", { bubbles: true })); }
@@ -51,16 +56,18 @@ function tgKhoaSoan() {
   const mp = QT.$("#fMaPhong"); if (mp) { mp.value = ""; const o = mp.closest(".field, .fm-o"); if (o) o.classList.add("tg-an"); }
 }
 function tgGanHS() {
-  tgBao("#vList", "🧑‍🎓 <b>Em đang dùng quyền HS trợ giúp.</b> Danh sách chỉ có đề luyện tập em soạn. Đề mới lưu ở trạng thái <b>chờ duyệt</b>: thầy cô xem lại rồi mới mở cho các bạn luyện tập. Đề đã mở thì em không sửa được nữa, nhờ thầy cô tắt “Công khai” nếu cần sửa.");
+  tgBao("#vList", "🧑‍🎓 <b>Em đang dùng quyền HS trợ giúp.</b> Danh sách có mọi đề luyện tập (đề thi của thầy cô không hiện). Đề ghi “Đề của thầy cô” em chỉ xem; muốn sửa thì bấm ⋯ → Nhân bản. Đề em soạn lưu ở trạng thái <b>chờ duyệt</b>: thầy cô xem lại rồi mới mở cho các bạn luyện tập. Đề đã mở thì em không sửa được nữa, nhờ thầy cô tắt “Công khai” nếu cần sửa.");
   tgBao("#vEdit", "🧑‍🎓 <b>Soạn đề luyện tập (HS trợ giúp).</b> Đề luôn là đề luyện tập và chờ thầy cô duyệt. Em soạn câu, nhập Word/Excel, lấy câu từ ngân hàng giống trang của thầy cô.");
-  tgBao("#vBank", "🧑‍🎓 <b>Ngân hàng câu hỏi (HS trợ giúp).</b> Em chỉ thấy và sửa câu em tải lên. Thầy cô đã cấp quyền cho em và quản trị xem được các câu này để dùng chung.");
+  tgBao("#vBank", "🧑‍🎓 <b>Ngân hàng câu hỏi (HS trợ giúp).</b> Em xem được cả ngân hàng câu hỏi chung để lấy câu vào đề luyện tập. Em chỉ sửa, xóa được câu em tải lên (câu của thầy cô ghi “Câu của thầy cô”). Thầy cô và quản trị xem được câu em tải lên để dùng chung.");
   tgKhoaSoan();
 }
 (function tgTheoDoi() {
   const ed = QT.$("#vEdit");
-  if (ed && typeof MutationObserver === "function") new MutationObserver(() => { if (!ed.hidden && laTG()) { tgKhoaSoan(); setTimeout(tgKhoaSoan, 120); setTimeout(tgKhoaSoan, 450); } }).observe(ed, { attributes: true, attributeFilter: ["hidden"] });
+  if (ed && typeof MutationObserver === "function") new MutationObserver(() => { if (!ed.hidden && laTG()) { tgKhoaSoan(); setTimeout(tgKhoaSoan, 120); setTimeout(tgKhoaSoan, 450); setTimeout(tgKhoaSoan, 1000); setTimeout(tgKhoaSoan, 2000); } }).observe(ed, { attributes: true, attributeFilter: ["hidden"] });
   /* trước khi bấm Lưu đề: khóa lại lần nữa (pha bắt, chạy trước nút) */
-  document.addEventListener("click", (e) => { if (laTG() && e.target && e.target.closest && e.target.closest("#btnSave")) tgKhoaSoan(); }, true);
+  document.addEventListener("click", (e) => { if (!(laTG() && e.target && e.target.closest && e.target.closest("#btnSave"))) return;
+    if (!tgDeCuaEm()) { e.preventDefault(); e.stopImmediatePropagation(); if (QT.toast) QT.toast("Đề này của thầy cô, em chỉ xem. Muốn sửa, em về Danh sách đề, bấm ⋯ → Nhân bản đề."); return; }
+    tgKhoaSoan(); }, true);
   if (typeof MutationObserver === "function") new MutationObserver(() => { if (laTG()) tgGanHS(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   if (laTG()) tgGanHS();
 })();
@@ -191,6 +198,6 @@ try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.
     k: "duyet de hs tro giup de cho duyet mo de hoc sinh soan cong khai de luyen tap cua hoc sinh kiem tra de hoc sinh soan cau ngan hang hoc sinh tai len",
     b: "Đề HS trợ giúp soạn luôn là đề luyện tập, ở trạng thái chờ duyệt (chưa công khai).\n• Thẻ “⭐ Học sinh trợ giúp” ghi số đề chờ duyệt của từng em.\n• Mở “Danh sách đề”, bấm sửa đề của em, xem câu hỏi và đáp án; đúng rồi thì bật “Công khai” và Lưu đề để các bạn luyện tập.\n• Đề đã công khai thì em không sửa được nữa; thầy cô tắt “Công khai” nếu cần em sửa tiếp.\n• Câu em tải lên ngân hàng: thầy cô đã cấp quyền cho em và quản trị xem, sửa, dùng được trong ngân hàng." },
   { t: "Em là HS trợ giúp: làm được gì?", go: "list",
-    k: "em la hs tro giup hoc sinh tro giup lam duoc gi soan de luyen tap tai cau ngan hang khong thay de thi khong sua duoc de",
-    b: "Em vào trang quản trị bằng tài khoản học sinh của mình. Em thấy 3 mục:\n• Danh sách đề: các đề luyện tập em soạn (chờ duyệt hoặc đã mở).\n• Soạn đề: giống trang của thầy cô (soạn câu, nhập Word/Excel, lấy câu ngân hàng). Đề luôn là đề luyện tập, lưu xong chờ thầy cô duyệt.\n• Ngân hàng câu hỏi: câu em tải lên.\nĐề đã được mở thì em không sửa được; nhờ thầy cô tắt “Công khai”. Em không xem được đề thi của thầy cô và điểm của bạn khác." }
+    k: "xem ngan hang chung hs tro giup khong thay ngan hang em la hs tro giup hoc sinh tro giup lam duoc gi soan de luyen tap tai cau ngan hang khong thay de thi khong sua duoc de",
+    b: "Em vào trang quản trị bằng tài khoản học sinh của mình. Em thấy 3 mục:\n• Danh sách đề: mọi đề luyện tập (của thầy cô và của em); đề thi của thầy cô không hiện. Đề của thầy cô em chỉ xem, muốn sửa thì bấm ⋯ → Nhân bản.\n• Soạn đề: giống trang của thầy cô (soạn câu, nhập Word/Excel, lấy câu ngân hàng). Đề luôn là đề luyện tập, lưu xong chờ thầy cô duyệt.\n• Ngân hàng câu hỏi: xem cả ngân hàng chung để lấy câu vào đề luyện tập; em chỉ sửa, xóa câu em tải lên.\nĐề đã được mở thì em không sửa được; nhờ thầy cô tắt “Công khai”. Em không xem được đề thi của thầy cô và điểm của bạn khác." }
 ]); } catch (e) {}
