@@ -382,7 +382,7 @@ async function refresh(session) {
   if (!user) { $("#gateTitle").textContent = "Đăng nhập quản trị"; $("#gateText").textContent = "Chỉ tài khoản giáo viên mới vào được trang này."; }
   else if (prof?.bi_khoa) { $("#gateTitle").textContent = "Tài khoản này đang bị khóa"; $("#gateText").textContent = "Thầy cô liên hệ người quản trị trang để mở khóa."; }
   else if (!ok) { $("#gateTitle").textContent = "Tài khoản này chưa có quyền giáo viên"; $("#gateText").textContent = "Thầy đăng xuất rồi đăng nhập bằng tài khoản giáo viên. Học sinh làm bài ở Trang làm bài."; }
-  if (ok && !refresh.started) { refresh.started = true; taiMon().catch(() => {}).then(route); taiSoanThao().catch(() => {}); setTimeout(() => { if (laQT && typeof QT.taiDungLuong === "function") QT.taiDungLuong(true).catch(() => {}); }, 1200); }
+  if (ok && !refresh.started) { refresh.started = true; taiMon().catch(() => {}).then(route); /* đợt K: bộ soạn công thức (~2 MB) nạp sau khi trang đã hiện, lúc máy rảnh; mở Soạn đề/Sửa đề vẫn nạp ngay khi cần */ setTimeout(() => { const n = () => taiSoanThao().catch(() => {}); if ("requestIdleCallback" in window) requestIdleCallback(n, { timeout: 8000 }); else n(); }, 6000); setTimeout(() => { if (laQT && typeof QT.taiDungLuong === "function") QT.taiDungLuong(true).catch(() => {}); }, 1200); }
 }
 if (window.TROLY) window.TROLY.init({ mo: (h) => { if (h === "new" && /^#edit\//.test(location.hash)) return; if (location.hash.slice(1) !== h) location.hash = h; } });
 sb.auth.onAuthStateChange((_e, s) => setTimeout(() => refresh(s), 0));

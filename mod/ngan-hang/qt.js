@@ -42,7 +42,7 @@ Mạng máy tính và Internet | Bài 8. Mạng máy tính trong cuộc sống h
 Giải quyết vấn đề với sự trợ giúp của máy tính | Bài 16. Ngôn ngữ lập trình bậc cao và Python | ngôn ngữ lập trình bậc cao, ngôn ngữ máy, Python, Guido, chương trình dịch, thông dịch, biên dịch, exit(), chế độ gõ lệnh
 | Bài 17. Biến và lệnh gán | biến, lệnh gán, đặt tên biến, tên biến, phần dư, phép chia lấy dư, vùng nhớ
 | Bài 18. Các lệnh vào ra đơn giản | input, nhập dữ liệu, chuyển đổi kiểu, int(, float(, str(, lệnh vào ra, bàn phím
-| Bài 19. Câu lệnh điều kiện if | if, else, rẽ nhánh, điều kiện, biểu thức lôgic, True, False, cấu trúc lệnh if
+| Bài 19. Câu lệnh rẽ nhánh if | if, else, rẽ nhánh, điều kiện, biểu thức lôgic, True, False, cấu trúc lệnh if
 | Bài 20. Câu lệnh lặp for | for, range, số lần biết trước, lệnh for, vòng lặp for
 | Bài 21. Câu lệnh lặp while | while, số lần chưa biết, cấu trúc lập trình, lệnh while, vòng lặp while
 | Bài 22. Kiểu dữ liệu danh sách | kiểu dữ liệu danh sách, list, chỉ số, len, append, del, duyệt danh sách, khởi tạo, phần tử đầu tiên, phần tử cuối
@@ -58,6 +58,38 @@ Giải quyết vấn đề với sự trợ giúp của máy tính | Bài 16. Ng
 | Bài 32. Ôn tập lập trình Python | ôn tập, ngày hợp lệ, năm nhuận, hành tinh, nhiệm vụ thực hành
 Hướng nghiệp với tin học | Bài 33. Nghề thiết kế đồ hoạ máy tính | nghề, thiết kế đồ hoạ, nhà thiết kế, ngành, tốt nghiệp, việc làm, kĩ năng
 | Bài 34. Nghề phát triển phần mềm | phát triển phần mềm, lập trình viên, kiểm thử viên, sản xuất phần mềm, công đoạn, phân tích yêu cầu, thiết kế hệ thống, bảo trì
+# Lớp 11
+Máy tính và xã hội tri thức | Bài 1. Hệ điều hành | hệ điều hành, Windows, Linux, macOS, Android, iOS, giao diện đồ hoạ, dòng lệnh, plug and play, DOS, Unix
+| Bài 2. Thực hành sử dụng hệ điều hành | Control Panel, Settings, tài khoản người dùng, quản lí tệp, thư mục, cài đặt phần mềm, gỡ phần mềm, Task Manager
+| Bài 3. Phần mềm nguồn mở và phần mềm chạy trên Internet | phần mềm nguồn mở, mã nguồn mở, giấy phép, GPL, phần mềm thương mại, phần mềm miễn phí, phần mềm chạy trên Internet, ứng dụng web
+| Bài 4. Bên trong máy tính | CPU, bộ xử lí, RAM, ROM, bộ nhớ trong, bộ nhớ ngoài, bo mạch chủ, cổng lôgic, mạch lôgic, ổ cứng, SSD, tốc độ xung nhịp
+| Bài 5. Kết nối máy tính với các thiết bị số | cổng USB, HDMI, VGA, kết nối, máy chiếu, máy in, điện thoại, thiết bị ngoại vi, cáp, Bluetooth
+Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin | Bài 6. Lưu trữ và chia sẻ tệp tin trên Internet | lưu trữ trực tuyến, Google Drive, OneDrive, đám mây, chia sẻ tệp, quyền truy cập, đồng bộ
+| Bài 7. Thực hành tìm kiếm thông tin trên Internet | máy tìm kiếm, từ khoá, tìm kiếm nâng cao, Google, toán tử tìm kiếm, tìm theo hình ảnh
+| Bài 8. Thực hành nâng cao sử dụng thư điện tử và mạng xã hội | thư điện tử, email, Gmail, lọc thư, nhãn thư, chuyển tiếp, mạng xã hội, Facebook, nhóm, quyền riêng tư
+Đạo đức, pháp luật và văn hoá trong môi trường số | Bài 9. Giao tiếp an toàn trên Internet | giao tiếp an toàn, lừa đảo, bắt nạt trực tuyến, thông tin cá nhân, nghiện Internet, tin giả, ứng xử
+Giới thiệu các hệ cơ sở dữ liệu | Bài 10. Lưu trữ dữ liệu và khai thác thông tin phục vụ quản lí | bài toán quản lí, lưu trữ dữ liệu, khai thác thông tin, cập nhật dữ liệu, truy xuất, báo cáo
+| Bài 11. Cơ sở dữ liệu | cơ sở dữ liệu, CSDL, tính nhất quán, tính toàn vẹn, dư thừa dữ liệu, độc lập dữ liệu, CSDL tập trung, CSDL phân tán
+| Bài 12. Hệ quản trị cơ sở dữ liệu và hệ cơ sở dữ liệu | hệ quản trị cơ sở dữ liệu, hệ QTCSDL, hệ cơ sở dữ liệu, ngôn ngữ định nghĩa dữ liệu, ngôn ngữ thao tác dữ liệu, phần mềm ứng dụng
+| Bài 13. Cơ sở dữ liệu quan hệ | quan hệ, bảng, bản ghi, trường, thuộc tính, khoá, khoá chính, khoá ngoài, liên kết bảng, mô hình quan hệ
+| Bài 14. SQL – Ngôn ngữ truy vấn có cấu trúc | SQL, SELECT, FROM, WHERE, INSERT, UPDATE, DELETE, CREATE TABLE, truy vấn, JOIN, ORDER BY
+| Bài 15. Bảo mật và an toàn hệ cơ sở dữ liệu | bảo mật, an toàn CSDL, phân quyền, mật khẩu, mã hoá, sao lưu, nhật kí, xác thực
+Hướng nghiệp với tin học | Bài 16. Công việc quản trị cơ sở dữ liệu | quản trị cơ sở dữ liệu, nhà quản trị CSDL, nghề, công việc, kĩ năng, ngành đào tạo
+Thực hành tạo và khai thác cơ sở dữ liệu | Bài 17. Quản trị cơ sở dữ liệu trên máy tính | MySQL, HeidiSQL, máy chủ CSDL, kết nối, quản trị CSDL trên máy tính
+| Bài 18. Thực hành xác định cấu trúc bảng và các trường khoá | cấu trúc bảng, trường khoá, kiểu dữ liệu trường, xác định khoá chính, thiết kế bảng
+| Bài 19. Thực hành tạo lập cơ sở dữ liệu và các bảng | tạo lập CSDL, tạo bảng, CREATE DATABASE, khai báo trường, HeidiSQL tạo bảng
+| Bài 20. Thực hành tạo lập các bảng có khoá ngoài | khoá ngoài, FOREIGN KEY, tham chiếu, liên kết bảng, bảng có khoá ngoài
+| Bài 21. Thực hành cập nhật và truy xuất dữ liệu các bảng | cập nhật dữ liệu, thêm bản ghi, sửa bản ghi, xoá bản ghi, truy xuất dữ liệu, lọc dữ liệu
+| Bài 22. Thực hành cập nhật bảng dữ liệu có tham chiếu | cập nhật bảng có tham chiếu, ràng buộc tham chiếu, khoá ngoài, toàn vẹn tham chiếu
+| Bài 23. Thực hành truy xuất dữ liệu qua liên kết các bảng | liên kết các bảng, JOIN, INNER JOIN, truy xuất qua liên kết, truy vấn nhiều bảng
+| Bài 24. Thực hành sao lưu dữ liệu | sao lưu, phục hồi, backup, restore, xuất CSDL, tệp sao lưu
+Phần mềm chỉnh sửa ảnh và làm video | Bài 25. Phần mềm chỉnh sửa ảnh | ảnh số, megapixel, điểm ảnh, pixel, dpi, ppi, độ phân giải, GIMP, phóng to, thu nhỏ, xoay ảnh, cắt ảnh
+| Bài 26. Công cụ tinh chỉnh màu sắc và công cụ chọn | tinh chỉnh màu, độ sáng, độ tương phản, cân bằng màu, công cụ chọn, vùng chọn, chọn theo màu, lớp ảnh
+| Bài 27. Công cụ vẽ và một số ứng dụng | công cụ vẽ, bút vẽ, cọ vẽ, tẩy, nhân bản, xoá vết, phục hồi ảnh, ghép ảnh
+| Bài 28. Tạo ảnh động | ảnh động, GIF, khung hình, lớp, hoạt hình, thời gian chuyển khung
+| Bài 29. Khám phá phần mềm làm phim | phần mềm làm phim, đoạn phim, thanh công cụ, ngăn tư liệu, ngăn xem trước, con trỏ thời điểm, video
+| Bài 30. Biên tập phim | biên tập phim, cắt phim, ghép đoạn phim, hiệu ứng chuyển cảnh, âm thanh nền, phụ đề, xuất phim
+| Bài 31. Thực hành tạo phim hoạt hình | phim hoạt hình, kịch bản, phân cảnh, nhân vật, lời thoại, hội thoại, phụ đề
 # Lớp 12
 Máy tính và xã hội tri thức | Bài 1. Làm quen với Trí tuệ nhân tạo | trí tuệ nhân tạo, AI, học máy, nhận dạng, xe tự lái, đặc trưng của AI, AI hẹp, AI tổng quát, khả năng học, suy luận
 | Bài 2. Trí tuệ nhân tạo trong khoa học và đời sống | ứng dụng AI, nguy cơ, cảnh báo, y tế, y học, trợ lí ảo, đời sống, chatbot, ChatGPT, OpenAI, AI tạo sinh, generative, giao thông, giáo dục, khoa học, nông nghiệp, quyền riêng tư, việc làm, gợi ý, cá nhân hoá, lạm dụng, phụ thuộc
@@ -87,10 +119,10 @@ Máy tính và xã hội tri thức (Tin học ứng dụng) | Bài 22. Thực h
 | Bài 26. Liên kết và thanh điều hướng | thanh điều hướng, menu, điều hướng, trang con
 | Bài 27. Biểu mẫu trên trang web | biểu mẫu, Google Forms, khảo sát, câu trả lời
 | Bài 28. Thực hành tổng hợp | xuất bản, thực hành tổng hợp, hoàn thiện trang web
-Mạng máy tính và Internet (Khoa học máy tính) | Bài 22. Tìm hiểu thiết bị mạng | thiết bị mạng, card mạng, NIC, repeater, bridge, gateway
+Mạng máy tính và Internet | Bài 22. Tìm hiểu thiết bị mạng | thiết bị mạng, card mạng, NIC, repeater, bridge, gateway
 | Bài 23. Đường truyền mạng và ứng dụng | đường truyền, cáp xoắn, cáp quang, cáp đồng trục, không dây, băng thông, sóng vô tuyến
 | Bài 24. Sơ bộ về thiết kế mạng | thiết kế mạng, sơ đồ mạng, topo, mạng hình sao, mạng LAN
-Giải quyết vấn đề với sự trợ giúp của máy tính (Khoa học máy tính) | Bài 25. Làm quen với Học máy | học máy, machine learning, học có giám sát, học không giám sát, dữ liệu huấn luyện, mô hình
+Giải quyết vấn đề với sự trợ giúp của máy tính | Bài 25. Làm quen với Học máy | học máy, machine learning, học có giám sát, học không giám sát, dữ liệu huấn luyện, mô hình
 | Bài 26. Làm quen với Khoa học dữ liệu | khoa học dữ liệu, dữ liệu lớn, big data, nhà khoa học dữ liệu
 | Bài 27. Máy tính và Khoa học dữ liệu | phân tích dữ liệu, xử lí dữ liệu lớn, tính toán song song, trực quan hoá
 | Bài 28. Thực hành trải nghiệm trích rút thông tin và tri thức | trích rút, Orange, tri thức, khai phá dữ liệu
@@ -147,6 +179,8 @@ const NH = { bank: [], dung: new Map(), sel: new Set(), coBai: true, coTroChoi: 
 .m-nh .nh-loc .inp{width:auto;max-width:100%}
 .m-nh .nh-loc input[type=search]{flex:1 1 180px;min-width:0}
 .m-nh .nh-cd-n{display:flex;flex-direction:column;gap:4px}
+.m-nh .nh-goi-y{margin:0;font-size:.85rem;color:var(--muted);line-height:1.4}
+.m-nh .nh-cd.rong{opacity:.72}.m-nh .nh-cd.rong .n{color:var(--muted)}
 .m-nh .nh-cd .mo{color:var(--muted);font-size:.8rem;margin-right:2px}
 .m-nh .nh-bai-ds{display:flex;flex-direction:column;gap:4px;margin:0 0 4px 14px;padding-left:8px;border-left:2px solid var(--line)}
 .m-nh .nh-bai-ds .nh-cd{padding:5px 9px}
@@ -191,8 +225,12 @@ function selMon(v) { const s = QT.el("select", "inp"); const ds = QT.monDuoc(); 
 let soDL = 0;
 function oGoi(ds, v, ph, max) { const i = QT.el("input", "inp"); i.maxLength = max || 200; i.placeholder = ph || ""; i.value = v || ""; const dl = QT.el("datalist"); dl.id = "nhdl" + ++soDL; i.setAttribute("list", dl.id); i._dl = dl; datGoi(i, ds); return i; }
 function datGoi(i, ds) { i._dl.innerHTML = ""; [...new Set(ds.filter(Boolean))].sort(ss).forEach((x) => i._dl.appendChild(new Option(x, x))); }
-const chuDeCua = (khoi, mon) => NH.bank.filter((c) => (!khoi || khoi === "tat" || c.khoi === khoi) && (!mon || c.mon === mon)).map((c) => c.chu_de);
-const baiCua = (khoi, mon, cd) => NH.bank.filter((c) => (!khoi || khoi === "tat" || c.khoi === khoi) && (!mon || c.mon === mon) && (!cd || (c.chu_de || "") === cd)).map((c) => c.bai);
+const chuDeCua = (khoi, mon) => NH.bank.filter((c) => (!khoi || khoi === "tat" || c.khoi === khoi) && (!mon || c.mon === mon)).map((c) => c.chu_de).concat(mlCho(khoi, mon).map((x) => x.cd));
+const baiCua = (khoi, mon, cd) => NH.bank.filter((c) => (!khoi || khoi === "tat" || c.khoi === khoi) && (!mon || c.mon === mon) && (!cd || cungCd(c, cd))).map((c) => c.bai).concat(mlCho(khoi, mon).filter((x) => !cd || kc(x.cd) === kc(cd)).map((x) => x.bai));
+/* mục lục (bản thầy lưu, chưa lưu thì bản mặc định) của một lớp; mon rỗng = mọi môn có mục lục */
+function mlCho(khoi, mon) { if (!khoi || khoi === "tat" || khoi === "chung") return []; const nguon = NH.mlTxt || {}, ds = [];
+  const mons = mon ? [mon] : [...new Set([...Object.keys(GB_MAU), ...Object.keys(nguon)])];
+  mons.forEach((m) => { const t = nguon[m] || GB_MAU[m]; if (!t) return; try { gbDoc(t).forEach((x) => { if (!x.loi && x.khoi === khoi) ds.push(x); }); } catch {} }); return ds; }
 /* bộ ba Lớp / Chủ đề / Bài, gợi ý theo nhau. Trả { el, lay() } */
 function boKCB(o) { o = o || {};
   const kh = selKhoi(o.khoi || "10"), cd = oGoi([], o.chu_de, o.phCd || "Ví dụ: Chủ đề A. Máy tính và xã hội tri thức", 120), bai = oGoi([], o.bai, "Ví dụ: Bài 1. Thông tin và xử lí thông tin", 200);
@@ -219,7 +257,7 @@ function dungKhung() {
   nut.append(V.btnTD, V.btnML, V.btnDe, V.btnImp, V.btnNew); head.append(tt, nut); sec.appendChild(head);
   V.khoi = QT.el("div", "fm-seg nh-khoi"); V.khoi.setAttribute("role", "group"); V.khoi.setAttribute("aria-label", "Chọn khối lớp"); sec.appendChild(V.khoi);
   const loc = QT.el("div", "row nh-loc");
-  V.tim = QT.el("input", "inp"); V.tim.type = "search"; V.tim.placeholder = "Tìm nội dung..."; V.tim.setAttribute("aria-label", "Tìm câu");
+  V.tim = QT.el("input", "inp"); V.tim.type = "search"; V.tim.placeholder = "Tìm nội dung, phương án, đáp án, bài..."; V.tim.setAttribute("aria-label", "Tìm câu hỏi theo nội dung, phương án, đáp án, chủ đề hoặc bài");
   V.mon = QT.el("select", "inp"); V.mon.setAttribute("aria-label", "Lọc môn");
   V.loai = QT.el("select", "inp"); V.loai.setAttribute("aria-label", "Lọc loại câu"); V.loai.appendChild(new Option("Mọi loại câu", "")); Object.entries(QT.LOAI).forEach(([k, v]) => V.loai.appendChild(new Option(v, k)));
   V.muc = QT.el("select", "inp"); V.muc.setAttribute("aria-label", "Lọc mức độ"); V.muc.appendChild(new Option("Mọi mức độ", "")); Object.entries(QT.MUC).forEach(([k, v]) => V.muc.appendChild(new Option(v, k)));
@@ -245,7 +283,8 @@ function napMon() { const v = V.mon.value; V.mon.innerHTML = ""; V.mon.appendChi
 async function openBank() {
   QT.show("vBank"); QT.setNav("bank"); if (!V.body || !V.body.isConnected) dungKhung();
   QT.msg(V.msg, "Đang tải...", true);
-  const [a, b, c] = await Promise.all([QT.sb.from("ngan_hang").select("*").order("created_at", { ascending: false }).limit(5000), QT.sb.rpc("lich_su_ngan_hang"), QT.sb.from("ngan_hang").select("bai").limit(1)]);
+  const [a, b, c, ml] = await Promise.all([QT.sb.from("ngan_hang").select("*").order("created_at", { ascending: false }).limit(5000), QT.sb.rpc("lich_su_ngan_hang"), QT.sb.from("ngan_hang").select("bai").limit(1), docMucLuc().catch(() => ({}))]);
+  NH.mlTxt = ml || {};
   NH.coBai = !c.error; if (c.error && !/bai/i.test(String(c.error.message || ""))) NH.coBai = !a.error && (a.data || []).some((x) => "bai" in x);
   if (a.error) { NH.bank = []; QT.msg(V.msg, QT.viErr(a.error)); } else { NH.bank = a.data || []; QT.msg(V.msg, ""); }
   NH.coTroChoi = !NH.bank.length || NH.bank.some((x) => "cho_tro_choi" in x);
@@ -272,19 +311,29 @@ function napNguon() { const s = V.nguon; if (!s) return; const v = s.value; s.in
   [...de.entries()].sort((a, b) => ss(a[1].t, b[1].t)).forEach(([id, x]) => gd.appendChild(new Option("Từ đề: " + x.t + " · " + x.n + " câu", "d:" + id)));
   if (gd.children.length) s.appendChild(gd);
   s.value = [...s.options].some((o) => o.value === v) ? v : ""; s.classList.toggle("on", !!s.value); }
-const caCd = (k) => NH.bank.filter((c) => theoKhoi(c) && (c.chu_de || "") === k);
-const caBai = (k, b) => caCd(k).filter((c) => (c.bai || "") === b);
+/* 23/12: so tên chủ đề/bài theo dạng chuẩn (bỏ dấu, HOA/thường, tiền tố "Chủ đề N."/"Bài N.", dấu câu) */
+const kc = (s) => (s ? gbCd(s) : "");
+const kb = (s) => (s ? gbBo(s).replace(/^\s*bai\s*\d+\s*[.:)\-]*\s*/, "").replace(/[^a-z0-9]+/g, " ").trim() : "");
+const cungCd = (c, k) => kc(c.chu_de || "") === kc(k || "");
+const cungBai = (c, b) => kb(c.bai || "") === kb(b || "");
+const caCd = (k) => NH.bank.filter((c) => theoKhoi(c) && cungCd(c, k));
+const caBai = (k, b) => caCd(k).filter((c) => cungBai(c, b));
 const ganNhom = (a) => { NH.sel.clear(); a.forEach((c) => NH.sel.add(c.id)); veChon(); chuyenBai(); };
+/* 23/12: chữ để tìm của một câu (không dấu, nhớ theo câu). Gõ nhiều từ: câu phải có đủ các từ. */
+const TIM_NHO = new WeakMap();
+function chuTim(c) { let t = TIM_NHO.get(c); if (t != null && t.goc === c.noi_dung + "|" + c.bai + "|" + c.chu_de) return t.s;
+  const s = QT.D.boDau([c.noi_dung, c.pa_a, c.pa_b, c.pa_c, c.pa_d, c.dap_an, c.loi_giai, c.chu_de, c.bai].map((x) => (x == null ? "" : QT.HT.vanBan(String(x)))).join(" ")).replace(/\s+/g, " ");
+  TIM_NHO.set(c, { goc: c.noi_dung + "|" + c.bai + "|" + c.chu_de, s }); return s; }
 function locChung(c) { const kw = QT.D.boDau(V.tim.value);
-  return (!V.mon.value || c.mon === V.mon.value) && (!V.loai.value || c.loai === V.loai.value) && (!V.muc.value || c.muc_do === V.muc.value) && (!kw || QT.D.boDau(QT.HT.vanBan(c.noi_dung)).includes(kw)) && coNguon(c, V.nguon ? V.nguon.value : ""); }
-function locBank(boQuaCay) { return NH.bank.filter((c) => theoKhoi(c) && locChung(c) && (boQuaCay || NH.cd == null || ((c.chu_de || "") === NH.cd && (NH.bai == null || (c.bai || "") === NH.bai)))); }
+  return (!V.mon.value || c.mon === V.mon.value) && (!V.loai.value || c.loai === V.loai.value) && (!V.muc.value || c.muc_do === V.muc.value) && (!kw || kw.split(" ").every((w) => chuTim(c).includes(w))) && coNguon(c, V.nguon ? V.nguon.value : ""); }
+function locBank(boQuaCay) { return NH.bank.filter((c) => theoKhoi(c) && locChung(c) && (boQuaCay || NH.cd == null || (cungCd(c, NH.cd) && (NH.bai == null || cungBai(c, NH.bai))))); }
 function ve() { napNguon(); veKhoi(); veCay(); veBang(); }
 function veKhoi() { V.khoi.innerHTML = "";
   const dem = (k) => NH.bank.filter((c) => (k === "tat" || (c.khoi || "chung") === k) && locChung(c)).length;
   [...KHOI, ["tat", "Tất cả"]].forEach(([k, t]) => { const b = QT.el("button", "", t); b.type = "button"; b.append(QT.el("b", "", String(dem(k)))); b.setAttribute("aria-pressed", String(NH.khoi === k));
     b.addEventListener("click", () => { NH.khoi = k; localStorage.setItem("hctp_nh_khoi", k); NH.cd = NH.bai = null; ve(); }); V.khoi.appendChild(b); }); }
 const mucTom = (arr) => Object.entries(QT.MUC_NGAN).map(([k, v]) => [v, arr.filter((c) => c.muc_do === k).length]).filter(([, n]) => n).map(([v, n]) => v + " " + n).join(" · ");
-function nutCay(ten, arr, on, fn, mo, menu) { const b = QT.btn("", "nh-cd" + (on ? " on" : "")); const t = QT.el("b", ""); if (mo != null) t.appendChild(QT.el("span", "mo", mo ? "▾ " : "▸ ")); t.append(ten); t.title = ten;
+function nutCay(ten, arr, on, fn, mo, menu) { const b = QT.btn("", "nh-cd" + (on ? " on" : "") + (arr.length ? "" : " rong")); const t = QT.el("b", ""); if (mo != null) t.appendChild(QT.el("span", "mo", mo ? "▾ " : "▸ ")); t.append(ten); t.title = ten;
   b.append(t, QT.el("span", "n", String(arr.length)), QT.el("small", "", mucTom(arr) || "trống"));
   const ntc = arr.filter((c) => c.cho_tro_choi).length; if (ntc) { b.title = ntc + " câu dùng cho trò chơi"; b.querySelector("small").append(" · 🎮 " + ntc); }
   b.addEventListener("click", fn); if (!menu) return b;
@@ -306,18 +355,30 @@ function veCay() { const cay = V.cay; cay.innerHTML = ""; const ds = locBank(tru
     if (NH.coBai && NH.mo.size) { const tg = QT.btn("▴ Thu gọn", "nh-thu", () => { NH.mo.clear(); ve(); }, "Thu gọn tên bài của mọi chủ đề"); tt.appendChild(tg); }
     cay.appendChild(tt); }
   cay.appendChild(nutCay("Tất cả", ds, NH.cd == null, () => { NH.cd = NH.bai = null; ve(); }));
-  const keys = [...nhom.keys()].sort((a, b) => (!a) - (!b) || ss(a, b));
-  keys.forEach((k) => { const arr = nhom.get(k), wrap = QT.el("div", "nh-cd-n"), mo = NH.mo.has(k); /* ĐỢT I-NH3 */
+  /* 23/12: khung chủ đề → bài theo mục lục của lớp đang chọn; chủ đề trong dữ liệu gộp theo tên chuẩn */
+  const ml = NH.coBai ? mlCho(NH.khoi, V.mon.value) : [], gop = new Map(), thuTu = [];
+  ml.forEach((x) => { const q = kc(x.cd); if (!gop.has(q)) { gop.set(q, { ten: x.cd, arr: [], bai: [] }); thuTu.push(q); } gop.get(q).bai.push(x.bai); });
+  [...nhom.keys()].sort((a, b) => (!a) - (!b) || ss(a, b)).forEach((k) => { const q = kc(k); if (!gop.has(q)) { gop.set(q, { ten: k, arr: [], bai: [] }); thuTu.push(q); } gop.get(q).arr.push(...nhom.get(k)); });
+  thuTu.sort((a, b) => (a === "") - (b === ""));
+  nhom.clear(); const khung = new Map(); thuTu.forEach((q) => { const g = gop.get(q); nhom.set(g.ten, g.arr); khung.set(g.ten, g.bai); });
+  if (NH.cd != null) { const q = kc(NH.cd); for (const t of nhom.keys()) if (kc(t) === q) { NH.cd = t; break; } }
+  const keys = [...nhom.keys()];
+  keys.forEach((k) => { const arr = nhom.get(k), wrap = QT.el("div", "nh-cd-n"), mo = [...NH.mo].some((x) => kc(x) === kc(k)); /* ĐỢT I-NH3 */
     wrap.appendChild(nutCay(k || "Chưa có chủ đề", arr, NH.cd === k && NH.bai == null, () => { if (NH.mo.has(k) && NH.cd === k && NH.bai == null) NH.mo.delete(k); else { NH.mo.clear(); NH.mo.add(k); } NH.cd = k; NH.bai = null; ve(); }, NH.coBai ? mo : null, () => menuCd(k)));
     if (NH.coBai && mo) { const bd = QT.el("div", "nh-bai-ds"), nb = new Map();
-      arr.forEach((c) => { const b = c.bai || ""; if (!nb.has(b)) nb.set(b, []); nb.get(b).push(c); });
-      [...nb.keys()].sort((a, b) => (!a) - (!b) || ss(a, b)).forEach((b) => bd.appendChild(nutCay(b || "Chưa gắn bài", nb.get(b), NH.cd === k && NH.bai === b, () => { NH.cd = k; NH.bai = b; ve(); }, null, () => menuBai(k, b))));
+      const kbai = khung.get(k) || []; kbai.forEach((b) => nb.set(b, []));
+      arr.forEach((c) => { const b0 = c.bai || "", t = b0 ? kbai.find((x) => kb(x) === kb(b0)) || [...nb.keys()].find((x) => x && kb(x) === kb(b0)) || b0 : ""; if (!nb.has(t)) nb.set(t, []); nb.get(t).push(c); });
+      if (NH.bai) { const t = [...nb.keys()].find((x) => kb(x) === kb(NH.bai)); if (t != null && NH.cd === k) NH.bai = t; }
+      const thu = (b) => { const i = kbai.indexOf(b); return i < 0 ? 1e4 : i; };
+      [...nb.keys()].sort((a, b) => (!a) - (!b) || thu(a) - thu(b) || ss(a, b)).forEach((b) => { const ds = nb.get(b);
+        bd.appendChild(nutCay(b || "Chưa gắn bài", ds, NH.cd === k && NH.bai === b, () => { NH.cd = k; NH.bai = b; ve(); }, null, ds.length ? () => menuBai(k, b) : null)); });
       wrap.appendChild(bd); }
     cay.appendChild(wrap); });
   if (NH.cd != null) veHanhDong(cay, nhom.get(NH.cd) || []);
 }
 function veHanhDong(cay, arrCd) { const r = QT.el("div", "nh-cay-act"); const cd = NH.cd, bai = NH.bai;
-  const arr = bai == null ? arrCd : arrCd.filter((c) => (c.bai || "") === bai);
+  const arr = bai == null ? arrCd : arrCd.filter((c) => cungBai(c, bai));
+  if (!arr.length) r.appendChild(QT.el("p", "nh-goi-y", (bai ? "Bài này" : "Chủ đề này") + " chưa có câu. Thầy cô chọn câu (ví dụ ở “Chưa gắn bài”), bấm “📁 Chuyển lớp · chủ đề · bài”, chọn đúng tên " + (bai ? "bài" : "chủ đề") + " này."));
   if (NH.coBai && bai === "" && arr.length) { const a = caBai(cd, ""); r.append(QT.btn("🏷 Gắn bài cho tất cả " + a.length + " câu", "btn sm", () => ganNhom(a)), QT.btn("🤖 Gợi ý bài tự động", "btn alt sm", () => ganBaiTuDong({ chi: a }))); }
   if (NH.coBai && bai == null) { const chua = caCd(cd).filter((c) => !c.bai); if (chua.length) r.appendChild(QT.btn("🏷 Gắn bài cho " + chua.length + " câu chưa gắn", "btn sm", () => ganNhom(chua))); }
   if (bai != null && bai !== "") r.appendChild(QT.btn("✎ Đổi tên bài", "btn alt sm", () => doiTen("bai", bai)));
@@ -759,6 +820,9 @@ dungKhung(); dungOVao();
 
 /* Trợ lý trang quản trị: mục hỏi đáp của phần này. Sửa chức năng ngân hàng thì sửa luôn ở đây. */
 try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.them([
+    { t: "Tìm câu hỏi trong ngân hàng", go: "bank",
+      k: "tim cau hoi tim kiem ngan hang tim noi dung tim phuong an tim dap an tim theo bai tim theo chu de tim khong dau o tim cau",
+      b: "Ở “Ngân hàng câu hỏi”, gõ vào ô “Tìm nội dung, phương án, đáp án, bài...”. Trang tìm trong nội dung câu, 4 phương án, đáp án, lời giải, tên chủ đề và tên bài. Gõ không dấu vẫn ra; gõ nhiều từ thì câu phải có đủ các từ (ví dụ “mang lan”). Kết quả còn lọc theo khối, chủ đề, bài, môn, loại câu, mức độ đang chọn; ô “Đang lọc” cho biết số câu khớp." },
     { t: "Lấy câu từ nhiều đề vào ngân hàng một lần", go: "bank",
       k: "lay cau tu nhieu de chon nhieu de nhieu bo de dua de vao ngan hang them nhieu de vao ngan hang gom cau hoi tu de cu de da co ngan hang de",
       b: "Mở “Ngân hàng câu hỏi” → bấm “📑 Lấy câu từ nhiều đề”:\n1. Tích các đề cần lấy câu (gõ tên để tìm; “Chọn tất cả đề đang hiện” để chọn hết).\n2. Bấm “Lấy câu từ … đề”.\n3. Chọn khối, chủ đề, tiêu đề bài cho các câu (để trống chủ đề thì giữ chủ đề sẵn có của từng câu), bấm “Đưa vào”.\nCâu đã có trong ngân hàng (cùng loại, cùng nội dung) tự bỏ qua; câu còn thiếu đáp án cũng bỏ qua. Đề khác môn thì trang hỏi lần lượt từng môn. Xong trang báo số câu đã thêm." },

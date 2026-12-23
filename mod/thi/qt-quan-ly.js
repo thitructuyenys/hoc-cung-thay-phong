@@ -732,13 +732,19 @@ async function taiHS() {
   if (error) { hsRows = []; renderHS(); return QT.msg(QT.$("#hsMsg"), /does not exist|ds_hoc_sinh/.test(error.message) ? "Máy chủ chưa có bảng danh sách học sinh." : QT.viErr(error)); }
   hsRows = data || []; renderHS();
 }
+function hsOTim() { let o = QT.$("#hsTim"); if (o) return o; const nut = QT.$("#hsXuat"); if (!nut) return null;
+  o = QT.el("input", "inp"); o.id = "hsTim"; o.type = "search"; o.placeholder = "Tìm tên, lớp, email, ngày sinh"; o.setAttribute("aria-label", "Tìm học sinh trong danh sách lớp");
+  o.style.cssText = "width:auto;min-width:200px;flex:1 1 200px;max-width:100%"; o.addEventListener("input", () => renderHS()); nut.parentNode.insertBefore(o, nut.parentNode.firstChild); return o; }
+function hsLoc() { const o = hsOTim(), q = o ? QT.D.boDau(o.value) : ""; if (!q) return hsRows; const ws = q.split(/\s+/);
+  return hsRows.filter((r) => { const tu = QT.D.boDau([r.ho_ten, r.lop, r.email, r.ngay_sinh, r.ho_ten_tk].filter(Boolean).join(" ")).split(/[\s.@_\-\/,]+/); return ws.every((w) => tu.some((t) => t.startsWith(w))); }); }
 function renderHS() {
-  const de = QT.$("#hsDe").value, hd = QT.el("tr"), tb = QT.$("#hsBody"); tb.innerHTML = "";
+  const de = QT.$("#hsDe").value, hd = QT.el("tr"), tb = QT.$("#hsBody"); tb.innerHTML = ""; const hien = hsLoc();
   ["STT", "Họ và tên", "Lớp", "Email", "Ngày sinh", "Tài khoản", ...(de ? ["Bài làm"] : []), ""].forEach((t) => hd.appendChild(QT.el("th", "", t)));
-  const ck = QT.chonBang("hs", hsRows, (r) => r.id, tb.closest(".tblwrap"), [["🗑 Xóa khỏi danh sách", "danger", (ds) => xoaHSNhieu(ds)]], "em", (r) => r.ho_ten);
+  const ck = QT.chonBang("hs", hien, (r) => r.id, tb.closest(".tblwrap"), [["🗑 Xóa khỏi danh sách", "danger", (ds) => xoaHSNhieu(ds)]], "em", (r) => r.ho_ten);
   hd.prepend(ck.th); QT.$("#hsHead").innerHTML = ""; QT.$("#hsHead").appendChild(hd);
   if (!hsRows.length) { ck.ve(); QT.msg(QT.$("#hsMsg"), ""); return QT.emptyRow(tb, hd.children.length, "Chưa có danh sách. Tải lên file Excel/CSV hoặc bấm “+ Thêm học sinh” để bắt đầu."); }
-  hsRows.forEach((r) => {
+  if (!hien.length) { ck.ve(); QT.msg(QT.$("#hsMsg"), "0/" + hsRows.length + " học sinh khớp", true); return QT.emptyRow(tb, hd.children.length, "Không có em nào khớp “" + QT.$("#hsTim").value.trim() + "”. Thầy cô thử gõ ít chữ hơn, hoặc chọn “Mọi lớp”."); }
+  hien.forEach((r) => {
     const tr = QT.el("tr"), tk = QT.el("td");
     if (r.tai_khoan) { tk.appendChild(QT.el("span", "pill g", "Đã đăng ký")); if (r.ghep_bang === "ten") tk.appendChild(QT.el("div", "hint", "khớp theo họ tên, lớp"));
       else if ((r.ho_ten_tk || "") !== r.ho_ten || (r.lop_tk || "") !== r.lop) tk.appendChild(QT.el("div", "hint", "tài khoản ghi: " + (r.ho_ten_tk || "(trống)") + (r.lop_tk ? " · " + r.lop_tk : ""))); }
@@ -750,7 +756,7 @@ function renderHS() {
     tb.appendChild(tr);
   });
   ck.ve(); const co = hsRows.filter((r) => r.tai_khoan).length, lam = hsRows.filter((r) => r.da_lam).length;
-  QT.msg(QT.$("#hsMsg"), hsRows.length + " học sinh · " + co + " đã đăng ký tài khoản" + (de ? " · " + lam + " đã nộp bài, " + (hsRows.length - lam) + " chưa làm" : ""), true);
+  QT.msg(QT.$("#hsMsg"), (hien.length < hsRows.length ? hien.length + "/" + hsRows.length + " học sinh khớp · " : "") + hsRows.length + " học sinh · " + co + " đã đăng ký tài khoản" + (de ? " · " + lam + " đã nộp bài, " + (hsRows.length - lam) + " chưa làm" : ""), true);
 }
 function oNhap(nhan, v, ph) { const w = QT.el("label", "fld"); w.style.cssText = "display:block;margin-bottom:8px"; w.appendChild(QT.el("span", "hint", nhan)); const i = QT.el("input", "inp"); i.value = v ?? ""; if (ph) i.placeholder = ph; w.appendChild(i); return [w, i]; }
 async function suaHS(r) {

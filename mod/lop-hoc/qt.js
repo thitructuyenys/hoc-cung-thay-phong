@@ -72,11 +72,14 @@ function lopVeDs() {
   [[lopDs.length, "lớp"], [lopHs.length - khach, "học sinh đã có lớp"], [khach, "em chưa có lớp"]].forEach(([n, t]) => { const c = QT.el("span", "lop-so-o"); c.append(QT.el("b", "", String(n)), " " + t); tong.appendChild(c); });
   if (lopMo && lopMo !== LOP_KHACH && !lopDs.some((l) => l.ten === lopMo)) lopMo = null;
   const q = QT.D.boDau((QT.$("#lopTimLop")?.value || "").trim());
-  const ds = lopDs.filter((l) => !q || QT.D.boDau(l.ten + " " + (l.ghi_chu || "") + " " + lopKN(l)).includes(q));
+  const hsKhop = q ? lopHs.filter((h) => lopKhopDau(q, (h.ho_ten || "") + " " + lopHienDN(h.email))) : [];
+  const lopCoHs = new Map(); hsKhop.forEach((h) => { const k = h.lop || LOP_KHACH; lopCoHs.set(k, (lopCoHs.get(k) || 0) + 1); });
+  const ds = lopDs.filter((l) => !q || lopCoHs.has(l.ten) || QT.D.boDau(l.ten + " " + (l.ghi_chu || "") + " " + lopKN(l)).includes(q));
   if (!lopDs.length) luoi.appendChild(lopTheRong());
-  else if (!ds.length) luoi.appendChild(QT.el("p", "lop-rong", "Không có lớp nào khớp “" + QT.$("#lopTimLop").value.trim() + "”."));
-  ds.forEach((l) => luoi.appendChild(lopThe(l, dem.get(l.ten) || 0)));
-  if (!q || QT.D.boDau("chua co lop khach van lai").includes(q)) luoi.appendChild(lopTheKhach(khach));
+  else if (!ds.length && !hsKhop.length) luoi.appendChild(QT.el("p", "lop-rong", "Không có lớp hay học sinh nào khớp “" + QT.$("#lopTimLop").value.trim() + "”."));
+  if (hsKhop.length) luoi.appendChild(lopKqHs(hsKhop, QT.$("#lopTimLop").value.trim()));
+  ds.forEach((l) => { const a = lopThe(l, dem.get(l.ten) || 0), k = lopCoHs.get(l.ten); if (k) { const p = a.querySelector(".lop-the-phu"); if (p) p.textContent = "🔎 " + k + " em khớp tên đang tìm"; } luoi.appendChild(a); });
+  if (!q || lopCoHs.has(LOP_KHACH) || QT.D.boDau("chua co lop khach van lai").includes(q)) luoi.appendChild(lopTheKhach(khach));
   lopVeCt();
 }
 function lopThe(l, n) {
@@ -106,9 +109,20 @@ function lopTheRong() {
   const a = QT.el("article", "lop-the rong"); a.append(QT.el("h3", "lop-the-ten", "Chưa có lớp nào"), QT.el("p", "lop-the-phu", "Bấm “➕ Tạo lớp mới”, gõ tên lớp (ví dụ 10A1) là xong. Sau đó thêm học sinh vào lớp."));
   const n = QT.el("div", "lop-the-nut"); n.appendChild(QT.btn("➕ Tạo lớp mới", "btn sm", () => lopMoTao())); a.appendChild(n); return a;
 }
-function lopMoLop(ten) {
-  if (lopMo === ten) { lopMo = null; lopVeDs(); return; }
-  lopMo = ten; lopTimHs = ""; lopVeDs();
+// Gõ vài chữ: mỗi từ gõ phải là ĐẦU của một từ trong tên hoặc tên đăng nhập (gõ "an" ra An, không ra Trần). 23/12/2026
+function lopKhopDau(q, chu) { const tu = QT.D.boDau(chu).split(/[\s.@_\-\/,]+/).filter(Boolean); return QT.D.boDau(q).split(/\s+/).filter(Boolean).every((w) => tu.some((t) => t.startsWith(w))); }
+// Kết quả tìm học sinh ở lưới lớp: mỗi em một nút, bấm là mở lớp của em với ô tìm điền sẵn tên (23/12/2026)
+function lopKqHs(ds, q) {
+  const box = QT.el("div", "lop-kq-hs"); box.setAttribute("role", "region"); box.setAttribute("aria-label", "Học sinh khớp “" + q + "”");
+  box.appendChild(QT.el("p", "lop-kq-t", "👤 " + ds.length + " học sinh khớp “" + q + "”" + (ds.length > 30 ? ", đang hiện 30 em đầu" : "") + ". Bấm tên để mở lớp của em."));
+  const l = QT.el("div", "lop-kq-ds");
+  ds.slice().sort((a, b) => lopSo(tenRiengHS(a), tenRiengHS(b))).slice(0, 30).forEach((h) => { const b = QT.btn("", "lop-kq-em", () => lopMoLop(h.lop || LOP_KHACH, h.ho_ten || lopHienDN(h.email)), "Mở " + (h.lop ? "lớp " + h.lop : "nhóm chưa có lớp") + " và tìm em này");
+    b.append(QT.el("b", "", h.ho_ten || "(chưa ghi tên)"), QT.el("span", "", (h.lop ? "Lớp " + h.lop : "Chưa có lớp") + " · " + lopHienDN(h.email))); l.appendChild(b); });
+  box.appendChild(l); return box;
+}
+function lopMoLop(ten, timHs) {
+  if (lopMo === ten && timHs == null) { lopMo = null; lopVeDs(); return; }
+  lopMo = ten; lopTimHs = timHs || ""; lopVeDs();
   const h = QT.$("#lopCt"); if (h && !h.hidden) { try { h.scrollIntoView({ behavior: "smooth", block: "start" }); } catch {} const t = QT.$("#lopCtTen"); if (t) t.focus({ preventScroll: true }); }
 }
 // Khung chi tiết của lớp đang mở (hoặc của các em chưa có lớp)
@@ -156,7 +170,7 @@ function lopVeCt() {
   const khop = QT.el("p", "hint", "Không có em nào khớp."); khop.hidden = true;
   het.addEventListener("change", () => { hien().forEach((x) => { het.checked ? chon.add(x.h.id) : chon.delete(x.h.id); x.cb.checked = het.checked; x.tr.classList.toggle("chon", het.checked); }); veHet(); veNut(); });
   tim.addEventListener("input", loc);
-  than.append(w, khop);
+  than.append(w, khop); if (lopTimHs) loc();
   // thanh thao tác: hiện số em đã chọn và việc làm được
   const thao = QT.el("div", "lop-ct-thao"), dem = QT.el("span", "lop-ct-dem");
   const sel = QT.el("select", "inp"); sel.setAttribute("aria-label", khach ? "Lớp để đưa các em đã chọn vào" : "Lớp để chuyển các em đã chọn sang");
@@ -416,9 +430,21 @@ QT.$("#ndThemBtn")?.addEventListener("click", () => lopMoThem(QT.$("#ndThem"), Q
 /* ---------- gắn sự kiện mục Lớp học ---------- */
 QT.$("#lopMoTao")?.addEventListener("click", () => lopMoTao());
 QT.$("#lopTimLop")?.addEventListener("input", () => lopVeDs());
+{ const o = QT.$("#lopTimLop"); if (o) { o.placeholder = "Tìm lớp hoặc tên học sinh"; o.setAttribute("aria-label", "Tìm lớp hoặc tên học sinh"); } }
+(() => { if (document.getElementById("lop-kq-css")) return; const st = document.createElement("style"); st.id = "lop-kq-css"; st.textContent =
+  ".lop-kq-hs{grid-column:1/-1;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);min-width:0}"
+  + ".lop-kq-t{margin:0 0 8px;font-weight:600;color:var(--muted);font-size:.9rem}"
+  + ".lop-kq-ds{display:flex;flex-wrap:wrap;gap:8px}"
+  + ".lop-kq-em{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;padding:7px 11px;font:inherit;cursor:pointer;text-align:left;max-width:100%;min-height:44px}"
+  + ".lop-kq-em b{font-weight:600;overflow:hidden;text-overflow:ellipsis;max-width:100%}.lop-kq-em span{font-size:.78rem;color:var(--muted)}"
+  + ".lop-kq-em:hover,.lop-kq-em:focus-visible{border-color:var(--brand);outline:none}"
+  + "@media (max-width:699px){.lop-kq-em{flex:1 1 100%}}"; document.head.appendChild(st); })();
 /* Trợ lý trang quản trị: mục hỏi đáp của phần này (chuyển từ core/tro-ly.js, đợt C 21/12/2026).
    Sửa chức năng phần này thì sửa luôn mục hỏi đáp ở đây để Trợ lý trả lời đúng. */
 try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.them([
+    { t: "Tìm học sinh: em này học lớp nào", go: "hs",
+      k: "tim hoc sinh tim ten hoc sinh em nay hoc lop nao tim kiem hoc sinh tim trong danh sach lop tim tai khoan tim email ten dang nhap o tim",
+      b: "Ở “Lớp học & học sinh”:\n• Thẻ “🏫 Lớp học”: gõ tên học sinh vào ô “Tìm lớp hoặc tên học sinh”. Trang hiện các em khớp kèm lớp; bấm tên em là mở lớp của em, ô tìm trong lớp đã điền sẵn tên. Thẻ lớp có em khớp ghi “🔎 n em khớp”.\n• Trong một lớp đang mở: ô “Tìm tên học sinh trong lớp”.\n• Thẻ “📋 Danh sách lớp”: ô tìm theo tên, lớp, email, ngày sinh. Khi đang tìm, “Chọn tất cả” và Xóa chỉ áp cho các em đang hiện.\n• Thẻ “🔑 Tài khoản học sinh”: ô “Tìm tên hoặc email”.\nGõ không dấu vẫn ra, ví dụ “nguyen an”." },
     { t: "Tạo lớp và xếp học sinh vào lớp", go: "hs",
       k: "tao lop them lop moi lop hoc xep lop xep hoc sinh vao lop dua hoc sinh vao lop phan lop chuyen lop bo khoi lop doi ten lop xoa lop 10a1 khoi nam hoc buoc 1 buoc 2 gan lop",
       b: "Mở “Lớp học & học sinh” (cột trái), thẻ “🏫 Lớp học”. Mỗi lớp là một ô thẻ: tên lớp, khối, năm học, số học sinh.\n1. Tạo lớp: bấm “➕ Tạo lớp mới”, gõ tên lớp (ví dụ 10A1; khối tự nhận theo tên, năm học điền sẵn), bấm “➕ Tạo lớp” hoặc phím Enter. Lớp mới tự mở bên dưới.\n2. Thêm học sinh: bấm “➕ Thêm học sinh” trên thẻ lớp. Hộp hiện các em chưa có lớp: gõ tên để tìm, tích nhiều em (hoặc “Chọn tất cả em đang hiện”), bấm “Thêm … em vào lớp”.\n3. Xem học sinh của lớp: bấm “👥 Mở lớp” trên thẻ. Trong lớp có ô tìm tên, “➖ Bỏ khỏi lớp”, “↪ Chuyển lớp”, “✎ Đổi tên”, “🗑 Xóa lớp”.\n4. Đổi tên, xóa lớp nhanh: bấm nút ⋯ ở góc thẻ lớp. Xóa lớp chỉ xóa tên lớp; học sinh về thẻ “🎒 Chưa có lớp”, không mất tài khoản, không mất điểm.\n5. Ô “Tìm lớp” lọc nhanh khi có nhiều lớp.\nXếp vào lớp xong, điểm bài làm của em tự vào Sổ điểm của lớp đó. Giáo viên và quản trị đều làm được." },
