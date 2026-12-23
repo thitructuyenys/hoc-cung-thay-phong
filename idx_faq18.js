@@ -12,6 +12,14 @@
   /* h: câu hỏi; a: các đoạn trả lời (mỗi phần tử một đoạn; {chu, href} là đoạn có liên kết); tu: cách hỏi khác; gv: chỉ thầy cô */
   var DS = [
     /* dot-m (23/12/2026): sửa tin nhắn */
+    { h: "App Android báo “Có phiên bản mới” thì làm sao?",
+      tu: "app android cap nhat phien ban moi tai ban moi cai app moi go app cu de sau update ung dung apk",
+      a: ["Khi có bản app mới, app hiện thanh “Có phiên bản mới”. Bấm Cập nhật rồi bấm “Tải bản mới” để tải tệp cài, mở tệp đó để cài.",
+          "Lần đầu lên bản 1.2, máy có thể báo phải gỡ app cũ trước rồi mới cài được; từ bản 1.2 trở đi bấm Cập nhật là cài đè. Bấm “Để sau” thì 1 ngày sau app nhắc lại. Mở trang trên trình duyệt thì không có thông báo này."] },
+    { h: "Vì sao em không bấm chuột phải hay bôi đen chữ trên trang được?",
+      tu: "chuot phai boi den chep chu copy sao chep khong boi den duoc khong chep duoc f12 xem ma nguon ctrl u chong sao chep",
+      a: ["Trang chặn chuột phải, bôi đen và chép chữ ở trang học và trang thi để bảo vệ bài giảng, đề thi và mã nguồn của trang. Phím F12, Ctrl+U cũng bị chặn.",
+          "Các ô nhập (ô tìm, ô trả lời, ô tin nhắn, ô đăng nhập) vẫn gõ, bôi đen, chép, dán bình thường."] },
     { h: "Sửa tin nhắn đã gửi như thế nào?",
       tu: "sua tin nhan chinh sua tin nhan go nham thu hoi tin nhan xoa tin nhan da sua",
       a: ["Em bấm vào tin của mình (điện thoại: nhấn giữ) rồi chọn “✎ Sửa”, sửa chữ rồi bấm OK. Muốn bỏ hẳn thì chọn “↶ Thu hồi”.",

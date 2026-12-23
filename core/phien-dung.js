@@ -1,9 +1,9 @@
-/* core/phien-dung.js — 22/12/2026: tự đăng xuất khi để yên + báo "Có bản cập nhật". 23/12: nút "Soạn đề" cho HS trợ giúp.
+/* core/phien-dung.js — 22/12/2026: tự đăng xuất khi để yên + báo "Có bản cập nhật". 23/12: nút "Soạn đề" cho HS trợ giúp; mọi vai trò tự đăng xuất sau 15 phút (Phong 19:51).
    Dùng chung cho trang chủ, trang thi, trang quản trị (và app Android, vì app mở đúng các trang này).
    Tệp viết kiểu script thường (không import), nạp bằng thẻ <script defer> hoặc bằng import() đều chạy.
 
    1) Tự đăng xuất khi không ai dùng (tránh người sau dùng nhầm tài khoản):
-      - Học sinh: sau PHUT_HS phút; giáo viên/quản trị: sau PHUT_GV phút. Báo trước 60 giây, bấm "Tôi vẫn đang dùng" là thôi.
+      - Học sinh, HS trợ giúp, giáo viên sau 15 phút (PHUT_HS, PHUT_GV); tài khoản quản trị không tự đăng xuất (Phong 19:58). Báo trước 60 giây, bấm "Tôi vẫn đang dùng" là thôi.
       - Hoạt động ở BẤT KỲ thẻ nào của trang (bấm, gõ, cuộn, chạm) đều tính là đang dùng (lưu chung localStorage).
       - KHÔNG đăng xuất khi học sinh đang làm bài thi (màn #vRoom của thi.html đang mở, hoặc HCTP.dangLamBai = true),
         kể cả ở thẻ khác: thẻ đang thi ghi "nhịp" vào localStorage, các thẻ khác thấy nhịp còn mới thì không đăng xuất.
@@ -18,7 +18,7 @@
   var W = window, D = document;
   if (W.__hctpPhienDung) return; W.__hctpPhienDung = true;
 
-  var PHUT_HS = 15, PHUT_GV = 30, BAO_TRUOC = 60; /* phút, phút, giây */
+  var PHUT_HS = 15, PHUT_GV = 15, BAO_TRUOC = 60; /* phút, phút, giây */
   var KHO = "qoigfrlxvkekimkkzydk";
   var K_HD = "hctp-hoat-dong", K_THI = "hctp-dang-thi", K_VAI = "hctp-vai-cuoi", K_DX = "hctp-da-tu-dx", K_HOAN = "hctp-cap-nhat-de-sau";
   var NHIP_THI_MOI = 3 * 60 * 1000; /* nhịp thi còn mới trong 3 phút (trình duyệt làm chậm hẹn giờ của thẻ ẩn) */
@@ -37,12 +37,14 @@
     return false;
   }
   function laGV(n) { return !!n && (n.vai_tro === "giao_vien" || n.vai_tro === "quan_tri" || !!n.quan_tri); }
+  function laQT(n) { return !!n && (n.quan_tri === true || n.vai_tro === "quan_tri"); } /* quản trị: không tự đăng xuất */
+  function vaiCua(n) { return laQT(n) ? "qt" : laGV(n) ? "gv" : "hs"; }
   function vai() {
-    var n = H.nguoi; if (n) return laGV(n) ? "gv" : "hs";
-    var c = lsGet(K_VAI); if (c === "gv" || c === "hs") return c;
+    var n = H.nguoi; if (n) return vaiCua(n);
+    var c = lsGet(K_VAI); if (c === "qt" || c === "gv" || c === "hs") return c;
     return TRANG === "qt" ? "gv" : "hs";
   }
-  function gioiHanMs() { return (vai() === "gv" ? PHUT_GV : PHUT_HS) * 60 * 1000; }
+  function gioiHanMs() { var v = vai(); if (v === "qt") return 0; return (v === "gv" ? PHUT_GV : PHUT_HS) * 60 * 1000; }
   function dangThiO_Day() {
     if (H.dangLamBai === true) return true;
     if (TRANG !== "thi") return false;
@@ -117,7 +119,7 @@
     if (!coPhien()) { anHop(); return; }
     if (dangThiO_Day()) { lsSet(K_THI, String(now())); ghiHoatDong(); anHop(); return; }
     var hd = lanCuoi(); if (!hd) { ghiHoatDong(true); return; }
-    var gh = gioiHanMs(); if (!(gh > 0)) return;
+    var gh = gioiHanMs(); if (!(gh > 0)) { anHop(); return; }
     var yen = now() - hd;
     if (yen < gh - BAO_TRUOC * 1000) { anHop(); return; }
     if (dangThiDauDo()) { anHop(); return; }               /* thẻ khác đang làm bài thi */
@@ -194,15 +196,15 @@
   /* ---------- mục hỏi đáp ---------- */
   var FAQ = [
     { h: "Vì sao trang tự đăng xuất?", tu: "tu dang xuat bi dang xuat tu thoat tai khoan het phien de yen khong dung dang nhap lai mat dang nhap",
-      a: ["Để người sau không dùng nhầm tài khoản, trang tự đăng xuất khi không ai dùng: học sinh sau " + PHUT_HS + " phút, thầy cô sau " + PHUT_GV + " phút. Trước 60 giây trang hỏi “Bạn còn đang dùng không?”, bấm “Tôi vẫn đang dùng” là thôi.",
+      a: ["Để người sau không dùng nhầm tài khoản, trang tự đăng xuất khi không ai dùng khoảng " + PHUT_HS + " phút (học sinh, HS trợ giúp, thầy cô). Tài khoản quản trị không tự đăng xuất. Trước 60 giây trang hỏi “Bạn còn đang dùng không?”, bấm “Tôi vẫn đang dùng” là thôi.",
           "Đang làm bài thi thì trang không tự đăng xuất. Bài làm vẫn tự lưu; lỡ đóng máy giữa chừng thì đăng nhập lại để làm tiếp."] },
     { h: "Thanh “Có bản cập nhật” là gì?", tu: "co ban cap nhat ban moi tai lai cap nhat app cap nhat ung dung phien ban moi",
       a: ["Thầy vừa đưa bản mới của trang lên. Bấm “Tải lại” để dùng bản mới; bấm “Để sau” thì 30 phút sau trang nhắc lại.",
           "App trên điện thoại mở đúng trang web nên cũng tự theo bản mới sau khi tải lại, không cần cài lại app. Đang làm bài thi thì thanh này chờ em nộp bài xong mới hiện."] }
   ];
   var TROLY = [
-    { t: "Tự đăng xuất khi để yên", go: "home", k: "tu dang xuat de yen het phien tu thoat dung nham tai khoan bao lau thi dang xuat 15 phut 30 phut dang thi khong dang xuat",
-      b: "Trang tự đăng xuất khi không ai dùng để tránh dùng nhầm tài khoản: học sinh sau " + PHUT_HS + " phút, giáo viên và quản trị sau " + PHUT_GV + " phút (tính chung mọi thẻ đang mở của trang).\n• Trước 60 giây có hộp “Bạn còn đang dùng không?”, bấm “Tôi vẫn đang dùng” là thôi.\n• Học sinh đang làm bài thi thì không bị đăng xuất; bài vẫn tự lưu, vào lại làm tiếp.\n• Thầy cô đang soạn đề chưa lưu thì trang chỉ nhắc, không đăng xuất để khỏi mất bài soạn.\n• Muốn đổi số phút: báo người làm trang sửa 2 số PHUT_HS, PHUT_GV đầu tệp core/phien-dung.js." },
+    { t: "Tự đăng xuất khi để yên", go: "home", k: "tu dang xuat de yen het phien tu thoat dung nham tai khoan bao lau thi dang xuat 15 phut dang thi khong dang xuat giao vien quan tri hs tro giup",
+      b: "Trang tự đăng xuất khi không ai dùng để tránh dùng nhầm tài khoản: học sinh, HS trợ giúp và giáo viên sau " + PHUT_HS + " phút không dùng; tài khoản quản trị không tự đăng xuất (tính chung mọi thẻ đang mở của trang).\n• Trước 60 giây có hộp “Bạn còn đang dùng không?”, bấm “Tôi vẫn đang dùng” là thôi.\n• Học sinh đang làm bài thi thì không bị đăng xuất; bài vẫn tự lưu, vào lại làm tiếp.\n• Thầy cô đang soạn đề chưa lưu thì trang chỉ nhắc, không đăng xuất để khỏi mất bài soạn.\n• Muốn đổi số phút: báo người làm trang sửa 2 số PHUT_HS, PHUT_GV đầu tệp core/phien-dung.js." },
     { t: "Thanh “Có bản cập nhật”", go: "home", k: "co ban cap nhat tai lai ban moi cap nhat app phien ban phien json ban",
       b: "Khi bản mới của trang được tải lên GitHub, trang và app đang mở sẽ hiện thanh “Có bản cập nhật” với nút “Tải lại” (kiểm tra 5 phút/lần và mỗi khi mở lại app).\n• Học sinh đang làm bài thì thanh chờ nộp xong mới hiện.\n• Đang soạn đề chưa lưu mà bấm Tải lại thì trang hỏi lại trước.\n• Người làm trang: mỗi lần tải bản mới, đổi số \"ban\" trong phien.json để trang báo đúng." }
   ];
@@ -235,7 +237,7 @@
     baoDaDX();
     ["pointerdown", "keydown", "wheel", "touchstart", "scroll", "input"].forEach(function (ev) { addEventListener(ev, function () { ghiHoatDong(); }, { passive: true, capture: true }); });
     var diChuot = 0; addEventListener("mousemove", function () { var t = now(); if (t - diChuot > 20000) { diChuot = t; ghiHoatDong(); } }, { passive: true });
-    addEventListener("hctp:nguoi", function () { var n = H.nguoi; if (n) lsSet(K_VAI, laGV(n) ? "gv" : "hs"); });
+    addEventListener("hctp:nguoi", function () { var n = H.nguoi; if (n) lsSet(K_VAI, vaiCua(n)); });
     addEventListener("hctp:nguoi", function () { setTimeout(tgNut, 50); });
     D.addEventListener("visibilitychange", function () { if (D.visibilityState === "visible") { setTimeout(kiemTra, 1500); kiemCapNhat(false); } });
     addEventListener("pageshow", function (e) { if (e && e.persisted) { setTimeout(kiemTra, 1500); kiemCapNhat(true); } });

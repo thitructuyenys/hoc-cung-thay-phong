@@ -1,5 +1,5 @@
 {
- "ban": "20261223m",
+ "ban": "20261223n",
  "ghi_chu": "Số phiên bản từng tệp module. Sửa một module: tải tệp đó + tệp này (đổi số). 'tat': tắt khẩn cấp module lỗi. 'quan_tri': các phần của trang quản trị, nạp theo thứ tự.",
  "module": {
   "dich-vu": {
@@ -26,7 +26,7 @@
   "tro-giup": {
    "ten": "Câu hỏi thường gặp",
    "tep": {
-    "idx_faq18.js": "20261223m"
+    "idx_faq18.js": "20261223n"
    }
   },
   "dem-luot": {
@@ -38,7 +38,7 @@
   "phien-dung": {
    "ten": "Tự đăng xuất khi để yên, báo có bản cập nhật",
    "tep": {
-    "core/phien-dung.js": "20261223tg"
+    "core/phien-dung.js": "20261223n"
    }
   },
   "app-dt": {
@@ -175,7 +175,7 @@
    "id": "phien-dung",
    "ten": "Tự đăng xuất khi để yên, báo có bản cập nhật",
    "tep": "core/phien-dung.js",
-   "v": "20261223tg"
+   "v": "20261223n"
   }
  ]
 }
