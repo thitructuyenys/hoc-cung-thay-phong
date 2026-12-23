@@ -1,0 +1,44 @@
+name: Sắp xếp tệp đợt K
+# Chạy một lần: đổi tên các tệp vừa tải lên (upload-*) thành đúng tên, đúng thư mục module (đợt K 23/12/2026),
+# kiểm mã từng tệp trước khi đổi, rồi tự xóa tệp này. Không đụng tệp khác.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sap-xep-dot-k.yml']
+permissions:
+  contents: write
+concurrency:
+  group: sap-xep-dot-k
+  cancel-in-progress: false
+jobs:
+  sapxep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Đổi tên tệp
+        run: |
+          set -euo pipefail
+          chuyen() {
+            test -f "$1" || { echo "Thiếu $1"; exit 1; }
+            h=$(git hash-object "$1"); case "$h" in "$3"*) ;; *) echo "Sai mã $1 -> $2 ($h)"; exit 1;; esac
+            mkdir -p "$(dirname "$2")"
+            git mv -f "$1" "$2"
+          }
+          chuyen upload-d6fa8585c9ebc255.js core/qt-khung.js db240c32
+          chuyen upload-f1e08f31ce56f81f.js core/qt-nap.js db691804
+          chuyen upload-5fb54d1c45c3c08b.js mod/lop-hoc/qt.js 37d3134b
+          chuyen upload-1de222352d0f311d.js mod/ngan-hang/qt.js fc13c570
+          chuyen upload-73b345c8ecbc2a5f.js mod/thi/qt-quan-ly.js a1f7b0be
+          chuyen upload-366648db39cd0aa6.json phien.json b3d988da
+          chuyen upload-61f2af6d9e73f8d6.html quan-tri.html f3a67c94
+          chuyen upload-2e5e3e7fd92368bb.js sw.js af3c7070
+          chuyen upload-48839ad493d6040d.html tro-choi/index.html 579a34fd
+          chuyen upload-33191d00b64517f8.js tro-choi/vendor/RoomEnvironment.js 45fa5e6a
+          chuyen upload-d1e8f62a92de91cf.txt tro-choi/vendor/THREE-LICENSE.txt d33709fb
+          chuyen upload-be09f5bc80e4379c.js tro-choi/vendor/three.module.min.js 282d1087
+          git rm -q .github/workflows/sap-xep-dot-k.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Đợt K: ô tìm ngân hàng và lớp học, cây chủ đề theo sách, 6 trò mới, quản trị nhanh hơn (12 tệp)"
+          git push
