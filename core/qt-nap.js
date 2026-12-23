@@ -9,7 +9,7 @@ const MAC_DINH = [
   "id": "qt-khung",
   "ten": "Khung quản trị: đăng nhập, danh sách đề, điều hướng tab, hộp thoại",
   "tep": "core/qt-khung.js",
-  "v": "20261223k"
+  "v": "20261223tg"
  },
  {
   "id": "thi-soan-de",
@@ -72,6 +72,12 @@ const MAC_DINH = [
   "v": "20261223k"
  },
  {
+  "id": "hs-tro-giup",
+  "ten": "HS trợ giúp: cấp quyền, soạn đề luyện tập, ngân hàng",
+  "tep": "mod/lop-hoc/tro-giup.js",
+  "v": "20261223tg"
+ },
+ {
   "id": "dung-luong",
   "ten": "Dung lượng và lưu trữ",
   "tep": "mod/he-thong/qt-dung-luong.js",
@@ -105,7 +111,7 @@ const MAC_DINH = [
   "id": "phien-dung",
   "ten": "Tự đăng xuất khi để yên, báo có bản cập nhật",
   "tep": "core/phien-dung.js",
-  "v": "20261222a"
+  "v": "20261223tg"
  }
 ];
 const KHOA_NHO = "hctp-phien";

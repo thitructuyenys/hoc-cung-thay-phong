@@ -1,4 +1,4 @@
-/* core/phien-dung.js — 22/12/2026: tự đăng xuất khi để yên + báo "Có bản cập nhật".
+/* core/phien-dung.js — 22/12/2026: tự đăng xuất khi để yên + báo "Có bản cập nhật". 23/12: nút "Soạn đề" cho HS trợ giúp.
    Dùng chung cho trang chủ, trang thi, trang quản trị (và app Android, vì app mở đúng các trang này).
    Tệp viết kiểu script thường (không import), nạp bằng thẻ <script defer> hoặc bằng import() đều chạy.
 
@@ -214,12 +214,29 @@
     return false;
   }
 
+  /* ---------- 3) HS trợ giúp (23/12): hiện nút vào trang soạn đề ở trang chủ và trang thi ---------- */
+  var tgLanHoi = 0;
+  function tgNut() {
+    var n = H.nguoi; if (!n || !n.id || n.vai_tro === "giao_vien" || n.vai_tro === "quan_tri" || TRANG === "qt") return;
+    if (!H.sb || typeof H.sb.from !== "function") return;
+    var lan = ++tgLanHoi;
+    try {
+      H.sb.from("tro_giup").select("hs_id").eq("hs_id", n.id).maybeSingle().then(function (r) {
+        if (lan !== tgLanHoi || !r || r.error || !r.data || !H.nguoi || H.nguoi.id !== n.id) return;
+        var a = D.getElementById(TRANG === "thi" ? "adminLink" : "btnAdmin"); if (!a) return;
+        a.hidden = false; a.textContent = TRANG === "thi" ? "Soạn đề trợ giúp" : "🧑‍🎓 Soạn đề (HS trợ giúp)";
+        a.title = "Em là HS trợ giúp: soạn đề luyện tập, tải câu lên ngân hàng"; a.setAttribute("data-tg", "1");
+      }, function () {});
+    } catch (e) {}
+  }
+
   /* ---------- khởi động ---------- */
   function batDau() {
     baoDaDX();
     ["pointerdown", "keydown", "wheel", "touchstart", "scroll", "input"].forEach(function (ev) { addEventListener(ev, function () { ghiHoatDong(); }, { passive: true, capture: true }); });
     var diChuot = 0; addEventListener("mousemove", function () { var t = now(); if (t - diChuot > 20000) { diChuot = t; ghiHoatDong(); } }, { passive: true });
     addEventListener("hctp:nguoi", function () { var n = H.nguoi; if (n) lsSet(K_VAI, laGV(n) ? "gv" : "hs"); });
+    addEventListener("hctp:nguoi", function () { setTimeout(tgNut, 50); });
     D.addEventListener("visibilitychange", function () { if (D.visibilityState === "visible") { setTimeout(kiemTra, 1500); kiemCapNhat(false); } });
     addEventListener("pageshow", function (e) { if (e && e.persisted) { setTimeout(kiemTra, 1500); kiemCapNhat(true); } });
     addEventListener("storage", function (e) { if (e.key === K_HD && hop) anHop(); });

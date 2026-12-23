@@ -6,6 +6,7 @@ const QT = (window.HCTP = window.HCTP || {}).qt || (window.HCTP.qt = {});
 Object.defineProperties(QT, {
   $: { get: () => $, configurable: true, enumerable: true },
   $$: { get: () => $$, configurable: true, enumerable: true },
+  laTG: { get: () => laTG, configurable: true, enumerable: true },
   BUCKET: { get: () => BUCKET, configurable: true, enumerable: true },
   D: { get: () => D, configurable: true, enumerable: true },
   DIEM_MD: { get: () => DIEM_MD, configurable: true, enumerable: true },
@@ -112,7 +113,7 @@ const THANG_DS = [0.1, 0.25, 0.5, 1];
 const DIEM_MD = { tn: 0.25, ds: 1, tln: 0.5, tl: 1 };
 const L4 = ["A", "B", "C", "D"];
 const D = window.DocDe, HT = window.HT;
-let vuaLuuDe = null; let laQT = false; let user = null, des = [], cur = null, qs = [], ct = [], impData = null, dirty = false;
+let vuaLuuDe = null; let laQT = false, laTG = false; /* laTG: HS trợ giúp (23/12) */ let user = null, des = [], cur = null, qs = [], ct = [], impData = null, dirty = false;
 
 /* ---------- tiện ích ---------- */
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -370,10 +371,13 @@ async function refresh(session) {
     if (r.error) r = await sb.from("profiles").select("ho_ten, vai_tro, quan_tri, bi_khoa").eq("id", user.id).maybeSingle();
     if (r.error) r = await sb.from("profiles").select("ho_ten, vai_tro").eq("id", user.id).maybeSingle(); prof = r.data; }
   MON_DAY = Array.isArray(prof?.mon_day) ? prof.mon_day : [];
-  $("#who").textContent = user ? (prof?.ho_ten || user.email) + (prof?.quan_tri ? " · Quản trị" : "") : "";
-  const ok = prof?.vai_tro === "giao_vien" && !prof?.bi_khoa;
+  let tg = false; /* HS trợ giúp: học sinh có dòng trong bảng tro_giup (máy chủ chưa có bảng thì bỏ qua) */
+  if (user && prof && prof.vai_tro !== "giao_vien" && !prof.bi_khoa) { try { const t = await sb.from("tro_giup").select("hs_id").eq("hs_id", user.id).maybeSingle(); tg = !t.error && !!t.data; } catch (e) {} }
+  $("#who").textContent = user ? (prof?.ho_ten || user.email) + (prof?.quan_tri ? " · Quản trị" : tg ? " · HS trợ giúp" : "") : "";
+  const ok = (prof?.vai_tro === "giao_vien" && !prof?.bi_khoa) || tg;
+  laTG = tg; document.body.classList.toggle("la-tg", laTG);
   laQT = ok && !!prof?.quan_tri; document.body.classList.toggle("la-qt", laQT);
-  window.HCTP = Object.assign(window.HCTP || {}, { sb, trang: "qt", nguoi: user ? { id: user.id, email: user.email || "", ho_ten: prof?.ho_ten || "", lop: null, vai_tro: prof?.vai_tro || "hoc_sinh", quan_tri: laQT } : null });
+  window.HCTP = Object.assign(window.HCTP || {}, { sb, trang: "qt", nguoi: user ? { id: user.id, email: user.email || "", ho_ten: prof?.ho_ten || "", lop: null, vai_tro: prof?.vai_tro || "hoc_sinh", quan_tri: laQT, tro_giup: laTG } : null });
   try { dispatchEvent(new CustomEvent("hctp:nguoi", { detail: window.HCTP.nguoi })); } catch (e) {}
   $$(".chi-qt").forEach((e) => (e.hidden = !laQT));
   QT.capNhatTK(user, prof, ok);
@@ -423,6 +427,7 @@ async function huySoan() { if ($("#vEdit").hidden) return; if (!dirty) { locatio
 async function route() {
   if ($("#app").hidden) return;
   const [v, id] = (location.hash.slice(1) || "home").split("/");
+  if (laTG && !["list", "new", "edit", "bank"].includes(v)) { history.replaceState(null, "", "#list"); setNav("list"); return openList(); }
   if (v !== "tc" && !(await QT.tcRoi())) { history.replaceState(null, "", "#tc"); setNav("tc"); return; }
   if (!$("#vEdit").hidden && dirty && !(v === "edit" && cur && +id === cur.id)) {
     const dich = location.hash, k = await hoiThoatSoan();
@@ -453,7 +458,7 @@ async function loadDes() {
   let r; try { r = await sb.from("de_thi").select("*, cau_hoi(count), bai_lam(count), da_nop:bai_lam(count), dang_lam:bai_lam(count)")
     .not("da_nop.nop_luc", "is", null).is("dang_lam.nop_luc", null).gte("dang_lam.han_nop", new Date().toISOString()).order("created_at", { ascending: false }); } catch (e) { r = { error: e }; }
   if (r.error) r = await sb.from("de_thi").select("*, cau_hoi(count), bai_lam(count)").order("created_at", { ascending: false });
-  if (r.error) throw r.error; des = r.data || []; return des;
+  if (r.error) throw r.error; des = (r.data || []).filter((d) => !laTG || d.tao_boi === user?.id); return des;
 }
 // ô “Lượt làm” trong danh sách đề: tổng lượt, số em đang làm (chấm xanh), số bài đã nộp
 function oLuot(d) {
@@ -606,7 +611,7 @@ function renderList() {
     const lich = el("td", "hint nw", lichNgan(d.mo_tu, d.dong_luc)); lich.title = (d.mo_tu ? "Từ " + fmt(d.mo_tu) : "Mở ngay") + (d.dong_luc ? " đến " + fmt(d.dong_luc) : "");
     const stt = el("td"); stt.appendChild(el("span", "pill " + st[1], st[0]));
     const act = el("td"); const r = el("div", "acts");
-    const items = [["✏️ Sửa đề", () => (location.hash = "edit/" + d.id)],
+    let items = [["✏️ Sửa đề", () => (location.hash = "edit/" + d.id)],
      ["📡 Giám sát phòng thi", () => (location.hash = "live/" + d.id)],
      ["📋 Bảng điểm, xem và in bài", () => (location.hash = "grade/" + d.id)],
      ["📊 Thống kê và phân tích", () => (location.hash = "stats/" + d.id)],
@@ -616,6 +621,7 @@ function renderList() {
      ["🔗 Chép link cho học sinh", () => copy(linkDe(d.id))],
      ["⧉ Nhân bản đề", () => duplicate(d)],
      ["🗑 Xóa đề", () => xoaDes([d])]];
+    if (laTG) items = items.filter((x) => /^(✏️ Sửa đề|⧉ Nhân bản đề|🗑 Xóa đề)/.test(x[0]));
     tr._acts = items;
     const bm = btn("", "btn alt sm act more", () => moMenu(bm, items), "Thao tác với đề “" + d.tieu_de + "”");
     bm.setAttribute("aria-haspopup", "menu"); bm.append(el("span", "ic", "⋯"));
@@ -631,7 +637,7 @@ async function duplicate(d) {
   const ok = await dialog("Nhân bản đề?", "Tạo một bản sao “" + d.tieu_de + "” với toàn bộ câu hỏi và cấu trúc, ở trạng thái ẩn để thầy sửa trước khi mở.", [{ t: "Thôi", v: 0, cls: "alt" }, { t: "Nhân bản", v: 1 }]);
   if (!ok) return;
   try {
-    const { id, created_at, cau_hoi, bai_lam, tao_boi, ...rest } = d;
+    const { id, created_at, cau_hoi, bai_lam, da_nop, dang_lam, tao_boi, ...rest } = d; /* 23/12: bỏ cả số đã nộp/đang làm (lỗi "da_nop" khi Nhân bản) */
     const { data: nd, error } = await sb.from("de_thi").insert({ ...rest, tieu_de: (d.tieu_de + " (bản sao)").slice(0, 200), cong_khai: false, cong_bo_xh: false }).select().single(); if (error) throw error;
     const { data: cs, error: e2 } = await sb.from("cau_hoi").select("thu_tu, phan, chu_de, muc_do, noi_dung, pa_a, pa_b, pa_c, pa_d, dap_an, diem, hinh, nh_id" + ("xem_diem" in d ? ", loi_giai" : "")).eq("de_id", id); if (e2) throw e2;
     if (cs.length) { const { error: e3 } = await sb.from("cau_hoi").insert(cs.map((c) => ({ ...c, de_id: nd.id }))); if (e3) throw e3; }
