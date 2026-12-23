@@ -9,13 +9,13 @@ const MAC_DINH = [
   "id": "qt-khung",
   "ten": "Khung quản trị: đăng nhập, danh sách đề, điều hướng tab, hộp thoại",
   "tep": "core/qt-khung.js",
-  "v": "20261222g"
+  "v": "20261222i"
  },
  {
   "id": "thi-soan-de",
   "ten": "Soạn đề: trình soạn, nhập Word/Excel, mã phòng",
   "tep": "mod/thi/qt-soan-de.js",
-  "v": "20261222h"
+  "v": "20261222i"
  },
  {
   "id": "chat-qt",
@@ -33,7 +33,7 @@ const MAC_DINH = [
   "id": "ngan-hang",
   "ten": "Ngân hàng câu hỏi theo khối, chủ đề, bài",
   "tep": "mod/ngan-hang/qt.js",
-  "v": "20261222h2"
+  "v": "20261222i"
  },
  {
   "id": "nguoi-dung",

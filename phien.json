@@ -1,5 +1,5 @@
 {
-  "ban": "20261222h2",
+  "ban": "20261222i",
   "ghi_chu": "Số phiên bản từng tệp module. Sửa một module: tải tệp đó + tệp này (đổi số). 'tat': tắt khẩn cấp module lỗi. 'quan_tri': các phần của trang quản trị, nạp theo thứ tự.",
   "module": {
     "dich-vu": {
@@ -58,13 +58,13 @@
       "id": "qt-khung",
       "ten": "Khung quản trị: đăng nhập, danh sách đề, điều hướng tab, hộp thoại",
       "tep": "core/qt-khung.js",
-      "v": "20261222g"
+      "v": "20261222i"
     },
     {
       "id": "thi-soan-de",
       "ten": "Soạn đề: trình soạn, nhập Word/Excel, mã phòng",
       "tep": "mod/thi/qt-soan-de.js",
-      "v": "20261222h"
+      "v": "20261222i"
     },
     {
       "id": "chat-qt",
@@ -82,7 +82,7 @@
       "id": "ngan-hang",
       "ten": "Ngân hàng câu hỏi theo khối, chủ đề, bài",
       "tep": "mod/ngan-hang/qt.js",
-      "v": "20261222h2"
+      "v": "20261222i"
     },
     {
       "id": "nguoi-dung",

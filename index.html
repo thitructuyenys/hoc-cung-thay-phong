@@ -245,6 +245,8 @@
 <!-- LUYỆN TẬP -->
 <section class="view" id="v-luyen-tap" aria-labelledby="h-lt">
   <div class="sec-head"><span class="eyebrow">Luyện tập</span><h2 id="h-lt">Trắc nghiệm có chấm điểm</h2><p>Mỗi bộ có 5 câu, xếp từ Biết đến Hiểu rồi Vận dụng. Chọn đáp án để xem lời giải ngay.</p></div>
+  <!-- ĐỢT I-LT: đề luyện tập thầy cô soạn (chế độ Luyện tập) hiện ở đây, không lẫn với đề thi -->
+  <div id="ltDe" class="lt-de" aria-live="polite"></div>
   <div id="quizFilter" class="tools" style="margin-bottom:14px;font-weight:600;color:var(--muted)"></div>
   <div id="quizPick" class="sets"></div>
   <div id="quizRun" class="quiz" hidden></div>
@@ -435,5 +437,6 @@
 <!-- Cài ứng dụng nạp sớm để không lỡ sự kiện beforeinstallprompt; các module khác do nap.js nạp theo phien.json -->
 <script src="idx_pwa.js?v=20261221c" defer></script>
 <script type="module" src="nap.js?v=20261222g"></script>
+<script src="mod/trang-chu/luyen-tap-de.js?v=20261222i" defer></script>
 </body>
 </html>

@@ -116,7 +116,7 @@
       var ch = toChars(raw), plain = plainOf(ch).replace(/\s+$/, ""), t = plain.trim();
       var laTD = !!t && laTieuDePhan(t) && !RE_CAU.test(t);
       if (laTD) { finish(); phan.push({ ten: t.replace(/\s+/g, " "), loai: loaiPhan(t), diem: parseDiem(t) }); danTxt = []; danHinh = hn.filter(Boolean); hinhPhanTL = []; continue; }
-      if (hn.length && !RE_CAU.test(t)) { var hv = hn.filter(Boolean); if (cur) cur.hinh = (cur.hinh || []).concat(hv); else danHinh = danHinh.concat(hv); }
+      if (hn.length && !RE_CAU.test(t)) { var hv = hn.filter(Boolean); if (cur && inLG) cur.lg_hinh = (cur.lg_hinh || []).concat(hv); /* ĐỢT I-QT: hình của lời giải không gắn vào câu hỏi */ else if (cur) cur.hinh = (cur.hinh || []).concat(hv); else danHinh = danHinh.concat(hv); }
       if (!t) continue;
 
       var mc = RE_CAU.exec(t);
@@ -139,13 +139,13 @@
         continue;
       }
 
-      if (inLG) continue;
+      if (inLG) { if (RE_SKIP.test(t)) { finish(); continue; } cur.loi_giai = (cur.loi_giai ? cur.loi_giai + "\n" : "") + t; continue; }
       var mg = cur && cur.loai !== "tl" ? RE_LG.exec(t) : null;
       if (mg) {
         var gb = mg[1] || "", ga;
         if (cur.loai === "tn" && !cur.dap_an && (ga = /(?:chọn|đáp\s*án(?:\s*đúng)?(?:\s*là)?)\s*[:.\-]?\s*\(?([A-D])\b/i.exec(gb))) cur.dap_an = ga[1].toUpperCase();
         else if (cur.loai === "ds" && !cur.dap_an && /^[\sĐđDdSs,;.-]+$/.test(gb) && chuoiDS(gb)) cur.dap_an = chuoiDS(gb);
-        inLG = true; continue;
+        if (gb.trim()) cur.loi_giai = gb.trim(); inLG = true; continue;
       }
       var md = RE_DA.exec(t);
       if (md) {
@@ -227,7 +227,7 @@
       if (err.length) errors.push((phan.length > 1 ? "Phần " + q.phan + ", " : "") + "Câu " + q.so + ": " + err.join("; "));
       return { so: q.so, phan: q.phan, loai: lo, muc_do: q.muc_do || opts.mucDoMacDinh || "biet", noi_dung: q.noi_dung.replace(/[ \t]{2,}/g, " "),
         A: lo === "tn" || lo === "ds" ? q.A : "", B: lo === "tn" || lo === "ds" ? q.B : "", C: lo === "tn" || lo === "ds" ? q.C : "", D: lo === "tn" || lo === "ds" ? q.D : "",
-        dap_an: q.dap_an ? String(q.dap_an).trim() : null, diem: q.diem, hinh: q.hinh || [], loi: err };
+        dap_an: q.dap_an ? String(q.dap_an).trim() : null, diem: q.diem, hinh: q.hinh || [], loi_giai: q.loi_giai || "", lg_hinh: q.lg_hinh || [], loi: err };
     });
     mo += danHinh.length;
     if (mo) errors.push("Có " + mo + " hình không nằm dưới câu nào, trang bỏ qua.");

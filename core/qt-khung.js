@@ -515,6 +515,16 @@ function lichNgan(a, b) {
   return ngay(a) === ngay(b) ? ngay(a) + " " + gio(a) + "–" + gio(b) : ngay(a) + " " + gio(a) + " → " + ngay(b) + " " + gio(b);
 }
 /* Cho học sinh xem lại đề (câu hỏi, đáp án) sau khi thi, hoặc ẩn đi: đề giữa kỳ, cuối kỳ thường ẩn để các em không chép đề cho nhau */
+/* ĐỢT I-QT: xem điểm tách riêng xem đáp án (thầy Phong 22/12: "có lúc cho coi điểm không cho coi đáp án") */
+async function datXemDiem(d, xem) {
+  const ok = await dialog(xem ? "Cho học sinh xem điểm?" : "Ẩn điểm với học sinh?", xem ? "Học sinh đã nộp đề “" + d.tieu_de + "” sẽ thấy điểm của mình." : "Học sinh nộp đề “" + d.tieu_de + "” chỉ thấy “Đã nộp”, không thấy điểm. Thầy cô vẫn xem điểm trong Bảng điểm và Sổ điểm." + (d.xem_dap_an ? " Đáp án vẫn hiện theo ô “Cho học sinh xem đáp án”." : ""),
+    [{ t: "Thôi", v: 0, cls: "alt" }, { t: xem ? "Cho xem điểm" : "Ẩn điểm", v: 1 }]);
+  if (!ok) return;
+  const { error } = await sb.from("de_thi").update({ xem_diem: xem }).eq("id", d.id);
+  if (error) return toast(viErr(error));
+  d.xem_diem = xem; renderList();
+  toast(xem ? "Đã cho học sinh xem điểm đề “" + d.tieu_de + "”." : "Đã ẩn điểm đề “" + d.tieu_de + "” với học sinh.");
+}
 async function datXemLai(d, xem) {
   const ok = await dialog(xem ? "Cho học sinh xem lại đề?" : "Ẩn đề với học sinh?", xem
     ? "Học sinh đã nộp bài sẽ thấy lại câu hỏi, đáp án em chọn và đáp án đúng của đề “" + d.tieu_de + "”."
@@ -588,6 +598,7 @@ function renderList() {
     if (d.so_ma_de > 0) tags.appendChild(el("span", "pill m", d.so_ma_de + " mã đề"));
     else if (d.tron_cau || d.tron_dap_an) tags.appendChild(el("span", "pill m", "Trộn đề"));
     if (canChamLai(d.id)) { const cl = el("button", "pill o can-cham-lai", "🔄 Cần chấm lại"); cl.type = "button"; cl.title = "Đề đã sửa sau khi có bài nộp. Sửa xong hết thì bấm để chấm lại."; cl.addEventListener("click", () => chamLaiDe(d)); tags.appendChild(cl); }
+    if (d.xem_diem === false) { const ad = el("span", "pill m", "🙈 Ẩn điểm"); ad.title = "Học sinh nộp xong không thấy điểm. Bấm “⋯” > “Cho HS xem điểm” để mở."; tags.appendChild(ad); }
     if (!d.xem_dap_an && d.che_do !== "luyen_tap") { const an = el("span", "pill m", "🙈 Không cho xem lại đề"); an.title = "Học sinh nộp xong chỉ thấy điểm. Bấm “⋯” > “Cho HS xem lại đề” để mở."; tags.appendChild(an); }
     const ctd = ctOf(d); if (ctd.length > 1 || ctd[0].loai !== "tn") tags.appendChild(el("span", "pill m", ctd.length + " phần"));
     if (tags.children.length) t.appendChild(tags);
@@ -601,6 +612,7 @@ function renderList() {
      ["📊 Thống kê và phân tích", () => (location.hash = "stats/" + d.id)],
      ["🔄 Chấm lại các bài đã nộp", () => chamLaiDe(d)],
      [d.xem_dap_an ? "🙈 Ẩn đề với HS (không cho xem lại)" : "👁 Cho HS xem lại đề", () => datXemLai(d, !d.xem_dap_an)],
+     ...("xem_diem" in d ? [[d.xem_diem === false ? "👁 Cho HS xem điểm" : "🙈 Ẩn điểm với HS", () => datXemDiem(d, d.xem_diem === false)]] : []),
      ["🔗 Chép link cho học sinh", () => copy(linkDe(d.id))],
      ["⧉ Nhân bản đề", () => duplicate(d)],
      ["🗑 Xóa đề", () => xoaDes([d])]];
@@ -621,7 +633,7 @@ async function duplicate(d) {
   try {
     const { id, created_at, cau_hoi, bai_lam, tao_boi, ...rest } = d;
     const { data: nd, error } = await sb.from("de_thi").insert({ ...rest, tieu_de: (d.tieu_de + " (bản sao)").slice(0, 200), cong_khai: false, cong_bo_xh: false }).select().single(); if (error) throw error;
-    const { data: cs, error: e2 } = await sb.from("cau_hoi").select("thu_tu, phan, chu_de, muc_do, noi_dung, pa_a, pa_b, pa_c, pa_d, dap_an, diem, hinh, nh_id").eq("de_id", id); if (e2) throw e2;
+    const { data: cs, error: e2 } = await sb.from("cau_hoi").select("thu_tu, phan, chu_de, muc_do, noi_dung, pa_a, pa_b, pa_c, pa_d, dap_an, diem, hinh, nh_id" + ("xem_diem" in d ? ", loi_giai" : "")).eq("de_id", id); if (e2) throw e2;
     if (cs.length) { const { error: e3 } = await sb.from("cau_hoi").insert(cs.map((c) => ({ ...c, de_id: nd.id }))); if (e3) throw e3; }
     toast("Đã nhân bản"); location.hash = "edit/" + nd.id;
   } catch (e) { msg($("#listMsg"), viErr(e)); }

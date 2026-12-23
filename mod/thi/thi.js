@@ -157,6 +157,9 @@ sb.auth.onAuthStateChange((_e, s) => setTimeout(() => refreshUser(s), 0));
 /* ---------- Danh sách đề ---------- */
 const qsu = new URLSearchParams(location.search);
 let monF = qsu.has("mon") ? qsu.get("mon") : qsu.has("de") ? "" : "tin_hoc", lopF = "all";
+/* ĐỢT I-LT: danh sách ở đây chỉ có đề thi; đề luyện tập nằm ở mục Luyện tập trang chủ (thi.html?loai=luyen-tap vẫn xem được) */
+const loaiF = /^luyen[-_]?tap$/i.test(qsu.get("loai") || "") ? "luyen_tap" : "thi";
+if (loaiF === "luyen_tap") { try { const h = document.querySelector("#vList h1"); if (h) h.textContent = "Đề luyện tập"; const p = document.getElementById("ltDan"); if (p) p.innerHTML = '<a href="./#luyen-tap">← Về mục Luyện tập trang chủ</a> · <a href="thi.html">📝 Xem đề thi</a>'; } catch {} }
 function setChips(sel, attr, val) { $$(sel + " .chip").forEach((c) => c.setAttribute("aria-pressed", c.dataset[attr] === val ? "true" : "false")); }
 setChips("#monChips", "mon", monF);
 $("#monChips").addEventListener("click", (e) => { const c = e.target.closest(".chip"); if (!c) return; monF = c.dataset.mon; setChips("#monChips", "mon", monF); loadList(); });
@@ -236,7 +239,7 @@ window.addEventListener("online", taiNgay);
 const laLT = (x) => x.che_do === "luyen_tap";
 function stateOf(x) {
   const now = bayGio();
-  if (x.bai?.nop_luc) return { k: "done", t: "Đã nộp" + (x.bai.cho_cham ? " · chờ thầy chấm tự luận" : " · " + num(x.bai.diem) + "/" + num(x.thang_diem) + " điểm") + (laLT(x) && x.so_lan > 1 ? " · " + x.so_lan + " lần" : ""), c: "g" };
+  if (x.bai?.nop_luc) return { k: "done", t: "Đã nộp" + (x.bai.cho_cham ? " · chờ thầy chấm tự luận" : x.xem_diem === false || x.bai.diem == null ? "" : " · " + num(x.bai.diem) + "/" + num(x.thang_diem) + " điểm") + (laLT(x) && x.so_lan > 1 ? " · " + x.so_lan + " lần" : ""), c: "g" };
   if (x.bai && !x.bai.nop_luc && new Date(x.bai.han_nop).getTime() + 60000 > now) return { k: "doing", t: "Đang làm dở", c: "o" };
   if (x.bai) return { k: "late", t: "Hết giờ, chưa nộp", c: "r" };
   if (x.mo_tu && new Date(x.mo_tu).getTime() > now) return { k: "wait", t: "Chưa mở", c: "o" };
@@ -245,8 +248,8 @@ function stateOf(x) {
 }
 function renderList() {
   const g = $("#examGrid"); g.innerHTML = "";
-  const list = exams.filter((x) => lopF === "all" || x.khoi === lopF || x.khoi === "chung");
-  if (!list.length) { g.appendChild(el("div", "empty", "Chưa có đề thi nào ở mục này.")); g.firstChild.style.gridColumn = "1/-1"; return; }
+  const list = exams.filter((x) => (lopF === "all" || x.khoi === lopF || x.khoi === "chung") && laLT(x) === (loaiF === "luyen_tap"));
+  if (!list.length) { g.appendChild(el("div", "empty", loaiF === "luyen_tap" ? "Chưa có đề luyện tập nào ở mục này." : "Chưa có đề thi nào ở mục này.")); g.firstChild.style.gridColumn = "1/-1"; return; }
   list.forEach((x) => {
     const st = stateOf(x), c = el("article", "card exam");
     const p = el("div", "pills"); p.append(el("span", "pill", MON[x.mon] || x.mon), el("span", "pill", x.khoi === "chung" ? "Mọi lớp" : "Lớp " + x.khoi));
@@ -369,10 +372,34 @@ function bangTin(daCo, sauPhut) {
 }
 function armTuLuan() { giu = "tl"; document.addEventListener("visibilitychange", G.tl); window.addEventListener("beforeunload", G.unload); }
 function hinhBox(list) { const w = el("div", "qimgs");
-  list.forEach((u, k) => { const im = el("img", "qimg"); im.src = u; im.alt = "Hình " + (k + 1); im.loading = "lazy"; im.addEventListener("click", () => phongTo(u)); w.appendChild(im); }); return w; }
-function phongTo(u) { $("#zoomImg").src = u; $("#zoomBack").hidden = false; }
-$("#zoomBack").addEventListener("click", () => { $("#zoomBack").hidden = true; $("#zoomImg").removeAttribute("src"); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#zoomBack").hidden) $("#zoomBack").click(); });
+  list.forEach((u, k) => { const b = el("button", "qimg-w"); b.type = "button"; b.setAttribute("aria-label", "Phóng to hình " + (k + 1)); const im = el("img", "qimg"); im.src = u; im.alt = "Hình " + (k + 1); im.loading = "lazy"; b.appendChild(im); b.addEventListener("click", () => phongTo(u)); w.appendChild(b); }); return w; }
+/* ĐỢT I */ /* Phóng to hình (thầy Phong 22/12: "hình câu hỏi trên điện thoại nhỏ quá ko thấy"): chụm hai ngón, chạm đúp, nút + −, kéo để xem chỗ khác */
+const Z = { s: 1, x: 0, y: 0, p: new Map(), d0: 0, s0: 1, keo: null, cham: 0 };
+function zoomDat(s, x, y) { Z.s = Math.min(6, Math.max(1, s || 1)); if (Z.s === 1) { x = 0; y = 0; } Z.x = x || 0; Z.y = y || 0;
+  const im = $("#zoomImg"); im.style.transform = "translate(" + Z.x + "px," + Z.y + "px) scale(" + Z.s + ")";
+  const t = $("#zoomTyLe"); if (t) t.textContent = Math.round(Z.s * 100) + "%"; $("#zoomBack").classList.toggle("dang-to", Z.s > 1); }
+function zoomDung() { const b = $("#zoomBack"); if (b._thanh) return; b._thanh = 1;
+  const bar = el("div", "zoom-bar"); bar.addEventListener("click", (e) => e.stopPropagation());
+  const nut = (t, lab, f) => { const x = el("button", "", t); x.type = "button"; x.title = lab; x.setAttribute("aria-label", lab); x.addEventListener("click", f); return x; };
+  const ty = el("span", "zoom-ty", "100%"); ty.id = "zoomTyLe";
+  bar.append(nut("−", "Thu nhỏ", () => zoomDat(Z.s / 1.5, Z.x, Z.y)), ty, nut("+", "Phóng to", () => zoomDat(Z.s * 1.5, Z.x, Z.y)), nut("↺", "Vừa màn hình", () => zoomDat(1)), nut("✕", "Đóng", zoomDong));
+  b.append(bar, el("p", "zoom-goi", "Chụm hai ngón hoặc bấm + để phóng to, kéo để xem chỗ khác"));
+  const im = $("#zoomImg"); im.draggable = false;
+  im.addEventListener("click", (e) => e.stopPropagation());
+  im.addEventListener("dblclick", (e) => { e.stopPropagation(); zoomDat(Z.s > 1 ? 1 : 2.5); });
+  b.addEventListener("wheel", (e) => { e.preventDefault(); zoomDat(Z.s * (e.deltaY < 0 ? 1.2 : 1 / 1.2), Z.x, Z.y); }, { passive: false });
+  im.addEventListener("pointerdown", (e) => { try { im.setPointerCapture(e.pointerId); } catch {} Z.p.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (Z.p.size === 2) { const [a, c] = [...Z.p.values()]; Z.d0 = Math.hypot(a.x - c.x, a.y - c.y); Z.s0 = Z.s; Z.keo = null; }
+    else { Z.keo = { x: e.clientX - Z.x, y: e.clientY - Z.y }; if (e.pointerType === "touch") { const now = Date.now(); if (now - Z.cham < 300) zoomDat(Z.s > 1 ? 1 : 2.5); Z.cham = now; } } });
+  im.addEventListener("pointermove", (e) => { if (!Z.p.has(e.pointerId)) return; Z.p.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (Z.p.size === 2 && Z.d0) { const [a, c] = [...Z.p.values()]; zoomDat(Z.s0 * Math.hypot(a.x - c.x, a.y - c.y) / Z.d0, Z.x, Z.y); }
+    else if (Z.keo && Z.s > 1) zoomDat(Z.s, e.clientX - Z.keo.x, e.clientY - Z.keo.y); });
+  const tha = (e) => { Z.p.delete(e.pointerId); if (Z.p.size < 2) Z.d0 = 0; if (!Z.p.size) Z.keo = null; else { const [a] = [...Z.p.values()]; Z.keo = { x: a.x - Z.x, y: a.y - Z.y }; } };
+  im.addEventListener("pointerup", tha); im.addEventListener("pointercancel", tha); }
+function phongTo(u) { zoomDung(); $("#zoomImg").src = u; $("#zoomBack").hidden = false; zoomDat(1); }
+function zoomDong() { $("#zoomBack").hidden = true; $("#zoomImg").removeAttribute("src"); zoomDat(1); }
+$("#zoomBack").addEventListener("click", zoomDong);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#zoomBack").hidden) zoomDong(); });
 /* ---------- mất mạng, mất điện ---------- */
 const isNet = (e) => !navigator.onLine || /fetch|network|timeout|load failed|aborted|ECONN/i.test((e && e.message) || String(e || ""));
 let netBad = false;
@@ -716,12 +743,14 @@ let lastRes = null;
 function showResult(r) {
   lastRes = r; const ct = Array.isArray(r.cau_truc) && r.cau_truc.length ? r.cau_truc : [{ loai: "tn", diem: r.thang_diem }];
   const cho = r.cho_cham > 0;
-  $("#rScore").textContent = r.diem == null ? "…" : num(r.diem); $("#rScale").textContent = "trên " + num(r.thang_diem) + " điểm";
+  const anDiem = r.xem_diem === false; r.__anDiem = anDiem;
+  $("#rScore").textContent = anDiem ? "Đã nộp" : r.diem == null ? "…" : num(r.diem); $("#rScale").textContent = anDiem ? "Thầy cô chưa cho xem điểm đề này" : "trên " + num(r.thang_diem) + " điểm";
+  $("#rScore").classList.toggle("an-diem", anDiem);
   $("#rTitle").textContent = (r.tieu_de || "") + (r.ma_de ? " · Mã đề " + r.ma_de : "") + ((r.lan || 1) > 1 ? " · Lần " + r.lan : "");
   $("#rInfo").textContent = (cho ? "Còn " + r.cho_cham + " câu tự luận chờ thầy chấm, điểm sẽ cập nhật sau. " : "") + "Nộp lúc " + fmt(r.nop_luc) + (r.he_thong_nop ? " · hết giờ, máy chủ tự nộp các câu em đã lưu" : r.tu_dong_nop ? " · bài tự nộp" : "") + (r.ghi_chu ? " · Thầy ghi chú: " + r.ghi_chu : "");
   const rr = $("#rRetake"); rr.hidden = !r.lam_lai_duoc;
   const L = $("#rList"); L.innerHTML = "";
-  if (ct.length > 1 && Array.isArray(r.diem_phan) && r.diem_phan.length) {
+  if (!anDiem && ct.length > 1 && Array.isArray(r.diem_phan) && r.diem_phan.length) {
     const g = el("div", "parts");
     ct.forEach((p, i) => { const x = r.diem_phan.find((z) => z.phan === i + 1); const c = el("div", "card");
       c.append(el("span", "hint", tenPhan(p, i)), el("b", "", x ? (x.cho_cham ? "Chờ chấm" : num(x.diem) + " / " + num(x.toi_da)) : "–")); g.appendChild(c); });
@@ -732,17 +761,18 @@ function showResult(r) {
   ct.forEach((p, pi) => {
     const Q = ds.filter((q) => (q.phan || 1) === pi + 1); if (!Q.length) return;
     if (ct.length > 1 || p.loai !== "tn") L.appendChild(el("div", "phead")).appendChild(el("b", "", tenPhan(p, pi)));
-    Q.forEach((q, i) => L.appendChild(cauKetQua(q, i, q.loai || p.loai)));
+    Q.forEach((q, i) => L.appendChild(cauKetQua(q, i, q.loai || p.loai, r)));
   });
   show("vResult"); HT.veTrong(L);
 }
-function diemPill(q, lo) {
+function diemPill(q, lo, r) {
+  if (r && r.__anDiem) return el("span", "");
   if (lo === "tl" && q.diem == null) return el("span", "pt o", "Chờ thầy chấm");
   const d = Number(q.diem || 0), m = Number(q.toi_da || 0); return el("span", "pt " + (m && d >= m - 1e-9 ? "g" : d > 0 ? "o" : "r"), num(d) + "/" + num(m) + " đ");
 }
-function cauKetQua(q, i, lo) {
+function cauKetQua(q, i, lo, r) {
   const c = el("article", "card q");
-  const h = el("div", "qh"); const body = el("div", "qbody"); body.appendChild(rt("div", "", q.noi_dung)); h.append(el("b", "", "Câu " + (i + 1) + ":"), body, diemPill(q, lo)); c.appendChild(h);
+  const h = el("div", "qh"); const body = el("div", "qbody"); body.appendChild(rt("div", "", q.noi_dung)); h.append(el("b", "", "Câu " + (i + 1) + ":"), body, diemPill(q, lo, r)); c.appendChild(h);
   if (q.hinh && q.hinh.length) c.appendChild(hinhBox(q.hinh));
   if (lo === "tn") {
     const o = el("div", "opts");
@@ -769,6 +799,8 @@ function cauKetQua(q, i, lo) {
     if (!HT.rong(q.dap_an)) { const g = el("div", "ans"); g.append(el("div", "lb", "Gợi ý đáp án"), rt("div", "", q.dap_an)); c.appendChild(g); }
   }
   if (q.ghi_chu_gv) c.appendChild(el("p", "gcgv", "Thầy ghi chú: " + q.ghi_chu_gv));
+  if (q.loi_giai && !HT.rong(q.loi_giai)) { const d = el("details", "lg"); d.open = !!(r && r.che_do === "luyen_tap"); const sm = el("summary", "", "💡 Lời giải chi tiết"); d.append(sm, rt("div", "lg-nd", q.loi_giai));
+    d.querySelectorAll("img").forEach((im) => { im.style.cursor = "zoom-in"; im.addEventListener("click", () => phongTo(im.src)); }); c.appendChild(d); }
   return c;
 }
 $("#backList").addEventListener("click", loadList);
@@ -849,7 +881,7 @@ async function chatMo() {
   $("#chatBtn").hidden = false; chatVe();
   const { data } = await sb.from("tin_nhan_thi").select("*").eq("de_id", de).eq("hoc_sinh", user.id).order("tao_luc").limit(300);
   if (CH.de !== de) return;
-  CH.ds = Array.isArray(data) ? data : []; chatVe();
+  CH.ds = Array.isArray(data) ? data : []; chatVe(); chungMo();
   if (!CH.kenh) {
     CH.go = C18H.kenhGo(sb, "thi:" + de + ":" + user.id, false, (x) => CH.k.dangGo(x));
     CH.kenh = sb.channel("hoi-gv-" + user.id + "-" + de)
@@ -859,7 +891,34 @@ async function chatMo() {
       }).subscribe();
   }
 }
+/* Tin nhắn thầy cô gửi ở mục "Tin nhắn" (ngoài phòng thi) cũng hiện trong phòng thi để em đọc được */
+const CC = { kenh: null, ds: [] };
+async function chungMo() { if (!user || CC.kenh) return;
+  try { const { data } = await sb.from("tin_nhan").select("id, gv, tu_gv, noi_dung, anh, da_xem_luc, tao_luc").eq("hs", user.id).eq("tu_gv", true).is("da_xem_luc", null).order("tao_luc").limit(30);
+    CC.ds = Array.isArray(data) ? data : []; } catch { CC.ds = []; }
+  chungVe(false);
+  try { CC.kenh = sb.channel("tn-hs-thi-" + user.id).on("postgres_changes", { event: "INSERT", schema: "public", table: "tin_nhan", filter: "hs=eq." + user.id }, (ev) => {
+    const m = ev.new; if (m && m.tu_gv && !CC.ds.some((x) => x.id === m.id)) { CC.ds.push(m); chungVe(true); } }).subscribe(); } catch {} }
+function chungVe(moi) { let b = document.getElementById("chungTin"); const chua = CC.ds.filter((m) => !m.da_xem_luc);
+  if (!b) { b = el("div", "chung-tin"); b.id = "chungTin"; b.setAttribute("role", "status"); b.setAttribute("aria-live", "polite"); document.body.appendChild(b); }
+  b.innerHTML = ""; b.hidden = !chua.length || !run; if (b.hidden) return;
+  const m = chua[chua.length - 1], t = el("div", "ct-t");
+  t.append(el("b", "", "📩 Thầy cô nhắn em" + (chua.length > 1 ? " (" + chua.length + " tin)" : "")), el("span", "", m.anh && (!m.noi_dung || m.noi_dung === C18H.ANH_TXT) ? "📷 Ảnh" : String(m.noi_dung || "").slice(0, 140)));
+  const doc = el("button", "btn sm", "Đọc"); doc.type = "button"; doc.addEventListener("click", chungDoc); b.append(t, doc);
+  if (moi) { b.classList.remove("moi"); void b.offsetWidth; b.classList.add("moi"); } }
+async function chungDoc() { const chua = CC.ds.filter((m) => !m.da_xem_luc); if (!chua.length) return;
+  const box = el("div", "chung-ds");
+  chua.forEach((m) => { const r = el("div", "chung-m"); r.appendChild(el("small", "hint", fmt(m.tao_luc)));
+    if (m.noi_dung && !(m.anh && m.noi_dung === C18H.ANH_TXT)) { const p = el("p", "", m.noi_dung); p.style.whiteSpace = "pre-wrap"; r.appendChild(p); }
+    if (m.anh) { const im = el("img"); im.src = m.anh; im.alt = "Ảnh thầy cô gửi"; im.style.cssText = "max-width:100%;border-radius:10px;cursor:zoom-in"; im.addEventListener("click", () => phongTo(m.anh)); r.appendChild(im); }
+    box.appendChild(r); });
+  box.appendChild(el("p", "hint", "Em cần trả lời thì bấm “💬 Hỏi giáo viên”."));
+  const now = new Date().toISOString(); chua.forEach((m) => (m.da_xem_luc = now)); chungVe(false);
+  [...new Set(chua.map((m) => m.gv))].forEach((g) => { sb.rpc("da_xem_tin", { p_hs: user.id, p_gv: g }).then(() => {}, () => {}); });
+  await dialog("Tin nhắn của thầy cô", box, [{ t: "Đã đọc", v: 1 }]); }
+function chungDong() { if (CC.kenh) { try { sb.removeChannel(CC.kenh); } catch {} CC.kenh = null; } CC.ds = []; const b = document.getElementById("chungTin"); if (b) b.hidden = true; }
 function chatDong() {
+  chungDong();
   if (CH.kenh) { sb.removeChannel(CH.kenh); CH.kenh = null; }
   if (CH.go) { CH.go.dong(); CH.go = null; }
   CH.de = null; CH.ds = []; CH.mo = false; if (CH.k) CH.k.dangGo(false);

@@ -24,7 +24,23 @@ Object.defineProperties(QT, {
 QT.$("#btnBackList").addEventListener("click", () => (location.hash = "list"));
 QT.$("#btnHuySoan").addEventListener("click", () => QT.huySoan()); QT.$("#btnHuySoan2").addEventListener("click", () => QT.huySoan());
 function blankQ(phan, lo) { return { id: null, phan, muc_do: "biet", chu_de: "", noi_dung: "", A: "", B: "", C: "", D: "", dap_an: lo === "ds" ? "----" : null, diem: null, hinh: [] }; }
-function tuDong(c) { return { id: c.id, phan: c.phan || 1, muc_do: c.muc_do, chu_de: c.chu_de || "", noi_dung: c.noi_dung || "", A: c.pa_a ?? c.A ?? "", B: c.pa_b ?? c.B ?? "", C: c.pa_c ?? c.C ?? "", D: c.pa_d ?? c.D ?? "", dap_an: c.dap_an, diem: c.diem, hinh: (c.hinh || []).map((url) => ({ url })), nh: c.nh_id || null }; }
+
+/* ĐỢT I-QT: lời giải chi tiết + xem điểm. Cột mới chỉ gửi khi máy chủ đã có (đã chạy mig25). */
+QT.coI = () => (QT.des || []).some((x) => x && "xem_diem" in x) || !!(QT.cur && "xem_diem" in QT.cur);
+const escLG = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function ghepLG(lg, urls) { if (!urls.length) return lg; const t = String(lg || "").trim(), anh = urls.map((u) => '<p><img src="' + u + '" alt="Hình lời giải"></p>').join("");
+  if (/^\s*</.test(t)) return t + anh; return (t ? "<p>" + t.split("\n").map(escLG).join("<br>") + "</p>" : "") + anh; }
+QT.ghepLG = ghepLG;
+function oLoiGiai(q, label) { const d = QT.el("details", "lg-sua"); const coLG = () => !QT.HT.rong(q.loi_giai) || (q.lg_hinh || []).length; d.open = !!coLG();
+  const sm = QT.el("summary", "", "💡 Lời giải chi tiết"); const ghi = QT.el("span", "hint", coLG() ? "" : " (chưa có, bấm để viết)"); sm.appendChild(ghi); d.appendChild(sm);
+  d.appendChild(QT.rtf(() => q.loi_giai || "", (v) => { q.loi_giai = v; ghi.textContent = ""; }, { big: true, ph: "Các bước giải, giải thích vì sao chọn đáp án. Học sinh xem sau khi nộp (đề luyện tập xem ngay, đề thi khi thầy cô cho xem đáp án).", label: "Lời giải " + label, onInput: () => { QT.dirty = true; } }));
+  if ((q.lg_hinh || []).length) d.appendChild(QT.el("p", "mini", "Có " + q.lg_hinh.length + " hình của lời giải trong file, sẽ tải lên khi bấm Lưu đề."));
+  return d; }
+function capNhatNopTn() { const tn = QT.$("#fNopTn"), g = QT.$("#fNopTnGhi"); if (!tn) return; const toan = QT.$("#fMon").value === "toan";
+  if (toan) { if (!tn.disabled) tn.dataset.truoc = tn.checked ? "1" : ""; tn.checked = false; tn.disabled = true; } else if (tn.disabled) { tn.disabled = false; tn.checked = tn.dataset.truoc !== ""; }
+  if (g) g.hidden = !toan; }
+QT.$("#fMon").addEventListener("change", capNhatNopTn);
+function tuDong(c) { return { id: c.id, phan: c.phan || 1, muc_do: c.muc_do, chu_de: c.chu_de || "", noi_dung: c.noi_dung || "", loi_giai: c.loi_giai || "", A: c.pa_a ?? c.A ?? "", B: c.pa_b ?? c.B ?? "", C: c.pa_c ?? c.C ?? "", D: c.pa_d ?? c.D ?? "", dap_an: c.dap_an, diem: c.diem, hinh: (c.hinh || []).map((url) => ({ url })), nh: c.nh_id || null }; }
 let hinhGoc = new Set(), chuDeDs = [];
 async function openEditor(id) {
   QT.show("vEdit"); QT.msg(QT.$("#saveMsg"), ""); QT.msg(QT.$("#impMsg"), ""); hideImp(); QT.dirty = false;
@@ -42,14 +58,14 @@ async function openEditor(id) {
   QT.$("#fPhut").value = d.thoi_gian_phut; QT.$("#fMoTu").value = QT.cur ? QT.toLocalInput(d.mo_tu) : QT.toLocalInput(new Date()); QT.$("#fDongLuc").value = QT.toLocalInput(d.dong_luc);
   ["#fMoTu", "#fDongLuc"].forEach((s) => delete QT.$(s).dataset.goiY);
   const roi = d.so_lan_roi_toi_da == null ? "" : String(d.so_lan_roi_toi_da);
-  QT.$("#fRoi").value = roi; QT.$("#fXemDA").checked = !!d.xem_dap_an; QT.$("#fCongKhai").checked = !!d.cong_khai;
+  QT.$("#fRoi").value = roi; if (QT.$("#fXemDiem")) QT.$("#fXemDiem").checked = d.xem_diem !== false; QT.$("#fXemDA").checked = !!d.xem_dap_an; QT.$("#fCongKhai").checked = !!d.cong_khai;
   QT.$("#fCheDo").value = d.che_do || "thi"; QT.$("#fSoLan").value = d.so_lan_toi_da ?? ""; QT.$("#fTronCau").checked = !!d.tron_cau; QT.$("#fTronDA").checked = !!d.tron_dap_an;
   const md = String(d.so_ma_de || 0); if (![...QT.$("#fMaDe").options].some((o) => o.value === md)) QT.$("#fMaDe").appendChild(new Option(md + " mã đề", md)); QT.$("#fMaDe").value = md;
   QT.$("#fMaPhong").value = d.ma_phong || ""; QT.$("#fSauDong").checked = !!d.dap_an_sau_dong;
   if (QT.$("#fNopSau")) QT.$("#fNopSau").value = d.nop_sau_phut ?? ""; if (QT.$("#fTlRoi")) QT.$("#fTlRoi").checked = d.tl_roi_tab_khong_tinh !== false; if (QT.$("#fNopTn")) QT.$("#fNopTn").checked = d.nop_tn_truoc !== false;
   QT.$("#fSoDiemCot").value = SD_COT_DE.some(([k]) => k === (d.so_diem_cot || "")) ? d.so_diem_cot || "" : ""; QT.$("#fSoDiemHk").value = String(d.so_diem_hk || QT.hkHienTai());
   QT.$("#btnDelDe").hidden = !QT.cur; QT.$("#btnPreview").hidden = !QT.cur; if (QT.cur) QT.$("#btnPreview").href = "thi.html?de=" + QT.cur.id;
-  capNhatCachThi(); renderParts(); renderQs(); taiChuDe();
+  capNhatCachThi(); if (QT.$("#fNopTn")) QT.$("#fNopTn").disabled = false; capNhatNopTn(); renderParts(); renderQs(); taiChuDe();
 }
 // Ô ngày giờ trống: bấm vào là điền sẵn ngày giờ trên máy (Đóng đề = giờ mở + thời gian làm bài), thầy chỉ sửa số cần đổi
 function ganGioGoiY() {
@@ -232,6 +248,7 @@ function noiDungCau(q, lo, label, after, onInput) {
     const w = QT.el("div"); w.appendChild(QT.el("div", "lbl2", "Hướng dẫn chấm / đáp án mẫu (học sinh không thấy khi làm bài)"));
     w.appendChild(QT.rtf(() => q.dap_an || "", (v) => (q.dap_an = v), { big: true, ph: "Ý 1 (0,5 điểm): ...", label: "Hướng dẫn chấm " + label })); f.appendChild(w);
   }
+  f.appendChild(oLoiGiai(q, label));
   return f;
 }
 function qCard(q, so) {
@@ -295,6 +312,7 @@ async function saveDe(o) { const veDS = !(o && o.ve === false);
     row.nop_sau_phut = nsGo === "" ? null : nsSo; row.tl_roi_tab_khong_tinh = QT.$("#fTlRoi") ? QT.$("#fTlRoi").checked : true; }
   // cột mới (đợt H)
   if ((QT.des || []).some((x) => x && "nop_tn_truoc" in x) || (QT.cur && "nop_tn_truoc" in QT.cur)) row.nop_tn_truoc = QT.$("#fNopTn") && !QT.$("#fNopTn").checked ? false : null;
+  if (QT.coI()) row.xem_diem = !QT.$("#fXemDiem") || QT.$("#fXemDiem").checked; /* ĐỢT I-QT2 */
   QT.$("#btnSave").disabled = true; QT.msg(QT.$("#saveMsg"), "Đang lưu...", true);
   try {
     let id = QT.cur?.id;
@@ -303,12 +321,14 @@ async function saveDe(o) { const veDS = !(o && o.ve === false);
     const { data: old, error: e0 } = await QT.sb.from("cau_hoi").select("id").eq("de_id", id); if (e0) throw e0;
     const keep = new Set(QT.qs.filter((q) => q.id).map((q) => q.id)), del = old.map((o) => o.id).filter((x) => !keep.has(x));
     if (del.length) { const { error } = await QT.sb.from("cau_hoi").delete().in("id", del); if (error) throw error; }
-    await QT.taiHinhLen(QT.qs, "de-" + id, QT.$("#saveMsg")); QT.msg(QT.$("#saveMsg"), "Đang lưu câu hỏi...", true);
+    await QT.taiHinhLen(QT.qs, "de-" + id, QT.$("#saveMsg"));
+    { const lgQ = QT.qs.filter((q) => (q.lg_hinh || []).length); if (lgQ.length) { await QT.taiHinhLen(lgQ.map((q) => ({ hinh: q.lg_hinh })), "de-" + id, QT.$("#saveMsg")); lgQ.forEach((q) => { q.loi_giai = ghepLG(q.loi_giai, q.lg_hinh.map((h) => h.url).filter(Boolean)); q.lg_hinh = []; }); } }
+    QT.msg(QT.$("#saveMsg"), "Đang lưu câu hỏi...", true); const coI = QT.coI();
     const toRow = (q, i) => { const lo = QT.loaiOf(q), co = lo === "tn" || lo === "ds", u = (q.hinh || []).map((h) => h.url).filter(Boolean);
       return { de_id: id, thu_tu: i + 1, phan: q.phan, muc_do: q.muc_do || "biet", chu_de: (q.chu_de || "").trim() || null, noi_dung: String(q.noi_dung || "").trim(),
         pa_a: co ? String(q.A || "").trim() : null, pa_b: co ? String(q.B || "").trim() : null, pa_c: co ? String(q.C || "").trim() : null, pa_d: co ? String(q.D || "").trim() : null,
         dap_an: lo === "tl" ? (QT.HT.rong(q.dap_an) ? null : q.dap_an) : lo === "tln" ? String(q.dap_an).trim() : q.dap_an,
-        diem: q.diem == null || q.diem === "" ? null : Number(q.diem), hinh: u.length ? u : null, nh_id: q.nh || null }; };
+        diem: q.diem == null || q.diem === "" ? null : Number(q.diem), hinh: u.length ? u : null, nh_id: q.nh || null, ...(coI ? { loi_giai: QT.HT.rong(q.loi_giai) ? null : q.loi_giai } : {}) }; };
     for (const [q, i] of QT.qs.map((q, i) => [q, i]).filter(([q]) => q.id)) { const { error } = await QT.sb.from("cau_hoi").update(toRow(q, i)).eq("id", q.id); if (error) throw error; }
     const ins = QT.qs.map((q, i) => [q, i]).filter(([q]) => !q.id);
     if (ins.length) { const { data, error } = await QT.sb.from("cau_hoi").insert(ins.map(([q, i]) => toRow(q, i))).select("id, thu_tu"); if (error) throw error;
@@ -401,7 +421,8 @@ async function useImp(replace) { if (!QT.impData) return; const data = QT.impDat
   else map = ph.map((p) => { let k = QT.ct.findIndex((x) => x.loai === p.loai); if (k < 0) { QT.ct.push(p); k = QT.ct.length - 1; } return k + 1; });
   const add = [];
   for (const q of data.cau) { const pp = map[(q.phan || 1) - 1] || 1;
-    add.push({ id: null, phan: pp, muc_do: q.muc_do, chu_de: q.chu_de || "", noi_dung: q.noi_dung, A: q.A || "", B: q.B || "", C: q.C || "", D: q.D || "", dap_an: q.dap_an, diem: q.diem, loi: q.loi, hinh: await QT.hinhTuNguon(q.hinh, bad, "Phần " + QT.LA[pp - 1] + " câu " + q.so) }); }
+    add.push({ id: null, phan: pp, muc_do: q.muc_do, chu_de: q.chu_de || "", noi_dung: q.noi_dung, A: q.A || "", B: q.B || "", C: q.C || "", D: q.D || "", dap_an: q.dap_an, diem: q.diem, loi: q.loi, hinh: await QT.hinhTuNguon(q.hinh, bad, "Phần " + QT.LA[pp - 1] + " câu " + q.so),
+      loi_giai: q.loi_giai || "", lg_hinh: (q.lg_hinh || []).length ? await QT.hinhTuNguon(q.lg_hinh, bad, "Phần " + QT.LA[pp - 1] + " câu " + q.so + " (lời giải)") : [] }); }
   QT.qs = replace ? add : QT.qs.concat(add); QT.dirty = true; hideImp(); const nOk = add.reduce((a, q) => a + q.hinh.length, 0);
   QT.msg(QT.$("#impMsg"), "Đã đưa " + add.length + " câu" + (nOk ? " và " + nOk + " hình" : "") + " vào đề, tổng " + QT.num(QT.tongDiem()) + " điểm. Thầy xem lại điểm từng phần ở mục 3 rồi bấm Lưu đề.", true); renderParts(); renderQs(); QT.$("#qEditor").scrollIntoView({ behavior: "smooth" });
   if (bad.length) QT.dialog("Có hình chưa đưa vào được", bad.join("\n"), [{ t: "Đã hiểu", v: 1 }]); }
@@ -409,7 +430,7 @@ QT.$("#btnImpAdd").addEventListener("click", () => useImp(false));
 QT.$("#btnImpReplace").addEventListener("click", async () => { if (QT.qs.length && !(await QT.dialog("Thay toàn bộ câu hỏi?", "Đề đang có " + QT.qs.length + " câu. Các câu này và cấu trúc đề sẽ được thay bằng " + QT.impData.cau.length + " câu mới khi thầy bấm Lưu đề.", [{ t: "Thôi", v: 0, cls: "alt" }, { t: "Thay", v: 1, cls: "orange" }]))) return; useImp(true); });
 
 /* ---------- rút đề từ ngân hàng / đưa câu vào ngân hàng ---------- */
-function nhToQ(c, phan) { return { id: null, phan, muc_do: c.muc_do, chu_de: c.chu_de || "", noi_dung: c.noi_dung || "", A: c.pa_a || "", B: c.pa_b || "", C: c.pa_c || "", D: c.pa_d || "", dap_an: c.dap_an, diem: null, hinh: (c.hinh || []).map((url) => ({ url })), nh: c.id }; }
+function nhToQ(c, phan) { return { id: null, phan, muc_do: c.muc_do, chu_de: c.chu_de || "", noi_dung: c.noi_dung || "", loi_giai: c.loi_giai || "", A: c.pa_a || "", B: c.pa_b || "", C: c.pa_c || "", D: c.pa_d || "", dap_an: c.dap_an, diem: null, hinh: (c.hinh || []).map((url) => ({ url })), nh: c.id }; }
 function tronMang(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 /* ---------- lấy câu từ ngân hàng: bốc ngẫu nhiên hoặc tự chọn, tránh câu đã dùng ở các đề gần đây ---------- */
 const NHK = { kho: [], dung: new Map(), gan: new Set(), tranh: +(localStorage.getItem("hctp_tranh") || 2), mon: "" };
@@ -532,12 +553,18 @@ QT.$("#btnToBank").addEventListener("click", async () => {
   const ok = await QT.dialog("Đưa câu vào ngân hàng?", "Thêm " + moi.length + " câu (bỏ qua câu đã có hoặc còn thiếu) vào ngân hàng môn " + QT.MON[QT.$("#fMon").value] + ", lớp " + QT.$("#fKhoi").value + ". Chủ đề và mức độ đi theo câu.", [{ t: "Thôi", v: 0, cls: "alt" }, { t: "Thêm", v: 1 }]);
   if (!ok) return;
   const rows = moi.map((q) => { const lo = QT.loaiOf(q), cop = lo === "tn" || lo === "ds", u = (q.hinh || []).map((h) => h.url).filter(Boolean);
-    return { mon: QT.$("#fMon").value, khoi: QT.$("#fKhoi").value, chu_de: (q.chu_de || "").trim() || null, loai: lo, muc_do: q.muc_do || "biet", noi_dung: q.noi_dung, pa_a: cop ? q.A : null, pa_b: cop ? q.B : null, pa_c: cop ? q.C : null, pa_d: cop ? q.D : null, dap_an: q.dap_an ?? null, hinh: u.length ? u : null }; });
+    return { mon: QT.$("#fMon").value, khoi: QT.$("#fKhoi").value, chu_de: (q.chu_de || "").trim() || null, loai: lo, muc_do: q.muc_do || "biet", noi_dung: q.noi_dung, pa_a: cop ? q.A : null, pa_b: cop ? q.B : null, pa_c: cop ? q.C : null, pa_d: cop ? q.D : null, dap_an: q.dap_an ?? null, hinh: u.length ? u : null, ...(QT.coI() && !QT.HT.rong(q.loi_giai) ? { loi_giai: q.loi_giai } : {}) }; });
   const { error: e2 } = await QT.sb.from("ngan_hang").insert(rows); QT.toast(e2 ? QT.viErr(e2) : "Đã thêm " + rows.length + " câu vào ngân hàng");
 });
 /* Trợ lý trang quản trị: mục hỏi đáp của phần này (chuyển từ core/tro-ly.js, đợt C 21/12/2026).
    Sửa chức năng phần này thì sửa luôn mục hỏi đáp ở đây để Trợ lý trả lời đúng. */
 try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.them([
+    { t: "Lời giải chi tiết cho học sinh (như trong Word)", go: "new",
+      k: "loi giai chi tiet huong dan giai giai thich dap an hoc sinh xem loi giai sau khi nop luyen de toan tin nhu trong word loi giai co hinh",
+      b: "• Tải đề Word có dòng “Lời giải:” hoặc “Hướng dẫn giải:” ngay dưới mỗi câu: các dòng và hình sau đó được đọc thành lời giải của câu (hình lời giải không lẫn vào hình câu hỏi).\n• Hoặc khi soạn đề, mỗi câu có mục “💡 Lời giải chi tiết”: bấm để viết, dán công thức, bảng.\n• Học sinh xem lời giải ở phần kết quả: đề luyện tập mở sẵn ngay sau khi nộp; đề thi chỉ hiện khi thầy cô cho xem đáp án.\n• Lời giải đi theo câu khi đưa vào ngân hàng hoặc rút câu từ ngân hàng." },
+    { t: "Cho xem điểm nhưng không cho xem đáp án (và ngược lại)", go: "new",
+      k: "xem diem xem dap an tach rieng cho xem diem khong cho xem dap an an diem an dap an hoc sinh thay diem khong thay de",
+      b: "Khi soạn đề, mục Cách thi có 2 ô riêng: “Cho học sinh xem điểm sau khi nộp” và “Cho học sinh xem đáp án sau khi nộp”. Tích ô nào thì học sinh thấy phần đó. Đổi nhanh ở danh sách đề: bấm ⋯ cạnh đề > “🙈 Ẩn điểm với HS” hoặc “👁 Cho HS xem điểm”. Đề đang ẩn điểm có nhãn “🙈 Ẩn điểm”." },
     { t: "Số phút tối thiểu mới được nộp bài", go: "new",
       k: "phut toi thieu moi duoc nop nop som nop bai som khoa nut nop dem nguoc bao nhieu phut moi duoc nop thoi gian toi thieu quy dinh nop",
       b: "Khi soạn đề, ở mục 1 có ô “Được nộp sau bao nhiêu phút”. Ví dụ đề 45 phút, thầy gõ 30: học sinh vào bài thấy dòng báo, nút Nộp bài khóa và đếm ngược, tới phút thứ 30 mới bấm được.\nHết giờ làm bài, hoặc rời trang quá số lần, bài vẫn tự nộp như thường. Để trống ô là nộp lúc nào cũng được. Số phút phải nhỏ hơn thời gian làm bài." },

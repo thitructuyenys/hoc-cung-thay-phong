@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://qoigfrlxvkekimkkzydk.supabase.co" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm">
 <link rel="modulepreload" href="core/hctp.js?v=20261220a">
-<link rel="modulepreload" href="core/qt-nap.js?v=20261222h">
+<link rel="modulepreload" href="core/qt-nap.js?v=20261222i">
 <link rel="modulepreload" href="core/qt-khung.js?v=20261222f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -184,10 +184,12 @@ else if(g){g.hidden=false;if(b){b.disabled=true;b.setAttribute("data-cho","1");b
             <label class="chk"><input type="checkbox" id="fTronDA"> Trộn thứ tự phương án A, B, C, D</label>
           </div>
           <div class="field w2" style="gap:8px">
+            <!-- ĐỢT I-QT: xem điểm tách riêng xem đáp án -->
+            <label class="chk"><input type="checkbox" id="fXemDiem" checked> Cho học sinh xem điểm sau khi nộp</label>
             <label class="chk"><input type="checkbox" id="fXemDA" checked> Cho học sinh xem đáp án sau khi nộp</label>
             <label class="chk"><input type="checkbox" id="fSauDong"> Chỉ hiện đáp án khi đề đã đóng</label>
             <label class="chk"><input type="checkbox" id="fTlRoi" checked> Khi mở lại riêng phần tự luận: rời trang không tính lỗi (chỉ ghi lại)</label>
-            <label class="chk"><input type="checkbox" id="fNopTn" checked> Đề có câu tự luận: cho học sinh nộp phần trắc nghiệm trước, rồi làm tiếp tự luận</label>
+            <label class="chk"><input type="checkbox" id="fNopTn" checked> Đề có câu tự luận: cho học sinh nộp phần trắc nghiệm trước, rồi làm tiếp tự luận <span class="hint" id="fNopTnGhi" hidden>(môn Toán: học sinh nộp cả bài một lần)</span></label>
           </div>
           <div class="field w2"><label for="fMaPhong">Mã vào phòng thi (bỏ trống = không cần mã)</label>
             <div class="row" style="flex-wrap:nowrap"><input class="inp" id="fMaPhong" maxlength="40" autocomplete="off" placeholder="Ví dụ: 482915"><button class="btn alt sm" type="button" id="btnMaPhong">Tạo mã</button></div></div>
@@ -475,15 +477,16 @@ else if(g){g.hidden=false;if(b){b.disabled=true;b.setAttribute("data-cho","1");b
 <div class="toast" id="toast" role="status"></div>
 <div id="printArea"></div>
 <!-- Đợt B: mã quản trị nằm ở các tệp riêng; core/qt-nap.js nạp từng phần (tab), phần lỗi không làm hỏng phần khác -->
-<script src="thu-vien/parser.js?v=20261222f" defer></script>
+<script src="thu-vien/parser.js?v=20261222i" defer></script>
 <script src="thu-vien/hien-thi.js?v=20261221b" defer></script>
 <script src="thu-vien/xh.js?v=20261221b" defer></script>
 <script src="core/tro-ly.js?v=20261222h" defer></script>
+<script src="core/qt-led.js?v=20261222i" defer></script>
 <script src="mod/trang-chu/tc-chung.js?v=20261221b" defer></script>
 <script src="nen_anh.js?v=18" defer></script>
 <script src="online.js?v=20261221c" defer></script>
 <script src="core/online-cham.js?v=20261222g" defer></script>
 <script src="chat18_core.js?v=20261222f" defer></script>
-<script type="module" src="core/qt-nap.js?v=20261222h"></script>
+<script type="module" src="core/qt-nap.js?v=20261222i"></script>
 </body>
 </html>
