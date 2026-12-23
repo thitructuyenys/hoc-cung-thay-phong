@@ -19,10 +19,12 @@ const ndSapXoa = (cfg, them) => ndRows.filter((r) => r.vai_tro !== "quan_tri" &&
 function hoatDongText(r) { if (!r.hoat_dong) return "Chưa có"; const n = soNgayNghi(r);
   return n <= 0 ? "Hôm nay" : n === 1 ? "Hôm qua" : n + " ngày trước"; }
 
+let ndTG = null;
 async function openUsers() {
   QT.show("vUsers"); QT.setNav("users"); QT.msg(QT.$("#ndMsg"), "Đang tải...", true);
-  const [{ data, error }, cf, md] = await Promise.all([QT.sb.rpc("ds_nguoi_dung"), QT.sb.from("cau_hinh").select("v").eq("k", "tu_xoa").maybeSingle(),
-    QT.sb.from("profiles").select("id, mon_day").eq("vai_tro", "giao_vien")]);
+  const [{ data, error }, cf, md, tg] = await Promise.all([QT.sb.rpc("ds_nguoi_dung"), QT.sb.from("cau_hinh").select("v").eq("k", "tu_xoa").maybeSingle(),
+    QT.sb.from("profiles").select("id, mon_day").eq("vai_tro", "giao_vien"), QT.sb.rpc("ds_tro_giup").then((x) => x, () => ({ error: 1 }))]);
+  ndTG = tg && !tg.error && Array.isArray(tg.data) ? new Set(tg.data.map((x) => x.hs_id)) : null; /* 23/12: HS trợ giúp (null = máy chủ chưa có) */
   if (error) { ndRows = []; renderND(); return QT.msg(QT.$("#ndMsg"), /does not exist|ds_nguoi_dung/.test(error.message) ? "Máy chủ chưa có chức năng phân quyền." : QT.viErr(error)); }
   ndRows = data || []; ndCoMon = !md?.error;
   if (ndCoMon) { const m = new Map((md.data || []).map((x) => [x.id, x.mon_day || []])); ndRows.forEach((r) => (r.mon_day = m.get(r.id) || [])); }
@@ -48,7 +50,7 @@ function renderND() {
     if (ndXoaDuoc(r)) { cb.setAttribute("aria-label", "Chọn " + (r.ho_ten || r.email)); cb.addEventListener("change", () => { cb.checked ? ndChon.add(r.id) : ndChon.delete(r.id); renderND(); }); }
     else { cb.disabled = true; cb.title = r.la_toi ? "Không xóa được tài khoản của chính mình." : "Không xóa được tài khoản Quản trị."; cb.setAttribute("aria-label", cb.title); }
     c0.appendChild(cb);
-    vt.appendChild(QT.el("span", lp, nh)); if (r.bi_khoa) { vt.appendChild(document.createTextNode(" ")); vt.appendChild(QT.el("span", "pill r", "🔒 Đã khóa")); }
+    vt.appendChild(QT.el("span", lp, nh)); if (ndTG && ndTG.has(r.id) && r.vai_tro === "hoc_sinh") { vt.appendChild(document.createTextNode(" ")); vt.appendChild(QT.el("span", "pill o", "⭐ HS trợ giúp")); } if (r.bi_khoa) { vt.appendChild(document.createTextNode(" ")); vt.appendChild(QT.el("span", "pill r", "🔒 Đã khóa")); }
     if (ndCoMon && r.vai_tro !== "hoc_sinh") vt.appendChild(QT.el("div", "nd-mon", r.vai_tro === "quan_tri" ? "📚 Mọi môn" : r.mon_day?.length ? "📚 " + r.mon_day.map((m) => QT.MON[m] || m).join(", ") : "📚 Chưa gán môn"));
     const ten = QT.el("td", "", r.ho_ten || "(chưa ghi tên)"); if (r.la_toi) ten.appendChild(QT.el("div", "hint", "Tài khoản của thầy"));
     const act = QT.el("td"), ar = QT.el("div", "row"); ar.style.flexWrap = "nowrap";
@@ -71,11 +73,19 @@ function renderND() {
 async function doiVai(r) {
   const ten = r.ho_ten || r.email, f = QT.el("div");
   f.appendChild(QT.el("p", "hint", "Chọn vai trò mới cho " + ten + ":"));
-  const ops = [["hoc_sinh", "🎒 Học sinh", "Chỉ làm bài thi."], ["giao_vien", "👩‍🏫 Giáo viên", "Vào trang quản trị, chỉ thấy đề và lớp của mình (gán môn ở nút Môn dạy)."], ["quan_tri", "🛡 Quản trị", "Toàn quyền như thầy, kể cả phân quyền và dọn dữ liệu."]];
+  const laTGr = !!(ndTG && ndTG.has(r.id) && r.vai_tro === "hoc_sinh"), hienTai = laTGr ? "tro_giup" : r.vai_tro;
+  const ops = [["hoc_sinh", "🎒 Học sinh", "Chỉ làm bài thi."], ...(ndTG ? [["tro_giup", "⭐ HS trợ giúp", "Học sinh được vào trang quản trị để soạn đề luyện tập và đưa câu vào ngân hàng đề chung. Không xem đề thi của thầy cô, không xem điểm của bạn khác. Đề em soạn chờ thầy cô duyệt."]] : []), ["giao_vien", "👩‍🏫 Giáo viên", "Vào trang quản trị, chỉ thấy đề và lớp của mình (gán môn ở nút Môn dạy)."], ["quan_tri", "🛡 Quản trị", "Toàn quyền như thầy, kể cả phân quyền và dọn dữ liệu."]];
   ops.forEach(([v, t, g]) => { const l = QT.el("label", "fld"); l.style.cssText = "display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointer";
-    const i = QT.el("input"); i.type = "radio"; i.name = "ndVai"; i.value = v; i.checked = v === r.vai_tro; const b = QT.el("div"); b.append(QT.el("b", "", t), QT.el("div", "hint", g)); l.append(i, b); f.appendChild(l); });
+    const i = QT.el("input"); i.type = "radio"; i.name = "ndVai"; i.value = v; i.checked = v === hienTai; const b = QT.el("div"); b.append(QT.el("b", "", t), QT.el("div", "hint", g)); l.append(i, b); f.appendChild(l); });
   const k = await QT.dialog("Đổi vai trò", f, [{ t: "Hủy", v: 0, cls: "alt", esc: 1 }, { t: "Lưu", v: 1 }]); if (!k) return;
-  const v = f.querySelector("input[name=ndVai]:checked")?.value; if (!v || v === r.vai_tro) return;
+  const v = f.querySelector("input[name=ndVai]:checked")?.value; if (!v || v === hienTai) return;
+  if (v === "tro_giup" || laTGr) { /* HS trợ giúp: vẫn là học sinh, cấp hoặc bỏ quyền trợ giúp */
+    if (v === "tro_giup" && r.vai_tro !== "hoc_sinh") { const e1 = (await QT.sb.rpc("dat_vai_tro", { p_id: r.id, p_vai: "hoc_sinh" })).error; if (e1) return QT.toast(QT.viErr(e1)); }
+    const e2 = (await QT.sb.rpc("dat_tro_giup", { p_ids: [r.id], p_bat: v === "tro_giup" })).error; if (e2) return QT.toast(QT.viErr(e2));
+    if (v !== "tro_giup" && v !== "hoc_sinh") { if (v === "quan_tri" && !(await QT.dialog("Cấp quyền quản trị?", ten + " sẽ có toàn quyền như thầy: thấy mọi đề, mọi lớp, đổi vai trò và khóa người khác, dọn dữ liệu.", [{ t: "Hủy", v: 0, cls: "alt", esc: 1 }, { t: "Cấp quyền", v: 1 }]))) { openUsers(); return; }
+      const e3 = (await QT.sb.rpc("dat_vai_tro", { p_id: r.id, p_vai: v })).error; if (e3) return QT.toast(QT.viErr(e3)); }
+    QT.toast(v === "tro_giup" ? "Đã cấp quyền HS trợ giúp cho " + ten + ". Em đăng nhập trang Quản trị bằng tài khoản học sinh của mình." : "Đã bỏ quyền HS trợ giúp của " + ten + (v === "hoc_sinh" ? "." : ", đổi thành " + VAI[v][0].replace(/^\S+ /, "") + "."));
+    try { window.dispatchEvent(new CustomEvent("hctp:tro-giup-doi")); } catch (x) {} openUsers(); return; }
   if (v === "quan_tri" && !(await QT.dialog("Cấp quyền quản trị?", ten + " sẽ có toàn quyền như thầy: thấy mọi đề, mọi lớp, đổi vai trò và khóa người khác, dọn dữ liệu.", [{ t: "Hủy", v: 0, cls: "alt", esc: 1 }, { t: "Cấp quyền", v: 1 }]))) return;
   const { error } = await QT.sb.rpc("dat_vai_tro", { p_id: r.id, p_vai: v });
   if (error) return QT.toast(QT.viErr(error));
