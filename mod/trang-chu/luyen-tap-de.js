@@ -57,7 +57,9 @@
     if (!ds.length) { box.appendChild(el("p", "ltd-trong", tat.length && (loc.mon || loc.lop) ? "Chưa có đề luyện tập " + tenLoc() + ". Bấm “Xem tất cả đề” để xem đề của môn, khối khác." : "Thầy cô chưa mở đề luyện tập nào cho lớp em.")); return; }
     var g = el("div", "ltd-ds");
     ds.forEach(function (x) { var a = el("a", "card ltd"); a.href = "thi.html?de=" + encodeURIComponent(x.id);
-      a.append(el("b", "", x.tieu_de || "Đề luyện tập"));
+      var tde = el("b", "", x.tieu_de || "Đề luyện tập"); a.append(tde);
+      /* Đợt M: nhãn Mới / Chưa làm / hạn nộp (core/de-cho.js) */
+      try { var nh = window.hctpDeCho && window.hctpDeCho.nhan(x.id); if (nh) { if (nh.moi) tde.appendChild(el("span", "dc-nhan moi", "🆕 Mới")); else if (!nh.dangLam) tde.appendChild(el("span", "dc-nhan cho", "Chưa làm")); if (nh.han) tde.appendChild(el("span", "dc-nhan han", "⏳ " + nh.han)); } } catch (e) {}
       var m = el("div", "ltd-m"); m.append(el("span", "", MON[x.mon] || x.mon || ""), el("span", "", x.khoi === "chung" || !x.khoi ? "Mọi lớp" : "Lớp " + x.khoi));
       if (x.so_cau) m.appendChild(el("span", "", x.so_cau + " câu")); if (x.thoi_gian_phut) m.appendChild(el("span", "", x.thoi_gian_phut + " phút")); a.appendChild(m);
       var b = x.bai;
@@ -94,6 +96,7 @@
     if (!/Đang xem/.test(f.textContent || "")) return;
     datLoc(mon, m ? m[1] : null, false);
   }
+  document.addEventListener("hctp:de-cho", function () { if (khung() && duLieu) veDs(); });
   window.hctpLtDeLoc = function () { return { mon: loc.mon, lop: loc.lop }; };
   window.addEventListener("hctp:loc-luyen-tap", function (e) { var d = (e && e.detail) || {}; datLoc(d.mon || null, d.lop || null, false); });
   (function ngheLoc() {

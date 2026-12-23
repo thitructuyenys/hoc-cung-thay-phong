@@ -11,6 +11,11 @@
 
   /* h: câu hỏi; a: các đoạn trả lời (mỗi phần tử một đoạn; {chu, href} là đoạn có liên kết); tu: cách hỏi khác; gv: chỉ thầy cô */
   var DS = [
+    /* dot-m (23/12/2026): sửa tin nhắn */
+    { h: "Sửa tin nhắn đã gửi như thế nào?",
+      tu: "sua tin nhan chinh sua tin nhan go nham thu hoi tin nhan xoa tin nhan da sua",
+      a: ["Em bấm vào tin của mình (điện thoại: nhấn giữ) rồi chọn “✎ Sửa”, sửa chữ rồi bấm OK. Muốn bỏ hẳn thì chọn “↶ Thu hồi”.",
+          "Sửa và thu hồi được trong 24 giờ sau khi gửi. Tin đã sửa có chữ “đã sửa” cạnh giờ."] },
     /* dot-l-faq (23/12/2026): phòng thi */
     { h: "Vào phòng thi bằng mã phòng như thế nào?",
       tu: "ma phong vao phong thi nhap ma phong ma de thi o ma phong khong thay de thay co doc ma phong thi",

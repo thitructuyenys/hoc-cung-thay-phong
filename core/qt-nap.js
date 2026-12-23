@@ -9,7 +9,7 @@ const MAC_DINH = [
   "id": "qt-khung",
   "ten": "Khung quản trị: đăng nhập, danh sách đề, điều hướng tab, hộp thoại",
   "tep": "core/qt-khung.js",
-  "v": "20261223l"
+  "v": "20261223m"
  },
  {
   "id": "thi-soan-de",
@@ -21,7 +21,7 @@ const MAC_DINH = [
   "id": "chat-qt",
   "ten": "Tin nhắn của giáo viên",
   "tep": "mod/chat/qt.js",
-  "v": "20261223l"
+  "v": "20261223m"
  },
  {
   "id": "thi-quan-ly",
@@ -30,16 +30,22 @@ const MAC_DINH = [
   "v": "20261223l"
  },
  {
+  "id": "thi-thu-muc",
+  "ten": "Thư mục gom đề thi",
+  "tep": "mod/thi/qt-thu-muc.js",
+  "v": "20261223m"
+ },
+ {
   "id": "ngan-hang",
   "ten": "Ngân hàng câu hỏi theo khối, chủ đề, bài",
   "tep": "mod/ngan-hang/qt.js",
-  "v": "20261223l"
+  "v": "20261223m"
  },
  {
   "id": "nguoi-dung",
   "ten": "Người dùng và phân quyền",
   "tep": "mod/he-thong/qt-nguoi-dung.js",
-  "v": "20261221c"
+  "v": "20261223m"
  },
  {
   "id": "mon-hoc",
@@ -51,7 +57,7 @@ const MAC_DINH = [
   "id": "trang-chu-qt",
   "ten": "Soạn trang chủ",
   "tep": "mod/trang-chu/qt.js",
-  "v": "20261221d"
+  "v": "20261223m"
  },
  {
   "id": "qt-giao-dien",
@@ -63,13 +69,13 @@ const MAC_DINH = [
   "id": "so-diem",
   "ten": "Sổ điểm",
   "tep": "mod/so-diem/qt.js",
-  "v": "20261222h"
+  "v": "20261223m"
  },
  {
   "id": "lop-hoc",
   "ten": "Lớp học và tài khoản học sinh",
   "tep": "mod/lop-hoc/qt.js",
-  "v": "20261223k"
+  "v": "20261223m"
  },
  {
   "id": "hs-tro-giup",

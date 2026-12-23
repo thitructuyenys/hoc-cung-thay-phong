@@ -37,8 +37,8 @@
   function laGV() { var n = window.HCTP && window.HCTP.nguoi; return !!(n && (n.vai_tro === "giao_vien" || n.vai_tro === "quan_tri")); }
   function trongApp() { return !!window.HCTPApp || /HocCungThayPhongApp/.test(navigator.userAgent) || (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true; }
   var DS = [
-    { k: "thi", t: "Thi trắc nghiệm", m: "#1f7a52,#0f5a3c", tu: "thi kiem tra de thi lam bai", go: function () { location.href = "thi.html"; } },
-    { k: "lt", t: "Luyện tập", m: "#f59e0b,#ea7a0c", tu: "luyen tap on tap de luyen", go: function () { di("#luyen-tap"); } },
+    { k: "thi", t: "Thi trắc nghiệm", m: "#1f7a52,#0f5a3c", tu: "thi kiem tra de thi lam bai de cho lam", so: "thi", go: function () { location.href = "thi.html"; } },
+    { k: "lt", t: "Luyện tập", m: "#f59e0b,#ea7a0c", tu: "luyen tap on tap de luyen", so: "lt", go: function () { di("#luyen-tap"); } },
     { k: "bg", t: "Bài giảng", m: "#3b82f6,#1d4ed8", tu: "bai giang hoc lieu video tai lieu", go: function () { di("#bai-giang"); } },
     { k: "tc", t: "Trò chơi", m: "#a855f7,#7c3aed", tu: "tro choi game vua hoc vua choi", go: function () { di("#tro-choi"); } },
     { k: "tin", t: "Tin nhắn", m: "#06b6d4,#0e7490", tu: "tin nhan chat nhan thay co hoi giao vien", so: "tin", go: moTin },
@@ -53,7 +53,7 @@
     { k: "chuong", t: "Bật thông báo", m: "#f43f5e,#be123c", tu: "bat thong bao nhan tin moi", an: function () { var b = window.hctpBaoTin; if (!b) return true; var s = b.trangThai(); return s === "bat" || s === "khong"; }, go: batTB },
     { k: "qt", t: "Quản trị", m: "#475569,#1e293b", tu: "quan tri giao vien soan de", an: function () { return !laGV(); }, go: function () { location.href = "quan-tri.html"; } }
   ];
-  var SO = { tin: 0, tb: 0 };
+  var SO = { tin: 0, tb: 0, thi: 0, lt: 0 };
   function batTB() {
     var b = window.hctpBaoTin; if (!b) return;
     var s = b.trangThai();
@@ -109,7 +109,11 @@
   function veLuoi() {
     if (!luoi) return; luoi.innerHTML = "";
     var q = boDau(timIn ? timIn.value : "").trim(), n = 0;
-    DS.forEach(function (o) {
+    /* Đợt M: thứ tự, tên, ẩn hiện theo "Sửa trang chủ" > Ô chức năng trên điện thoại */
+    var cf = (window.HCTP && window.HCTP.oDt) || [], vt = {}; cf.forEach(function (x, i) { if (x && x.id) vt[x.id] = { i: i, x: x }; });
+    DS.slice().sort(function (a, c) { var p = vt[a.k], r = vt[c.k]; return (p ? p.i : 99) - (r ? r.i : 99); }).forEach(function (o0) {
+      var c0 = vt[o0.k] && vt[o0.k].x; if (c0 && c0.hien === false) return;
+      var o = c0 && c0.chu ? Object.assign({}, o0, { t: c0.chu }) : o0;
       if (o.an && o.an()) return;
       if (q && boDau(o.t + " " + o.tu).indexOf(q) < 0) return;
       n++;
@@ -123,6 +127,8 @@
   }
   function veSo() {
     veLuoi();
+    /* Đợt M: chấm đỏ số đề thi đang chờ làm ở nút Thi thanh dưới */
+    var tt = $("#appThanh [data-k=thi]"); if (tt) { var dd = $(".app-so", tt); if (dd) dd.remove(); if (SO.thi) tt.appendChild(el("span", "app-so", SO.thi > 99 ? "99+" : String(SO.thi))); }
     var t = $("#appThanh [data-k=tin]"); if (t) { var d = $(".app-so", t); if (d) d.remove(); if (SO.tin) t.appendChild(el("span", "app-so", SO.tin > 99 ? "99+" : String(SO.tin))); }
     var lv = $("#appLV"); if (lv) { var e = $(".app-so", lv); if (e) e.remove(); if (SO.tin) lv.appendChild(el("span", "app-so", SO.tin > 99 ? "99+" : String(SO.tin))); lv.setAttribute("aria-label", "Bé Bit, hỗ trợ" + (SO.tin ? ": " + SO.tin + " tin nhắn mới" : "")); }
   }
@@ -165,6 +171,8 @@
   }
   if (mq && mq.addEventListener) mq.addEventListener("change", capNhatThanh);
   window.addEventListener("hashchange", capNhatThanh);
+  document.addEventListener("hctp:o-dt", function () { veLuoi(); });
+  document.addEventListener("hctp:de-cho", function (e) { var d = (e && e.detail) || {}; SO.thi = d.thi || 0; SO.lt = d.lt || 0; veSo(); });
   document.addEventListener("hctp:tin-chua-doc", function (e) { SO.tin = (e.detail && e.detail.n) || 0; veSo(); });
   function docSoTB() { var c = $("#tbChuong"), s = c && $(".tb-chuong-so", c); var n = c && !c.hidden && s && !s.hidden ? parseInt(s.textContent, 10) || 0 : 0; if (n !== SO.tb) { SO.tb = n; veLuoi(); } }
   /* Ô tìm trò chơi (mọi cỡ màn hình), hiện khi có từ 5 trò trở lên */

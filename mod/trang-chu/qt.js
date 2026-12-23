@@ -86,6 +86,14 @@ function veTC() {
     return s; }, veMenu)); };
   veMenu();
   w.appendChild(tcPhan("Menu trên cùng", false, QT.el("p", "hint", "Đổi tên, đổi thứ tự, ẩn mục. Mục con của Tin học, Toán, Công cụ giữ nguyên."), hopMenu));
+  // Đợt M (thầy Phong 23/12 "tất cả các tính năng đều có đáp ứng thêm xóa sửa"): ô chức năng trên điện thoại
+  const hopDt = QT.el("div"); const veDt = () => { hopDt.innerHTML = ""; hopDt.appendChild(tcKeo(C.o_dt, (m) => {
+    const s = QT.el("span", "tc-ten"), i = QT.el("input", "inp"); i.maxLength = 24; i.value = m.chu; i.setAttribute("aria-label", "Tên ô chức năng");
+    i.addEventListener("input", () => { m.chu = i.value; tcDoi(); }); s.appendChild(i);
+    s.appendChild(tcHop("Hiện", () => m.hien, (v) => (m.hien = v)));
+    return s; }, veDt)); };
+  veDt();
+  w.appendChild(tcPhan("Ô chức năng trên điện thoại", false, QT.el("p", "hint", "Lưới ô vuông ở đầu trang chủ khi mở bằng điện thoại. Đổi tên, kéo đổi thứ tự, bỏ tích để ẩn ô. Máy tính không đổi. Ô Cài app, Bật thông báo, Quản trị vẫn tự ẩn khi không dùng được."), hopDt));
   // màu nền
   const mau = QT.el("input"); mau.type = "color"; mau.value = C.nen || "#dff1e7"; mau.disabled = !C.nen; mau.setAttribute("aria-label", "Màu nền trang chủ");
   mau.addEventListener("input", () => { C.nen = mau.value; tcDoi(); });
@@ -311,6 +319,9 @@ function tcBanCu() {
 /* Trợ lý trang quản trị: mục hỏi đáp của phần này (chuyển từ core/tro-ly.js, đợt C 21/12/2026).
    Sửa chức năng phần này thì sửa luôn mục hỏi đáp ở đây để Trợ lý trả lời đúng. */
 try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.them([
+  { t: "Sửa ô chức năng trên điện thoại", go: "tc",
+    k: "o chuc nang dien thoai luoi bieu tuong man hinh dien thoai an o doi ten o sap xep o thu tu o app tren dien thoai",
+    b: "Sửa trang chủ > mục “Ô chức năng trên điện thoại”: đổi tên ô, kéo ⠿ hoặc bấm ↑ ↓ để đổi thứ tự, bỏ tích “Hiện” để ẩn ô, rồi bấm Lưu. Chỉ đổi lưới ô vuông khi mở trang bằng điện thoại, máy tính giữ nguyên." },
     { t: "Thêm bài giảng hoặc trò chơi lên trang chủ", go: "",
       k: "them bai giang them tro choi dang bai len trang chu canva google drive youtube wordwall blooket lien ket bai hoc xoa bai giang",
       b: "1. Đăng nhập trang chủ bằng tài khoản giáo viên.\n2. Vào mục Bài giảng (menu Tin học hoặc Toán).\n3. Ở khung “Thêm bài giảng hoặc trò chơi” (chỉ thầy thấy): nhập tiêu đề, mô tả, loại, lớp, liên kết (Canva, Drive, YouTube, Wordwall, Blooket…).\n4. Bấm “Thêm vào trang”.\nMỗi bài có nút “Xóa” chỉ thầy thấy. Dữ liệu lưu ở bảng bai_hoc." },

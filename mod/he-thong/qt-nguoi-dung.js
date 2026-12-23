@@ -54,6 +54,7 @@ function renderND() {
     if (ndCoMon && r.vai_tro !== "hoc_sinh") vt.appendChild(QT.el("div", "nd-mon", r.vai_tro === "quan_tri" ? "📚 Mọi môn" : r.mon_day?.length ? "📚 " + r.mon_day.map((m) => QT.MON[m] || m).join(", ") : "📚 Chưa gán môn"));
     const ten = QT.el("td", "", r.ho_ten || "(chưa ghi tên)"); if (r.la_toi) ten.appendChild(QT.el("div", "hint", "Tài khoản của thầy"));
     const act = QT.el("td"), ar = QT.el("div", "row"); ar.style.flexWrap = "nowrap";
+    ar.append(QT.btn("✎ Tên", "btn alt sm", () => suaTen(r), "Sửa họ tên của " + (r.ho_ten || r.email)));
     if (!r.la_toi && ndCoMon && r.vai_tro === "giao_vien") ar.append(QT.btn("Môn dạy", "btn alt sm", () => ganMon(r), "Gán môn dạy cho " + (r.ho_ten || r.email)));
     if (!r.la_toi && r.vai_tro === "hoc_sinh") ar.append(QT.btn("Đặt lại MK", "btn alt sm", () => QT.datLaiMK([r], openUsers), "Đặt lại mật khẩu của " + (r.ho_ten || r.email) + " về 123456"));
     if (!r.la_toi) ar.append(QT.btn("Vai trò", "btn alt sm", () => doiVai(r), "Đổi vai trò của " + (r.ho_ten || r.email)),
@@ -69,6 +70,16 @@ function renderND() {
   const nX = QT.$("#ndXoa"); nX.disabled = !ndChon.size; nX.textContent = "🗑 Xóa người dùng" + (ndChon.size ? " (" + ndChon.size + ")" : "");
   const dem = (v) => ndRows.filter((r) => r.vai_tro === v).length;
   QT.msg(QT.$("#ndMsg"), ndRows.length + " tài khoản · " + dem("quan_tri") + " quản trị · " + dem("giao_vien") + " giáo viên · " + dem("hoc_sinh") + " học sinh" + (ndRows.some((r) => r.bi_khoa) ? " · " + ndRows.filter((r) => r.bi_khoa).length + " đang khóa" : "") + (rs.length !== ndRows.length ? " · đang hiện " + rs.length : "") + (ndChon.size ? " · đã chọn " + ndChon.size : ""), true);
+}
+/* Đợt M (thầy Phong 23/12 "tất cả các tính năng đều có đáp ứng thêm xóa sửa"): sửa họ tên tài khoản (RPC sua_ho_ten, mig33) */
+async function suaTen(r) {
+  const f = QT.el("div", "fm-o"), lb = QT.el("label", "", "Họ và tên"), i = QT.el("input", "inp"); i.id = "ndSuaTen"; lb.htmlFor = i.id; i.maxLength = 80; i.value = r.ho_ten || ""; i.autocomplete = "off"; f.append(lb, i);
+  setTimeout(() => { i.focus(); i.select(); }, 60);
+  const ok = await QT.dialog("✎ Sửa họ tên · " + (r.ho_ten || r.email), f, [{ t: "Thôi", v: 0, cls: "alt" }, { t: "💾 Lưu", v: 1, check: () => { if (!i.value.trim()) { QT.toast("Chưa có họ tên."); return false; } return true; } }]);
+  const v = i.value.trim().replace(/\s+/g, " "); if (!ok || v === (r.ho_ten || "")) return;
+  const { error } = await QT.sb.rpc("sua_ho_ten", { p_id: r.id, p_ten: v });
+  if (error) return QT.toast(/does not exist|schema cache|PGRST20[0-9]|42883/i.test(error.message || error.code || "") ? "Máy chủ chưa có chức năng sửa họ tên. Thầy duyệt thẻ Supabase là dùng được." : QT.viErr(error));
+  QT.toast("Đã đổi họ tên thành " + v + "."); openUsers();
 }
 async function doiVai(r) {
   const ten = r.ho_ten || r.email, f = QT.el("div");
@@ -216,6 +227,9 @@ QT.$("#ndXuat").addEventListener("click", () => xuatND(ndLocRows(), "nguoi-dung-
 /* Trợ lý trang quản trị: mục hỏi đáp của phần này (chuyển từ core/tro-ly.js, đợt C 21/12/2026).
    Sửa chức năng phần này thì sửa luôn mục hỏi đáp ở đây để Trợ lý trả lời đúng. */
 try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.them([
+  { t: "Sửa họ tên tài khoản", go: "users",
+    k: "sua ho ten doi ten tai khoan sai ten go nham ten sua ten giao vien sua ten hoc sinh chinh sua nguoi dung",
+    b: "Người dùng > bấm “✎ Tên” ở dòng tài khoản > gõ họ tên mới > 💾 Lưu. Quản trị sửa được mọi tài khoản; giáo viên sửa được họ tên học sinh." },
     { t: "Thêm người dùng: từng người hoặc nhiều người", go: "hs",
       k: "them nguoi dung them hoc sinh tao tai khoan tao tai khoan hang loat tao nhieu tai khoan cap tai khoan nhap excel csv dan danh sach them mot em them giao vien ten dang nhap khong can email khong co email mat khau dau 123456 tai khoan cho ca lop",
       b: "Giáo viên: “Lớp học & học sinh” → thẻ “🔑 Tài khoản học sinh” → “➕ Thêm học sinh”. Quản trị: “Người dùng & phân quyền” → “➕ Thêm người dùng” (thêm được cả giáo viên).\n• Thêm một em: điền Họ và tên, Email hoặc tên đăng nhập, Lớp, bấm Tạo tài khoản.\n• Thêm nhiều em: dán danh sách, mỗi dòng “Họ và tên; email hoặc tên đăng nhập; lớp”, hoặc bấm “Tải lên file Excel/CSV” (cột Họ và tên, Lớp, Email hoặc Tên đăng nhập; kéo thả file vào được).\n• Không cần email: chỉ cần tên đăng nhập (chữ thường không dấu, số, dấu chấm, gạch; 3–30 ký tự), ví dụ an.nguyen. Học sinh đăng nhập bằng đúng tên đó.\n• Mật khẩu đầu mặc định 123456; lần đầu đăng nhập các em phải đổi mật khẩu mới.\n• Cột Kết quả báo dòng nào tạo được, dòng nào lỗi (trùng tên đăng nhập, lớp chưa có…). Lớp phải được tạo trước ở thẻ 🏫 Lớp học.\nGiáo viên chỉ tạo được tài khoản học sinh." }

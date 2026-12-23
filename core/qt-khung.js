@@ -484,7 +484,7 @@ async function openList() {
 $("#qSearch").addEventListener("input", renderList); $("#qMon").addEventListener("change", renderList);
 $("#btnNew").addEventListener("click", () => (location.hash = "new"));
 /* chọn nhiều đề để xóa hàng loạt */
-const chon = new Set();
+const chon = new Set(); QT.chonDe = chon; QT.veLaiDs = () => renderList(); /* đợt L: cho mod/thi/qt-thu-muc.js */
 function capNhatChon(list) {
   [...chon].forEach((id) => { if (!des.some((d) => d.id === id)) chon.delete(id); });
   const ca = $("#chkAll"), hien = list || [], n = hien.filter((d) => chon.has(d.id)).length;
@@ -492,7 +492,7 @@ function capNhatChon(list) {
   $("#bulkBar").hidden = !chon.size; $("#bulkN").textContent = "Đã chọn " + chon.size + " đề";
 }
 $("#chkAll").addEventListener("change", (e) => { const kw = D.boDau($("#qSearch").value), mon = $("#qMon").value;
-  des.filter((d) => (!mon || d.mon === mon) && (!kw || D.boDau(d.tieu_de).includes(kw))).forEach((d) => (e.target.checked ? chon.add(d.id) : chon.delete(d.id))); renderList(); });
+  des.filter((d) => (!mon || d.mon === mon) && (!kw || D.boDau(d.tieu_de).includes(kw)) && (!QT.locDe || QT.locDe(d))).forEach((d) => (e.target.checked ? chon.add(d.id) : chon.delete(d.id))); renderList(); });
 $("#btnBulkBo").addEventListener("click", () => { chon.clear(); renderList(); });
 $("#btnBulkDel").addEventListener("click", () => xoaDes(des.filter((d) => chon.has(d.id))));
 async function xoaDes(ds) {
@@ -591,8 +591,8 @@ addEventListener("scroll", dongMenu, true); addEventListener("resize", dongMenu)
 addEventListener("hashchange", dongMenu);
 function renderList() {
   const kw = D.boDau($("#qSearch").value), mon = $("#qMon").value, tb = $("#deBody"); tb.innerHTML = "";
-  const list = des.filter((d) => (!mon || d.mon === mon) && (!kw || D.boDau(d.tieu_de).includes(kw)));
-  capNhatChon(list);
+  const list = des.filter((d) => (!mon || d.mon === mon) && (!kw || D.boDau(d.tieu_de).includes(kw)) && (!QT.locDe || QT.locDe(d)));
+  capNhatChon(list); if (QT.sauVeDs) setTimeout(() => { try { QT.sauVeDs(list); } catch (e) { console.warn(e); } }, 0);
   if (!list.length) return emptyRow(tb, 9, des.length ? "Không có đề nào khớp." : "Thầy chưa có đề nào. Bấm “Tạo đề mới” để bắt đầu.");
   list.forEach((d) => {
     const tr = el("tr"), st = stateOf(d); if (vuaLuuDe && d.id === vuaLuuDe) { vuaLuuDe = null; setTimeout(() => toSang(tr), 80); }
@@ -625,6 +625,7 @@ function renderList() {
     if (laTG) items = tgCuaEm ? items.filter((x) => /^(✏️ Sửa đề|⧉ Nhân bản đề|🗑 Xóa đề)/.test(x[0]))
       : [["👁 Xem đề (đề của thầy cô)", () => (location.hash = "edit/" + d.id)], ["⧉ Nhân bản đề để em sửa", () => duplicate(d)]];
     if (laTG && !tgCuaEm) tags.appendChild(el("span", "pill m", "Đề của thầy cô"));
+    if (QT.themThaoTacDe) { try { items = QT.themThaoTacDe(d, items, tgCuaEm); } catch (e) {} }
     tr._acts = items;
     const bm = btn("", "btn alt sm act more", () => moMenu(bm, items), "Thao tác với đề “" + d.tieu_de + "”");
     bm.setAttribute("aria-haspopup", "menu"); bm.append(el("span", "ic", "⋯"));
@@ -634,6 +635,7 @@ function renderList() {
     if (!tgCuaEm) { cb.disabled = true; cb.checked = false; chon.delete(d.id); cb.title = "Đề của thầy cô: em chỉ xem hoặc nhân bản"; }
     cb.addEventListener("change", () => { cb.checked ? chon.add(d.id) : chon.delete(d.id); tr.classList.toggle("chon", cb.checked); capNhatChon(list); }); ck.appendChild(cb); if (cb.checked) tr.classList.add("chon");
     tr.append(ck, t, el("td", "nw", (MON[d.mon] || d.mon) + " · " + (d.khoi === "chung" ? "chung" : d.khoi)), el("td", "num", String(d.cau_hoi?.[0]?.count ?? 0)), el("td", "num nw", d.thoi_gian_phut + " phút"), lich, oLuot(d), stt, act);
+    if (QT.ganDongDe) { try { QT.ganDongDe(tr, d); } catch (e) {} }
     tb.appendChild(tr);
   });
 }

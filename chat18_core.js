@@ -251,6 +251,7 @@
         tac("↩ Trả lời", "Trả lời tin này", () => datTraLoi(m));
         const chu = String(m.noi_dung || ""); if (chu && !m.tep && !(m.anh && chu === ANH_TXT)) tac("📋 Chép", "Sao chép nội dung", () => { try { navigator.clipboard.writeText(chu); } catch (x) {} });
         tac(m.ghim_luc ? "📌 Bỏ ghim" : "📌 Ghim", m.ghim_luc ? "Bỏ ghim tin này" : "Ghim tin này", () => ghimTin(m, !m.ghim_luc));
+        if (o.toi(m) && Date.now() - new Date(m.tao_luc) < 864e5 && chu && !m.tep && !(m.anh && chu === ANH_TXT)) tac("✎ Sửa", "Sửa tin này", () => suaTin(m));
         if (o.toi(m) && Date.now() - new Date(m.tao_luc) < 864e5) tac("↶ Thu hồi", "Thu hồi tin này", () => thuHoi(m));
       }
       bb.appendChild(thanh); const f = thanh.querySelector("button"); if (f) try { f.focus({ preventScroll: true }); } catch (x) {}
@@ -330,7 +331,7 @@
           nut.addEventListener("click", (e) => { e.stopPropagation(); if (thanh && thanh.parentNode === bb) dongThanh(); else moThanh(m, bb); });
           bb.appendChild(nut); nhanGiu(b, () => moThanh(m, bb));
         }
-        const tm = el("time", "c18-gio", (o.nhanBen && !toi ? o.nhanBen(m) : "") + gio(m.tao_luc)); tm.dateTime = m.tao_luc || ""; bb.appendChild(tm);
+        const tm = el("time", "c18-gio", (o.nhanBen && !toi ? o.nhanBen(m) : "") + gio(m.tao_luc) + (m.sua_luc ? " · đã sửa" : "")); tm.dateTime = m.tao_luc || ""; bb.appendChild(tm);
         if (i === cuoiToi && i === ds.length - 1) bb.appendChild(el("div", "c18-xem" + (o.daXem && o.daXem(m) ? " da" : ""), o.daXem && o.daXem(m) ? "✓ Đã xem" + (m.da_xem_luc ? " lúc " + gio(m.da_xem_luc) : "") : "Đã gửi, chưa xem"));
         if (Z && m.ghim_luc) row.classList.add("c18-co-ghim");
         row.appendChild(bb); list.appendChild(row);
@@ -356,6 +357,14 @@
       try { const { error } = await zsb().rpc("ghim_tin", { p_id: m.id, p_bat: !!bat }); if (error) throw error; }
       catch (x) { m.ghim_luc = cu; ds.forEach((y) => { if (y._ghimCu) { y.ghim_luc = y._ghimCu; delete y._ghimCu; } }); ve(ds); loi(chuaCai(x) ? CHUA_CAI + "." : (x && x.message) || "Chưa ghim được."); }
       ds.forEach((y) => delete y._ghimCu);
+    }
+    /* Đợt M (thầy Phong 23/12 "tất cả các tính năng đều có đáp ứng thêm xóa sửa"): sửa tin đã gửi trong 24 giờ (RPC sua_tin, mig33) */
+    async function suaTin(m) {
+      const cu = String(m.noi_dung || ""), moi = window.prompt("Sửa tin nhắn (cả hai bên sẽ thấy “đã sửa”):", cu);
+      if (moi == null) return; const v = moi.trim(); if (!v || v === cu) return;
+      loi(""); m.noi_dung = v; m.sua_luc = new Date().toISOString(); ve(ds);
+      try { const { error } = await zsb().rpc("sua_tin", { p_id: m.id, p_noi_dung: v }); if (error) throw error; }
+      catch (x) { m.noi_dung = cu; m.sua_luc = null; ve(ds); loi(chuaCai(x) ? CHUA_CAI + "." : (x && x.message) || "Chưa sửa được."); }
     }
     async function thuHoi(m) {
       if (!window.confirm("Thu hồi tin này? Cả hai bên sẽ thấy “Tin nhắn đã được thu hồi”.")) return;

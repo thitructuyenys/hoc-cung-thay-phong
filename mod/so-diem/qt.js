@@ -184,7 +184,17 @@ function sdVeChon() {
   bar.appendChild(QT.el("b", "", "Đã chọn " + n + " em"));
   bar.appendChild(QT.btn("🔒 Khóa điểm", "btn sm", () => sdKhoa(true)));
   if (QT.laQT) bar.appendChild(QT.btn("🔓 Mở khóa", "btn alt sm", () => sdKhoa(false)));
+  bar.appendChild(QT.btn("🧹 Xóa điểm", "btn danger sm", () => sdXoaDiem(), "Xóa các điểm chưa khóa của các em đã chọn (bấm Lưu mới ghi vào sổ)"));
   bar.appendChild(QT.btn("Bỏ chọn", "btn alt sm", () => { SD.chon.clear(); sdVeChon(); }));
+}
+/* Đợt M (thầy Phong 23/12 "tất cả các tính năng đều có đáp ứng thêm xóa sửa"): xóa điểm các em đã chọn; ô đã khóa giữ nguyên */
+async function sdXoaDiem() {
+  const ds = SD.rows.map((r, i) => [r, i]).filter(([r]) => SD.chon.has(r.hs_id)); if (!ds.length) return;
+  const n = ds.reduce((a, [r]) => a + SD_COT.filter((k) => r[k] != null && r[k] !== "" && !r.khoa.includes(k)).length, 0);
+  if (!n) return QT.toast("Các em đã chọn không có điểm nào xóa được (điểm đã khóa thì mở khóa trước).");
+  if (!(await QT.dialog("🧹 Xóa điểm của " + ds.length + " em?", "Xóa " + n + " điểm chưa khóa. Điểm đã khóa giữ nguyên. Thầy cô bấm 💾 Lưu thì mới ghi vào sổ, chưa lưu thì tải lại là còn.", [{ t: "Thôi", v: 0, cls: "alt" }, { t: "Xóa điểm", v: 1, cls: "danger" }]))) return;
+  ds.forEach(([r, i]) => SD_COT.forEach((k) => { if (!r.khoa.includes(k)) { sdGhi(i, k, ""); const o = sdO(i, SD_O.indexOf(k)); if (o) { o.value = ""; sdToO(o.parentNode, r, k); } } }));
+  ds.forEach(([, i]) => sdVeDtb(i)); sdCapNhat(); QT.toast("Đã xóa " + n + " điểm. Bấm 💾 Lưu để ghi vào sổ.");
 }
 
 /* ---------- gõ, di chuyển, dán ---------- */
@@ -489,3 +499,10 @@ async function sdXuat() {
     QT.toast("Đã xuất file Excel sổ điểm lớp " + b.lop + ".");
   } catch (e) { QT.toast(QT.viErr(e)); }
 }
+
+/* Đợt M: Trợ lý học mục mới */
+try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.them([
+  { t: "Xóa điểm trong sổ điểm", go: "sd",
+    k: "xoa diem so diem xoa het diem nhap nham diem xoa diem hang loat xoa diem hoc sinh lam lai so diem",
+    b: "Sổ điểm: xóa một ô thì bấm vào ô, xóa số rồi Enter. Xóa nhiều em: tích ô vuông đầu dòng các em > “🧹 Xóa điểm” > bấm 💾 Lưu. Ô đã khóa giữ nguyên (quản trị mở khóa trước)." },
+]); } catch (e) {}

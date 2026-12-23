@@ -86,7 +86,7 @@ function lopThe(l, n) {
   const mo = lopMo === l.ten, a = QT.el("article", "lop-the" + (mo ? " mo" : "")); a.dataset.lop = l.ten;
   const dau = QT.el("div", "lop-the-dau"); dau.appendChild(QT.el("h3", "lop-the-ten", l.ten));
   const kh = lopTenKhoi(l.khoi); if (kh) dau.appendChild(QT.el("span", "lop-the-khoi", kh));
-  const bm = QT.btn("⋯", "lop-the-menu", () => QT.moMenu(bm, [["✎ Đổi tên lớp", () => lopDoiTen(l)], ["🗑 Xóa lớp", () => lopXoa(l, n)]]), "Đổi tên hoặc xóa lớp " + l.ten);
+  const bm = QT.btn("⋯", "lop-the-menu", () => QT.moMenu(bm, [["✎ Sửa lớp", () => lopDoiTen(l)], ["🗑 Xóa lớp", () => lopXoa(l, n)]]), "Sửa hoặc xóa lớp " + l.ten);
   bm.setAttribute("aria-haspopup", "menu"); dau.appendChild(bm);
   const so = QT.el("div", "lop-the-so"); so.append(QT.el("b", "", String(n)), QT.el("span", "", " học sinh"));
   const phu = QT.el("p", "lop-the-phu", [l.nam_hoc ? "Năm học " + l.nam_hoc : "", l.ghi_chu || ""].filter(Boolean).join(" · ") || "\u00a0");
@@ -144,7 +144,7 @@ function lopVeCt() {
   const tim = QT.el("input", "inp"); tim.type = "search"; tim.id = "lopCtTim"; tim.value = lopTimHs; tim.placeholder = khach ? "Tìm tên em chưa có lớp" : "Tìm tên học sinh trong lớp"; tim.setAttribute("aria-label", tim.placeholder);
   cong.appendChild(tim);
   if (!khach) cong.append(QT.btn("➕ Thêm học sinh", "btn sm", () => lopThemHS(l.ten), "Thêm học sinh chưa có lớp vào lớp " + l.ten),
-    QT.btn("✎ Đổi tên", "btn alt sm", () => lopDoiTen(l), "Đổi tên lớp " + l.ten), QT.btn("🗑 Xóa lớp", "btn danger sm", () => lopXoa(l, hs.length), "Xóa lớp " + l.ten));
+    QT.btn("✎ Sửa lớp", "btn alt sm", () => lopDoiTen(l), "Sửa tên, khối, năm học, ghi chú của lớp " + l.ten), QT.btn("🗑 Xóa lớp", "btn danger sm", () => lopXoa(l, hs.length), "Xóa lớp " + l.ten));
   than.appendChild(cong);
   if (!hs.length) {
     const p = QT.el("div", "lop-ct-rong");
@@ -235,14 +235,31 @@ async function lopMoTao() {
   QT.toast("Đã tạo lớp " + moi + ". Lớp đã mở bên dưới, thầy cô bấm “➕ Thêm học sinh” để xếp các em vào lớp.");
 }
 async function lopDoiTen(l) {
-  const f = QT.el("div", "fm-o"), lb = QT.el("label", "", "Tên mới của lớp " + l.ten), i = QT.el("input", "inp"); i.id = "lopTenMoi"; lb.htmlFor = "lopTenMoi"; i.maxLength = 30; i.value = l.ten; f.append(lb, i);
-  f.appendChild(QT.el("small", "", "Tên lớp trong tài khoản học sinh, danh sách lớp và sổ điểm đổi theo."));
-  const ok = await QT.dialog("Đổi tên lớp", f, [{ t: "Thôi", v: 0, cls: "alt" }, { t: "Đổi tên", v: 1, check: () => { const m = lopChuanTen(i.value);
+  /* Đợt M (thầy Phong 23/12 "tất cả các tính năng đều có đáp ứng thêm xóa sửa"): sửa đủ tên, khối, năm học, ghi chú */
+  const f = QT.el("div", "fm-luoi lop-tao");
+  const o = (nhan, inp, bb) => { const w = QT.el("div", "fm-o"), lb = QT.el("label", "", nhan); if (bb) lb.appendChild(QT.el("i", "fm-bb", " *")); inp.id = "lopSua" + nhan.replace(/\W/g, "").slice(0, 6); lb.htmlFor = inp.id; w.append(lb, inp); return w; };
+  const i = QT.el("input", "inp"); i.maxLength = 30; i.value = l.ten; i.autocomplete = "off";
+  const khoi = QT.el("select", "inp"); khoi.appendChild(new Option("Tự nhận theo tên lớp", "")); ["6", "7", "8", "9", "10", "11", "12"].forEach((k) => khoi.appendChild(new Option("Khối " + k, k))); khoi.appendChild(new Option("Khác", "khac")); khoi.value = l.khoi || "";
+  const nam = QT.el("input", "inp"); nam.maxLength = 20; nam.value = l.nam_hoc || ""; nam.placeholder = "Ví dụ: 2026-2027";
+  const gc = QT.el("input", "inp"); gc.maxLength = 200; gc.value = l.ghi_chu || ""; gc.placeholder = "Không bắt buộc";
+  const oGc = o("Ghi chú", gc); oGc.classList.add("fm-rong");
+  f.append(o("Tên lớp", i, true), o("Khối", khoi), o("Năm học", nam), oGc);
+  const box = QT.el("div"); box.append(f, QT.el("small", "", "Đổi tên thì tên lớp trong tài khoản học sinh, danh sách lớp và sổ điểm đổi theo."));
+  const ok = await QT.dialog("✎ Sửa lớp " + l.ten, box, [{ t: "Thôi", v: 0, cls: "alt" }, { t: "💾 Lưu", v: 1, check: () => { const m = lopChuanTen(i.value);
     if (!m) { QT.toast("Chưa có tên lớp."); return false; } if (m !== l.ten && lopDs.some((x) => x.ten === m)) { QT.toast("Lớp " + m + " đã có rồi."); return false; } return true; } }]);
-  const moi = lopChuanTen(i.value); if (!ok || moi === l.ten) return;
-  const { error } = await QT.sb.rpc("doi_ten_lop", { p_cu: l.ten, p_moi: moi });
-  if (error) return QT.toast(lopChuaCo(error) ? "Máy chủ chưa có chức năng đổi tên lớp. Thầy duyệt thẻ Supabase là dùng được." : QT.viErr(error));
-  if (lopMo === l.ten) lopMo = moi; QT.toast("Đã đổi tên lớp " + l.ten + " thành " + moi + "."); lopMoTab();
+  if (!ok) return;
+  const moi = lopChuanTen(i.value);
+  if (moi !== l.ten) {
+    const { error } = await QT.sb.rpc("doi_ten_lop", { p_cu: l.ten, p_moi: moi });
+    if (error) return QT.toast(lopChuaCo(error) ? "Máy chủ chưa có chức năng đổi tên lớp. Thầy duyệt thẻ Supabase là dùng được." : QT.viErr(error));
+    if (lopMo === l.ten) lopMo = moi;
+  }
+  const kh = khoi.value || lopKhoiTu(moi) || null, nh = nam.value.trim() || null, g = gc.value.trim() || null;
+  if (kh !== (l.khoi || null) || nh !== (l.nam_hoc || null) || g !== (l.ghi_chu || null)) {
+    const { error } = await QT.sb.from("lop_hoc").update({ khoi: kh, nam_hoc: nh, ghi_chu: g }).eq("ten", moi);
+    if (error) { QT.toast(QT.viErr(error)); return lopMoTab(); }
+  }
+  QT.toast("Đã lưu lớp " + moi + "."); lopMoTab();
 }
 async function lopXoa(l, n) {
   const f = QT.el("div"); f.appendChild(QT.el("p", "", "Chỉ xóa tên lớp " + l.ten + "." + (n ? " " + n + " học sinh trong lớp sẽ thành “chưa có lớp” (khách vãn lai)." : "")));
@@ -442,6 +459,9 @@ QT.$("#lopTimLop")?.addEventListener("input", () => lopVeDs());
 /* Trợ lý trang quản trị: mục hỏi đáp của phần này (chuyển từ core/tro-ly.js, đợt C 21/12/2026).
    Sửa chức năng phần này thì sửa luôn mục hỏi đáp ở đây để Trợ lý trả lời đúng. */
 try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.them([
+  { t: "Sửa lớp: tên, khối, năm học, ghi chú", go: "hs",
+    k: "sua lop doi ten lop sua khoi lop sua nam hoc ghi chu lop chinh sua lop cap nhat lop",
+    b: "Lớp học > 🏫 Lớp học, bấm “⋯” ở thẻ lớp (hoặc nút “✎ Sửa lớp” khi đang mở lớp) > “✎ Sửa lớp”. Sửa tên, khối, năm học, ghi chú rồi bấm 💾 Lưu. Đổi tên thì tài khoản học sinh, danh sách lớp và sổ điểm đổi theo. Xóa lớp ở cùng chỗ (học sinh thành chưa có lớp, không mất bài, mất điểm)." },
     { t: "Tìm học sinh: em này học lớp nào", go: "hs",
       k: "tim hoc sinh tim ten hoc sinh em nay hoc lop nao tim kiem hoc sinh tim trong danh sach lop tim tai khoan tim email ten dang nhap o tim",
       b: "Ở “Lớp học & học sinh”:\n• Thẻ “🏫 Lớp học”: gõ tên học sinh vào ô “Tìm lớp hoặc tên học sinh”. Trang hiện các em khớp kèm lớp; bấm tên em là mở lớp của em, ô tìm trong lớp đã điền sẵn tên. Thẻ lớp có em khớp ghi “🔎 n em khớp”.\n• Trong một lớp đang mở: ô “Tìm tên học sinh trong lớp”.\n• Thẻ “📋 Danh sách lớp”: ô tìm theo tên, lớp, email, ngày sinh. Khi đang tìm, “Chọn tất cả” và Xóa chỉ áp cho các em đang hiện.\n• Thẻ “🔑 Tài khoản học sinh”: ô “Tìm tên hoặc email”.\nGõ không dấu vẫn ra, ví dụ “nguyen an”." },

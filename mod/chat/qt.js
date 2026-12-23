@@ -287,6 +287,9 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && TN
 /* Trợ lý trang quản trị: mục hỏi đáp của phần này (chuyển từ core/tro-ly.js, đợt C 21/12/2026).
    Sửa chức năng phần này thì sửa luôn mục hỏi đáp ở đây để Trợ lý trả lời đúng. */
 try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.them([
+  { t: "Sửa hoặc thu hồi tin nhắn đã gửi", go: "",
+    k: "sua tin nhan chinh sua tin nhan go nham tin nhan thu hoi tin nhan xoa tin nhan da sua",
+    b: "Trong khung tin nhắn, bấm vào tin của mình (điện thoại: nhấn giữ) > “✎ Sửa” để sửa chữ, hoặc “↶ Thu hồi” để thu hồi. Làm được trong 24 giờ sau khi gửi. Tin đã sửa có chữ “đã sửa” cạnh giờ, cả hai bên đều thấy." },
     { t: "Biết học sinh đã xem tin nhắn của thầy cô chưa", go: "tin",
       k: "da xem chua xem hoc sinh doc tin nhan chua biet hoc sinh xem tin nhan chua da gui chua xem xem luc may gio",
       b: "Dưới tin cuối của thầy cô ghi “✓ Đã xem lúc …” khi học sinh đã mở đọc, hoặc “Đã gửi, chưa xem” khi em chưa mở.\nỞ danh sách cuộc trò chuyện (tab Tin nhắn và 💬 trong Giám sát), dòng nào tin cuối là của thầy cô có ghi “✓ Đã xem” hoặc “Chưa xem”.\nTrạng thái tự cập nhật ngay khi học sinh mở tin, không cần tải lại trang." },
