@@ -11,6 +11,29 @@
 
   /* h: câu hỏi; a: các đoạn trả lời (mỗi phần tử một đoạn; {chu, href} là đoạn có liên kết); tu: cách hỏi khác; gv: chỉ thầy cô */
   var DS = [
+    /* dot-l-faq (23/12/2026): phòng thi */
+    { h: "Vào phòng thi bằng mã phòng như thế nào?",
+      tu: "ma phong vao phong thi nhap ma phong ma de thi o ma phong khong thay de thay co doc ma phong thi",
+      a: ["Em mở Trang làm bài, gõ mã phòng thầy cô đọc hoặc chiếu vào ô “🔑 Vào phòng thi bằng mã” rồi bấm Vào phòng.",
+          "Đúng mã thì trang mở đề cho em, không phải tìm đề trong danh sách. Mã sai hoặc đề đã đóng thì trang báo cho em biết."] },
+    { h: "Đề thi bắt buộc bật camera: camera có ghi hình em không?",
+      tu: "camera bat camera bat buoc camera ghi hinh quay phim vi pham camera chan camera khong mo duoc camera quay dau nhin ngang",
+      a: ["Không. Camera chỉ chạy ngay trên máy em để nhận biết khi em không có mặt, quay đầu sang bên, chồm tới, lắc qua lắc lại hoặc có người khác trong khung hình. Hình và video không được lưu, không gửi đi đâu.",
+          "Mỗi lần như vậy trang báo em biết và ghi lại giờ để thầy cô xem. Thầy cô xem rồi mới quyết định có trừ điểm hay không.",
+          "Không cho phép camera thì không vào được đề có bật camera. Em bấm hình ổ khóa cạnh địa chỉ trang → Camera → Cho phép; trên iPhone, iPad vào Cài đặt → Safari → Camera. Chức năng này chỉ có ở đề thi, đề luyện tập không cần camera."] },
+    { h: "Đề thi chia 2 phần trắc nghiệm và tự luận làm thế nào?",
+      tu: "hai phan 2 phan trac nghiem tu luan nop trac nghiem truoc gio rieng phan tu luan tu nop bai roi trang khi lam tu luan chup anh bai",
+      a: ["Em làm phần trắc nghiệm trước, trong số phút thầy cô đặt. Bấm “Nộp phần trắc nghiệm”, hoặc hết giờ phần này thì trang tự nộp phần đó.",
+          "Sau đó phần tự luận mở ra với giờ riêng. Lúc làm tự luận em được rời trang để chụp ảnh bài; rời trang lúc này không tính lỗi, bài không tự nộp.",
+          "Giờ nộp tính chung cho cả phòng từ lúc đề mở, nên vào muộn thì thời gian làm còn ít hơn."] },
+    { h: "Thầy cô sửa đề lúc em đang làm thì sao?",
+      tu: "thay sua de dang lam de doi cau moi dong bo khong can tai lai trang mat bai",
+      a: ["Trang tự lấy đề mới về trong vài giây, em không cần tải lại. Các câu em đã làm vẫn giữ nguyên, đồng hồ không đổi."] },
+    { gv: true, h: "Thầy cô: mã phòng, thi 2 phần, bắt buộc camera đặt ở đâu?",
+      tu: "dat ma phong hai phan phut trac nghiem phut tu luan bat buoc camera vi pham camera tru diem xem vi pham",
+      a: ["Soạn đề → mục Cách thi: “Mã phòng thi”, ô “Phút trắc nghiệm” và “Phút tự luận” (hiện khi đề có cả hai loại câu), ô “Bắt buộc bật camera mới được vào phòng thi”.",
+          "Giám sát phòng thi hiện to mã phòng để thầy cô đọc hoặc chiếu cho học sinh gõ.",
+          "Số lần vi phạm camera và giờ từng lần hiện ở Giám sát, Bảng điểm, phiếu bài làm và tệp Excel. Thầy cô xem rồi tự trừ điểm, trang không tự trừ."] },
     /* Đợt C (21/12/2026): mục hỏi đáp của thông báo, nhắn tin, cài ứng dụng, online, nén ảnh, bộ đếm lượt ghé
        nằm cuối tệp của module đó (idx_tb.js, idx_chat.js, idx_pwa.js, online.js, dem_luot.js) và tự thêm vào đây qua HCTP.dangKyModule. */
     { h: "Em chưa được xếp lớp (khách vãn lai) thì có làm bài được không?",

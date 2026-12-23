@@ -345,3 +345,21 @@ body{background-color:#dff1e7;background-image:radial-gradient(circle at 1px 1px
 @media (prefers-reduced-motion:reduce){.dmk-hd summary::before{transition:none}}
 
 .dmk{max-height:calc(100dvh - 32px);overflow:auto}
+
+/* đợt L 23/12 — điện thoại (dưới 700px) tổ chức riêng như màn hình iPhone: lưới biểu tượng ở đầu trang (app-dt.js),
+   trang chủ chỉ giữ dải chữ chạy và khối thầy cô tự thêm; các khối lớn của máy tính ẩn đi, trò chơi nằm ở mục Trò chơi.
+   Máy tính, iPad ngang giữ nguyên. */
+@media (max-width:699px){
+  #v-trang-chu>[data-khoi="hero"],#v-trang-chu>[data-khoi="the"],#v-trang-chu>[data-khoi="lo-trinh"],
+  #v-trang-chu>[data-khoi="cach-hoc"],#v-trang-chu>[data-khoi="ve-thay"],#v-trang-chu #homeGame{display:none!important}
+  #v-trang-chu .tc-k{margin-top:16px!important}
+  #v-trang-chu .sec-head{margin-bottom:12px}
+  #v-trang-chu .sec-head h2{font-size:1.2rem}
+  #v-tro-choi #homeGame .sec-head{margin-top:4px!important}
+  #v-tro-choi #homeGame .sec-head h2{font-size:1.3rem}
+  .sec-head h2{font-size:1.35rem}
+  .sec-head p{font-size:.92rem}
+}
+#v-tro-choi #homeGame{display:block!important}
+#v-tro-choi #homeGame .sec-head{margin-top:8px!important}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}

@@ -150,6 +150,7 @@ const tnSec = QT.dangKyTab({ v: "tin", id: "vTin", title: "Tin nhắn", svg: TN_
     rong: "Chưa có tin nhắn. Thầy cô nhắn trước cho học sinh nhé 👋", placeholder: "Nhắn cho học sinh, Enter để gửi",
     toi: (m) => !!m.tu_gv, tenBen: (m) => TN.ten.get(m.hs)?.ho_ten || "Học sinh", idBen: (m) => m.hs, daXem: (m) => !!m.da_xem_luc,
     onGui: (t) => tnChen({ noi_dung: t }),
+    chen: (row) => tnChen(row), sb: () => QT.sb, cuoc: () => (TN.hs && TN.uid ? { hs: TN.hs, gv: TN.uid } : null), /* C18Z */
     onAnh: async (f) => { const url = await C18.taiAnh(QT.sb, TN.uid, f);
       try { await tnChen({ noi_dung: C18.ANH_TXT, anh: url }); } catch (e) { try { await QT.sb.storage.from("tin-nhan").remove([url.slice(C18.URL_ANH.length)]); } catch (x) {} throw e; } },
     onCam: async (m, e) => { const { error } = await QT.sb.rpc("tha_cam_xuc", { p_bang: "tin_nhan", p_id: m.id, p_emoji: e }); if (error) throw error; },

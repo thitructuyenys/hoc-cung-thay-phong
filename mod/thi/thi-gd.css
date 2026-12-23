@@ -159,3 +159,20 @@ details.lg .lg-nd img{max-width:100%;height:auto;border-radius:8px}
 
 /* Đợt J: ô tìm đề */
 .de-timw{margin:0 0 14px}.de-tim{width:100%;max-width:420px;box-sizing:border-box;border:1px solid var(--line);background:var(--surface);color:inherit;border-radius:12px;padding:10px 14px 10px 38px;font:inherit;font-size:16px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%23789' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m17 17-4.5-4.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:12px center}
+/* ĐỢT L: vào phòng thi bằng mã */
+.ma-phong-w{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;padding:12px 14px;border:1px dashed var(--brand);border-radius:14px;background:var(--soft)}
+.ma-phong-w label{font-weight:700;color:var(--ink)}
+.ma-phong-r{display:flex;gap:8px;flex:1 1 260px;max-width:440px}
+.ma-phong-r .inp{flex:1;min-width:0;font-size:16px;letter-spacing:.12em;text-transform:uppercase}
+.ma-phong-r .btn{white-space:nowrap}
+/* ĐỢT L: camera phòng thi (không lưu hình) */
+.cam-khung{position:fixed;right:12px;bottom:12px;z-index:60;width:132px;border-radius:12px;overflow:hidden;background:#000;box-shadow:0 6px 18px rgba(0,0,0,.25);border:2px solid var(--good,#16a34a);transition:border-color .2s}
+.cam-khung video{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;transform:scaleX(-1)}
+.cam-nhan{font-size:11px;line-height:1.3;padding:3px 6px;color:#fff;background:rgba(0,0,0,.6)}
+.cam-khung.vp{border-color:var(--bad,#dc2626);box-shadow:0 0 0 4px rgba(220,38,38,.3)}
+.cam-canh{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:10px;max-width:min(560px,calc(100vw - 24px));padding:10px 14px;border-radius:12px;background:#fef2f2;color:#991b1b;border:1px solid #fecaca;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+@media (max-width:699px){
+  .ma-phong-w{padding:10px;gap:6px}.ma-phong-w label{font-size:.92rem}.ma-phong-r{flex-basis:100%;max-width:none}
+  .cam-khung{width:88px;right:8px;bottom:76px}.cam-nhan{display:none}
+  .cam-canh{top:8px;font-size:.9rem;padding:8px 10px}
+}

@@ -17,9 +17,13 @@ try {
   });
 
   /* ---- Chuyển màn theo menu ---- */
-  var views=['trang-chu','bai-giang','luyen-tap','cong-cu','hoat-dong','lien-he','tro-giup','dieu-khoan'];
+  var views=['trang-chu','tro-choi','bai-giang','luyen-tap','cong-cu','hoat-dong','lien-he','tro-giup','dieu-khoan'];
+  /* đợt L: mục Trò chơi dùng chung khung trò chơi của trang chủ (chuyển khung qua lại, không tải lại) */
+  var gmCho=null;function gmChuyen(h){try{var g=document.getElementById('homeGame'),giu=document.getElementById('trcGiu');if(!g||!giu)return;
+    if(h==='tro-choi'){if(g.parentNode!==giu){gmCho=document.createComment('homeGame');g.parentNode.insertBefore(gmCho,g);giu.appendChild(g);}g.classList.add('o-muc');}
+    else if(gmCho&&gmCho.parentNode){gmCho.parentNode.replaceChild(g,gmCho);gmCho=null;g.classList.remove('o-muc');}}catch(e){}}
   function route(){
-    var h=(location.hash||'').replace('#','');if(views.indexOf(h)<0)h='trang-chu';
+    var h=(location.hash||'').replace('#','');if(views.indexOf(h)<0)h='trang-chu';gmChuyen(h);
     views.forEach(function(v){$('#v-'+v).classList.toggle('on',v===h)});
     setActive(h);closeMobile();
     window.scrollTo(0,0);
@@ -161,6 +165,7 @@ try {
     });
   }
   function setQuizFilter(sub,l){qf.s=sub;qf.l=l;st=null;run.hidden=true;pick.hidden=false;renderPick()}
+  window.hctpLocLuyenTap=setQuizFilter; /* 23/12: khung đề luyện tập (luyen-tap-de.js) đổi khối thì bộ trắc nghiệm có sẵn đổi theo */
   function start(k){st={k:k,i:0,score:0,done:false,log:[]};pick.hidden=true;run.hidden=false;showQ()}
   function showQ(){
     var s=quiz[st.k],q=s.qs[st.i],n=s.qs.length;

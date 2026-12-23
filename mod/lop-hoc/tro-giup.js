@@ -1,6 +1,7 @@
 /* mod/lop-hoc/tro-giup.js — vai trò "HS trợ giúp" (23/12/2026). Module quản trị riêng, lỗi ở đây không làm hỏng phần khác.
    HS trợ giúp = học sinh được giáo viên/quản trị cấp quyền (bảng tro_giup, SQL mig26). Em vẫn là học sinh, thêm quyền:
-   - vào trang quản trị, chỉ thấy: Danh sách đề (đề luyện tập của em), Soạn đề (giống trang soạn đề của thầy cô), Ngân hàng câu hỏi (xem cả ngân hàng chung, sửa câu của em);
+   - vào trang quản trị, chỉ thấy: Danh sách đề (đề luyện tập của em), Soạn đề (giống trang soạn đề của thầy cô), Ngân hàng câu hỏi (xem cả ngân hàng chung, sửa câu của em),
+     Nhắn quản trị (chat kiểu Zalo với quản trị viên, phần 3 bên dưới);
    - đề em soạn luôn là ĐỀ LUYỆN TẬP và ở trạng thái CHỜ DUYỆT; thầy cô đã cấp quyền (hoặc quản trị) xem lại rồi bật "Công khai" để mở cho học sinh;
    - không xem đề thi / câu hỏi của thầy cô, không xem điểm của học sinh khác (máy chủ chặn, không chỉ ẩn trên giao diện).
    Phần cho thầy cô: thẻ "⭐ Học sinh trợ giúp" trong mục Lớp học & học sinh → 🏫 Lớp học (cấp quyền, bỏ quyền, xem số đề chờ duyệt).
@@ -19,7 +20,7 @@ const laTG = () => !!(QT.laTG || document.body.classList.contains("la-tg"));
   const s = document.createElement("style"); s.id = "tgCss";
   s.textContent = [
     /* HS trợ giúp: chỉ 3 nút Danh sách đề, Soạn đề mới, Ngân hàng */
-    'body.la-tg .side button[data-v]:not([data-v="list"]):not([data-v="new"]):not([data-v="bank"]){display:none!important}',
+    'body.la-tg .side button[data-v]:not([data-v="list"]):not([data-v="new"]):not([data-v="bank"]):not([data-v="tgtin"]){display:none!important}',
     "body.la-tg #vHome,body.la-tg #lChatBtn,body.la-tg #gvChat,body.la-tg #tgFm{display:none!important}",
     ".tg-bao{margin:0 0 12px;padding:10px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--accent,#e9801a) 40%,var(--line,#ddd));background:color-mix(in srgb,var(--accent,#e9801a) 9%,var(--surface,#fff));color:var(--ink,#14261c);font-size:.92rem;line-height:1.5}",
     ".tg-bao b{color:var(--ink,#14261c)}",
@@ -189,7 +190,140 @@ async function tgBo(x) {
   if (!laTG()) tgKhung(); mo();
 })();
 
-/* ---------- 3) Trợ lý ---------- */
+/* ---------- 3) HS trợ giúp nhắn tin với quản trị viên (23/12 chiều) ----------
+   Mục “Nhắn quản trị” chỉ hiện cho HS trợ giúp. Em vẫn là học sinh nên dùng chung bảng tin_nhan (hs = em, gv = quản trị viên):
+   quản trị viên đọc và trả lời ngay trong mục Tin nhắn của mình như với học sinh khác.
+   Khung chat kiểu Zalo (chat18_core.js bản C18Z): tệp PDF/Word, tin thoại, trả lời, thu hồi, ghim, tìm.
+   Danh sách quản trị viên: RPC ds_quan_tri_nhan (SQL mig27). Máy chủ (RLS) chỉ cho em đọc, gửi tin của chính em. */
+const TGT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8v5M12 16h.01"/></svg>';
+const TGT = { uid: null, ds: null, qt: null, tin: [], k: null, kenh: null, go: null, loi: "", chua: false, dem: 0, phien: 0 };
+(function tgtCss() {
+  if (document.getElementById("tgtCss")) return;
+  const s = document.createElement("style"); s.id = "tgtCss";
+  s.textContent = [
+    'body:not(.la-tg) .side button[data-v="tgtin"],body:not(.la-tg) a.hd-the[href="#tgtin"]{display:none!important}',
+    "#vTgTin .tgt-wrap{display:flex;flex-direction:column;height:calc(100vh - 190px);height:calc(100dvh - 190px);min-height:420px;border:1px solid var(--line,#ddd);border-radius:18px;background:var(--surface,#fff);overflow:hidden}",
+    "#vTgTin .tgt-hd{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line,#ddd)}",
+    "#vTgTin .tgt-hd .tgt-ten{flex:1;min-width:0;display:flex;flex-direction:column}#vTgTin .tgt-hd b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+    "#vTgTin .tgt-hd small{color:var(--muted,#6b7a72);font-size:.8rem}",
+    "#vTgTin .tgt-chon{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 0;scrollbar-width:none}#vTgTin .tgt-chon::-webkit-scrollbar{display:none}",
+    "#vTgTin .tgt-chon button{flex:0 0 auto;border:1px solid var(--line,#ddd);background:transparent;color:inherit;border-radius:999px;padding:5px 12px;font:inherit;font-size:.86rem;cursor:pointer}",
+    '#vTgTin .tgt-chon button[aria-pressed="true"]{background:var(--brand,#0f5a3c);border-color:var(--brand,#0f5a3c);color:#fff}',
+    "#vTgTin .tgt-cho{margin:auto;max-width:340px;text-align:center;color:var(--muted,#6b7a72);padding:20px;line-height:1.55}",
+    "#vTgTin .c18{flex:1}",
+    "@media (max-width:699px){#vTgTin .tgt-wrap{height:calc(100dvh - 210px);min-height:400px;border-radius:14px}#vTgTin .tgt-hd{padding:8px 10px}#vTgTin .head p{display:none}}"
+  ].join("\n");
+  document.head.appendChild(s);
+})();
+const tgtSec = QT.dangKyTab ? QT.dangKyTab({ v: "tgtin", id: "vTgTin", title: "Nhắn quản trị", svg: TGT_SVG, sau: "bank", mo_tab: () => tgtMo() }) : null;
+(function tgtNut() {
+  const b = QT.$('.side button[data-v="tgtin"]'); if (!b) return;
+  b.appendChild(QT.el("span", "", "Nhắn quản trị")); const d = QT.el("span", "cnt-do tgt-dem", "0"); d.hidden = true; b.appendChild(d);
+})();
+function tgtDem(n) {
+  TGT.dem = Math.max(0, n || 0);
+  document.querySelectorAll(".tgt-dem").forEach((d) => { d.textContent = TGT.dem > 99 ? "99+" : String(TGT.dem); d.hidden = !TGT.dem; });
+}
+function tgtKhung() {
+  if (!tgtSec || tgtSec.querySelector(".tgt-wrap")) return;
+  tgtSec.innerHTML = '<div class="head"><div><h1>Nhắn quản trị</h1><p>Hỏi, báo việc với quản trị viên: gửi chữ, ảnh, tệp PDF/Word, tin thoại.</p></div></div>' +
+    '<div class="tgt-wrap"><div class="tgt-hd"><span class="tgt-av"></span><span class="tgt-ten"><b>Quản trị viên</b><small>Đang tải…</small></span></div><div class="tgt-chon" hidden></div><div class="tgt-than"><p class="tgt-cho">Đang tải…</p></div></div>';
+  const C = window.Chat18; if (!C) return;
+  TGT.k = C.tao({
+    idList: "tgtMsgs", uid: TGT.uid, goTen: "Quản trị viên",
+    rong: "Em chào thầy cô quản trị và nêu việc cần hỏi nhé 👋 Có thể gửi ảnh 📷, tệp PDF/Word 📎 hoặc tin thoại 🎤.", placeholder: "Nhắn quản trị viên, Enter để gửi",
+    toi: (m) => !m.tu_gv, tenBen: () => (TGT.qt && TGT.qt.ho_ten) || "Quản trị viên", idBen: () => (TGT.qt && TGT.qt.id) || "qt", daXem: (m) => !!m.da_xem_luc,
+    onGui: (t) => tgtChen({ noi_dung: t }),
+    onAnh: async (f) => { const url = await C.taiAnh(QT.sb, TGT.uid, f);
+      try { await tgtChen({ noi_dung: C.ANH_TXT, anh: url }); } catch (e) { try { await QT.sb.storage.from("tin-nhan").remove([url.slice(C.URL_ANH.length)]); } catch (x) {} throw e; } },
+    onCam: async (m, e) => { const { error } = await QT.sb.rpc("tha_cam_xuc", { p_bang: "tin_nhan", p_id: m.id, p_emoji: e }); if (error) throw error; },
+    onGo: (dung) => { if (TGT.go) TGT.go.bao(dung); },
+    chen: (row) => tgtChen(row), sb: () => QT.sb, cuoc: () => (TGT.uid && TGT.qt ? { hs: TGT.uid, gv: TGT.qt.id } : null),
+  });
+  TGT.k.root.hidden = true; tgtSec.querySelector(".tgt-wrap").appendChild(TGT.k.root);
+}
+function tgtDau(t, phu) { const w = tgtSec && tgtSec.querySelector(".tgt-hd"); if (!w) return; w.querySelector("b").textContent = t; w.querySelector("small").textContent = phu || "";
+  const av = w.querySelector(".tgt-av"); av.textContent = ""; if (window.Chat18 && TGT.qt) av.appendChild(window.Chat18.avatar(TGT.qt.ho_ten || "Quản trị", TGT.qt.id)); }
+function tgtCho(t) { const th = tgtSec && tgtSec.querySelector(".tgt-than"); if (!th) return; th.hidden = !t; th.textContent = ""; if (t) th.appendChild(QT.el("p", "tgt-cho", t)); if (TGT.k) TGT.k.root.hidden = !!t; }
+async function tgtTaiDs() {
+  const { data, error } = await QT.sb.rpc("ds_quan_tri_nhan");
+  if (error) { TGT.chua = tgChuaCo(error); TGT.loi = TGT.chua ? "Máy chủ chưa có chức năng nhắn quản trị. Thầy duyệt thẻ Supabase (mig27) là dùng được." : "Chưa tải được danh sách quản trị viên. " + QT.viErr(error); TGT.ds = []; return; }
+  TGT.chua = false; TGT.loi = ""; TGT.ds = Array.isArray(data) ? data : [];
+}
+async function tgtMo() {
+  if (!laTG()) { location.hash = "tin"; return; }
+  if (!TGT.uid && QT.user && QT.user.id) tgtBatDau(QT.user.id);
+  QT.show("vTgTin"); tgtKhung();
+  if (!TGT.uid) { tgtCho("Em đăng nhập lại rồi mở mục này nhé."); return; }
+  if (!window.Chat18) { tgtCho("Chưa tải được khung chat. Em tải lại trang nhé."); return; }
+  const ph = ++TGT.phien;
+  if (!TGT.ds) { tgtCho("Đang tải…"); await tgtTaiDs(); if (ph !== TGT.phien) return; }
+  if (TGT.loi) { tgtDau("Quản trị viên", ""); tgtCho(TGT.loi); return; }
+  if (!TGT.ds.length) { tgtDau("Quản trị viên", ""); tgtCho("Chưa có quản trị viên nào nhận tin nhắn."); return; }
+  const chon = tgtSec.querySelector(".tgt-chon"); chon.hidden = TGT.ds.length < 2; chon.textContent = "";
+  TGT.ds.forEach((q) => { const b = QT.el("button", "", q.ho_ten || "Quản trị viên"); b.type = "button"; b.setAttribute("aria-pressed", String(!!TGT.qt && TGT.qt.id === q.id)); b.addEventListener("click", () => tgtChonQT(q)); chon.appendChild(b); });
+  if (!TGT.qt || !TGT.ds.some((q) => q.id === TGT.qt.id)) await tgtChonQT(TGT.ds[0]); else { tgtCho(""); TGT.k.ve(TGT.tin, true); tgtDaXem(); TGT.k.focus(); }
+}
+function tgtBoKenh() {
+  if (TGT.kenh) { try { QT.sb.removeChannel(TGT.kenh); } catch (e) {} TGT.kenh = null; }
+  if (TGT.go) { try { TGT.go.dong(); } catch (e) {} TGT.go = null; }
+}
+async function tgtChonQT(q) {
+  TGT.qt = q; TGT.tin = []; TGT.k.loi(""); TGT.k.dangGo(false);
+  tgtSec.querySelectorAll(".tgt-chon button").forEach((b, i) => b.setAttribute("aria-pressed", String(TGT.ds[i] && TGT.ds[i].id === q.id)));
+  tgtDau(q.ho_ten || "Quản trị viên", "Quản trị viên"); tgtCho("");
+  const uid = TGT.uid, gid = q.id;
+  const { data, error } = await QT.sb.from("tin_nhan").select("*").eq("hs", uid).eq("gv", gid).order("tao_luc", { ascending: false }).limit(200);
+  if (TGT.uid !== uid || !TGT.qt || TGT.qt.id !== gid) return;
+  if (error) { TGT.k.loi(window.Chat18.chuaCai(error) ? window.Chat18.CHUA_CAI + "." : "Chưa tải được tin nhắn. " + QT.viErr(error)); }
+  TGT.tin = (Array.isArray(data) ? data : []).slice().reverse(); TGT.k.ve(TGT.tin, true); tgtDaXem(); TGT.k.focus();
+  if (TGT.go) { try { TGT.go.dong(); } catch (e) {} }
+  TGT.go = window.Chat18.kenhGo(QT.sb, "chat:" + uid + ":" + gid, false, (x) => { if (TGT.qt && TGT.qt.id === gid) TGT.k.dangGo(x); });
+}
+function tgtNhan(m) {
+  if (!m || m.hs !== TGT.uid) return;
+  if (!TGT.qt || m.gv !== TGT.qt.id) { if (m.tu_gv && !m.da_xem_luc) tgtDemLai(); return; }
+  const i = TGT.tin.findIndex((x) => x.id === m.id), moi = i < 0;
+  if (moi) TGT.tin.push(m); else TGT.tin[i] = Object.assign({}, TGT.tin[i], m);
+  TGT.tin.sort((a, b) => new Date(a.tao_luc) - new Date(b.tao_luc) || a.id - b.id);
+  if (moi && m.tu_gv) { TGT.k.dangGo(false); if (!tgtDangMo() && QT.toast) QT.toast("💬 Quản trị viên vừa nhắn: " + window.Chat18.xemTruoc(m).slice(0, 80)); }
+  TGT.k.ve(TGT.tin); if (moi && m.tu_gv) { if (tgtDangMo()) tgtDaXem(); else tgtDem(TGT.dem + 1); }
+}
+function tgtDangMo() { return !!tgtSec && !tgtSec.hidden && !document.hidden; }
+function tgtDaXem() {
+  if (!TGT.qt || !tgtDangMo()) return;
+  const chua = TGT.tin.filter((m) => m.tu_gv && !m.da_xem_luc); if (!chua.length) return tgtDemLai();
+  const now = new Date().toISOString(); chua.forEach((m) => (m.da_xem_luc = now));
+  QT.sb.rpc("da_xem_tin", { p_hs: TGT.uid, p_gv: TGT.qt.id }).then(() => tgtDemLai(), () => {});
+}
+async function tgtDemLai() {
+  const uid = TGT.uid; if (!uid) return tgtDem(0);
+  try { if (!TGT.ds) await tgtTaiDs(); if (uid !== TGT.uid) return;
+    const ids = (TGT.ds || []).map((q) => q.id); if (!ids.length) return tgtDem(0); /* chỉ đếm tin của quản trị viên (tin thầy cô khác em xem ở trang chủ) */
+    const { count, error } = await QT.sb.from("tin_nhan").select("id", { count: "exact", head: true }).eq("hs", uid).in("gv", ids).eq("tu_gv", true).is("da_xem_luc", null);
+    if (!error && uid === TGT.uid) tgtDem(count || 0); } catch (e) {}
+}
+async function tgtChen(row) {
+  if (!TGT.qt || !TGT.uid) throw new Error("Em chọn quản trị viên trước nhé.");
+  const { data, error } = await QT.sb.from("tin_nhan").insert(Object.assign({}, row, { hs: TGT.uid, gv: TGT.qt.id, tu_gv: false })).select().single();
+  if (error) throw new Error(/nhanh|quá nhiều|chờ/i.test(error.message || "") ? error.message : window.Chat18 && window.Chat18.chuaCai(error) ? window.Chat18.CHUA_CAI + "." : "Chưa gửi được. " + QT.viErr(error));
+  tgtNhan(data); return data;
+}
+function tgtBatDau(uid) {
+  if (TGT.uid === uid) return; tgtDung(); TGT.uid = uid; if (TGT.k) TGT.k.uid = uid;
+  try {
+    TGT.kenh = QT.sb.channel("tn-tg-" + uid).on("postgres_changes", { event: "*", schema: "public", table: "tin_nhan", filter: "hs=eq." + uid }, (ev) => {
+      if (ev.eventType === "DELETE") { const id = ev.old && ev.old.id; TGT.tin = TGT.tin.filter((x) => x.id !== id); if (TGT.k) TGT.k.ve(TGT.tin); } else tgtNhan(ev.new);
+    }).subscribe(() => {});
+  } catch (e) { TGT.kenh = null; }
+  tgtDemLai();
+}
+function tgtDung() { tgtBoKenh(); TGT.uid = null; TGT.qt = null; TGT.ds = null; TGT.tin = []; TGT.loi = ""; tgtDem(0); if (TGT.k) { TGT.k.uid = null; TGT.k.ve([]); } }
+addEventListener("hctp:nguoi", (e) => { const n = e.detail; if (n && n.id && n.tro_giup) tgtBatDau(n.id); else tgtDung(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && TGT.uid && tgtDangMo()) tgtDaXem(); });
+(function tgtLucNap() { const n = window.HCTP && window.HCTP.nguoi; if (n && n.id && (n.tro_giup || laTG())) tgtBatDau(n.id); })();
+
+/* ---------- 4) Trợ lý ---------- */
 try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.them([
   { t: "HS trợ giúp: cấp quyền cho học sinh soạn đề luyện tập", go: "hs",
     k: "doi vai tro hs tro giup hoc sinh tro giup cap quyen hoc sinh soan de nho hoc sinh upload ngan hang de luyen tap quan tri hoc sinh quyen tren hoc sinh duoi giao vien bo quyen",
@@ -199,5 +333,8 @@ try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.
     b: "Đề HS trợ giúp soạn luôn là đề luyện tập, ở trạng thái chờ duyệt (chưa công khai).\n• Thẻ “⭐ Học sinh trợ giúp” ghi số đề chờ duyệt của từng em.\n• Mở “Danh sách đề”, bấm sửa đề của em, xem câu hỏi và đáp án; đúng rồi thì bật “Công khai” và Lưu đề để các bạn luyện tập.\n• Đề đã công khai thì em không sửa được nữa; thầy cô tắt “Công khai” nếu cần em sửa tiếp.\n• Câu em tải lên ngân hàng: thầy cô đã cấp quyền cho em và quản trị xem, sửa, dùng được trong ngân hàng." },
   { t: "Em là HS trợ giúp: làm được gì?", go: "list",
     k: "xem ngan hang chung hs tro giup khong thay ngan hang em la hs tro giup hoc sinh tro giup lam duoc gi soan de luyen tap tai cau ngan hang khong thay de thi khong sua duoc de",
-    b: "Em vào trang quản trị bằng tài khoản học sinh của mình. Em thấy 3 mục:\n• Danh sách đề: mọi đề luyện tập (của thầy cô và của em); đề thi của thầy cô không hiện. Đề của thầy cô em chỉ xem, muốn sửa thì bấm ⋯ → Nhân bản.\n• Soạn đề: giống trang của thầy cô (soạn câu, nhập Word/Excel, lấy câu ngân hàng). Đề luôn là đề luyện tập, lưu xong chờ thầy cô duyệt.\n• Ngân hàng câu hỏi: xem cả ngân hàng chung để lấy câu vào đề luyện tập; em chỉ sửa, xóa câu em tải lên.\nĐề đã được mở thì em không sửa được; nhờ thầy cô tắt “Công khai”. Em không xem được đề thi của thầy cô và điểm của bạn khác." }
+    b: "Em vào trang quản trị bằng tài khoản học sinh của mình. Em thấy 4 mục:\n• Danh sách đề: mọi đề luyện tập (của thầy cô và của em); đề thi của thầy cô không hiện. Đề của thầy cô em chỉ xem, muốn sửa thì bấm ⋯ → Nhân bản.\n• Soạn đề: giống trang của thầy cô (soạn câu, nhập Word/Excel, lấy câu ngân hàng). Đề luôn là đề luyện tập, lưu xong chờ thầy cô duyệt.\n• Ngân hàng câu hỏi: xem cả ngân hàng chung để lấy câu vào đề luyện tập; em chỉ sửa, xóa câu em tải lên.\n• Nhắn quản trị: nhắn tin với quản trị viên.\nĐề đã được mở thì em không sửa được; nhờ thầy cô tắt “Công khai”. Em không xem được đề thi của thầy cô và điểm của bạn khác." },
+  { t: "HS trợ giúp nhắn tin với quản trị viên", go: "tgtin",
+    k: "nhan quan tri nhan tin quan tri vien hs tro giup hoc sinh tro giup chat voi quan tri hoi quan tri bao viec gui tep pdf word tin thoai doc tin nhan hs tro giup",
+    b: "HS trợ giúp: bấm “Nhắn quản trị” ở thanh bên trái (điện thoại: dải nút trên cùng) để nhắn với quản trị viên.\n• Gửi chữ, ảnh 📷, tệp PDF/Word 📎 (tối đa 10 MB), tin thoại 🎤; rê chuột hoặc nhấn giữ một tin để trả lời, chép, ghim, thu hồi (trong 24 giờ). Bấm 🔍 để tìm tin cũ.\n• Có nhiều quản trị viên thì chọn tên ở dòng trên khung chat.\n• Quản trị viên: tin của HS trợ giúp hiện trong mục “Tin nhắn” như tin của học sinh khác, trả lời ngay ở đó." },
 ]); } catch (e) {}

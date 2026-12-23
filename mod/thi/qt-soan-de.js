@@ -36,6 +36,15 @@ function oLoiGiai(q, label) { const d = QT.el("details", "lg-sua"); const coLG =
   d.appendChild(QT.rtf(() => q.loi_giai || "", (v) => { q.loi_giai = v; ghi.textContent = ""; }, { big: true, ph: "Các bước giải, giải thích vì sao chọn đáp án. Học sinh xem sau khi nộp (đề luyện tập xem ngay, đề thi khi thầy cô cho xem đáp án).", label: "Lời giải " + label, onInput: () => { QT.dirty = true; } }));
   if ((q.lg_hinh || []).length) d.appendChild(QT.el("p", "mini", "Có " + q.lg_hinh.length + " hình của lời giải trong file, sẽ tải lên khi bấm Lưu đề."));
   return d; }
+/* đợt L: chia giờ 2 phần (trắc nghiệm, tự luận) cho đề có cả tự luận; tổng thời gian = 2 phần cộng lại */
+function coHaiLoai() { const ls = (QT.ct || []).map((x) => x.loai); return ls.includes("tl") && ls.some((l) => l !== "tl"); }
+function capNhatHaiPhan() { const w = QT.$("#wHaiPhan"); if (!w) return; const lt = QT.$("#fCheDo").value === "luyen_tap", co = coHaiLoai() && !lt; w.hidden = !co;
+  const a = parseInt(QT.$("#fPhutTN").value, 10), b = parseInt(QT.$("#fPhutTL").value, 10), du = co && a > 0 && b > 0, f = QT.$("#fPhut");
+  f.readOnly = du; f.title = du ? "Tổng 2 phần: sửa ở ô Trắc nghiệm và Tự luận" : ""; if (du) f.value = a + b;
+  const c = QT.$("#wCamera"); if (c) { c.hidden = lt; } }
+["#fPhutTN", "#fPhutTL"].forEach((s) => QT.$(s)?.addEventListener("input", () => { QT.dirty = true; capNhatHaiPhan(); capNhatCachThi(); }));
+QT.$("#fCamera")?.addEventListener("change", () => { QT.dirty = true; capNhatCachThi(); });
+QT.$("#fCheDo").addEventListener("change", capNhatHaiPhan);
 function capNhatNopTn() { const tn = QT.$("#fNopTn"), g = QT.$("#fNopTnGhi"); if (!tn) return; const toan = QT.$("#fMon").value === "toan";
   if (toan) { if (!tn.disabled) tn.dataset.truoc = tn.checked ? "1" : ""; tn.checked = false; tn.disabled = true; } else if (tn.disabled) { tn.disabled = false; tn.checked = tn.dataset.truoc !== ""; }
   if (g) g.hidden = !toan; }
@@ -65,7 +74,9 @@ async function openEditor(id) {
   if (QT.$("#fNopSau")) QT.$("#fNopSau").value = d.nop_sau_phut ?? ""; if (QT.$("#fTlRoi")) QT.$("#fTlRoi").checked = d.tl_roi_tab_khong_tinh !== false; if (QT.$("#fNopTn")) QT.$("#fNopTn").checked = d.nop_tn_truoc !== false;
   QT.$("#fSoDiemCot").value = SD_COT_DE.some(([k]) => k === (d.so_diem_cot || "")) ? d.so_diem_cot || "" : ""; QT.$("#fSoDiemHk").value = String(d.so_diem_hk || QT.hkHienTai());
   QT.$("#btnDelDe").hidden = !QT.cur; QT.$("#btnPreview").hidden = !QT.cur; if (QT.cur) QT.$("#btnPreview").href = "thi.html?de=" + QT.cur.id;
-  capNhatCachThi(); if (QT.$("#fNopTn")) QT.$("#fNopTn").disabled = false; capNhatNopTn(); renderParts(); renderQs(); taiChuDe();
+  if (QT.$("#fPhutTN")) { QT.$("#fPhutTN").value = d.phut_tn ?? ""; QT.$("#fPhutTL").value = d.phut_tl ?? ""; }
+  if (QT.$("#fCamera")) QT.$("#fCamera").checked = QT.cur ? !!d.bat_camera : true; /* đề mới: mặc định bắt buộc camera (thầy Phong 23/12) */
+  capNhatCachThi(); if (QT.$("#fNopTn")) QT.$("#fNopTn").disabled = false; capNhatNopTn(); renderParts(); renderQs(); taiChuDe(); capNhatHaiPhan();
 }
 // Ô ngày giờ trống: bấm vào là điền sẵn ngày giờ trên máy (Đóng đề = giờ mở + thời gian làm bài), thầy chỉ sửa số cần đổi
 function ganGioGoiY() {
@@ -95,7 +106,10 @@ function capNhatCachThi() {
   if (td) bits.push("Chỉ trộn phương án ở phần trắc nghiệm nhiều lựa chọn.");
   const sdc = QT.$("#fSoDiemCot")?.value || ""; if (QT.$("#fSoDiemHk")) QT.$("#fSoDiemHk").disabled = !sdc;
   if (sdc) bits.push("Điểm cao nhất của mỗi em tự ghi vào cột " + SD_COT_DE.find(([k]) => k === sdc)[1] + " học kỳ " + QT.$("#fSoDiemHk").value + " trong Sổ điểm (em phải có trong danh sách lớp).");
-  if (QT.$("#fMaPhong").value.trim()) bits.push("Học sinh phải nhập đúng mã phòng mới vào được bài.");
+  if (QT.$("#fMaPhong").value.trim()) bits.push("Học sinh phải nhập đúng mã phòng mới vào được bài (gõ mã ở trang thi hoặc khi mở đề).");
+  if (!lt && QT.$("#fMoTu").value) bits.push("Có giờ mở đề: em nào vào trong giờ thi cũng nộp cùng một giờ (giờ mở đề cộng thời gian làm bài).");
+  { const a = parseInt(QT.$("#fPhutTN")?.value || "", 10), b = parseInt(QT.$("#fPhutTL")?.value || "", 10); if (!lt && QT.$("#wHaiPhan") && !QT.$("#wHaiPhan").hidden && a > 0 && b > 0) bits.push("Chia 2 phần: trắc nghiệm " + a + " phút rồi tự luận " + b + " phút."); }
+  if (!lt && QT.$("#fCamera")?.checked) bits.push("Bắt buộc bật camera khi thi.");
   const ns = parseInt(QT.$("#fNopSau")?.value || "", 10); if (ns > 0) bits.push("Học sinh được bấm Nộp bài sau " + ns + " phút kể từ lúc bắt đầu.");
   if ((sdc === "gk" || sdc === "ck") && QT.$("#fXemDA").checked) bits.push("Đề giữa kỳ, cuối kỳ: thầy nên bỏ tick “Cho học sinh xem đáp án” để các em không chép đề cho nhau; thi xong muốn cho xem thì bấm “⋯” > “Cho HS xem lại đề” ở Danh sách đề.");
   QT.$("#cachThiHint").textContent = bits.join(" ");
@@ -137,7 +151,8 @@ function lechSoCau(i) { const p = QT.ct[i], n = cauPhan(i).length; if (!(p.so_ca
   return n > p.so_cau ? { bad: true, t: "Phần đang có " + n + " câu, vượt " + (n - p.so_cau) + " câu so với số thầy nhập (" + p.so_cau + ")." }
     : { bad: false, t: "Mới có " + n + "/" + p.so_cau + " câu, còn thiếu " + (p.so_cau - n) + " câu." }; }
 let partCells = [];
-function renderParts() {
+function renderParts() { try { capNhatHaiPhan(); } catch (e) {} renderParts0(); }
+function renderParts0() {
   const tb = QT.$("#pBody"); tb.innerHTML = ""; partCells = [];
   QT.ct.forEach((p, i) => {
     const tr = QT.el("tr"), n = cauPhan(i).length;
@@ -301,7 +316,13 @@ async function saveDe(o) { const veDS = !(o && o.ve === false);
   const nsGo = (QT.$("#fNopSau")?.value || "").trim(), nsSo = parseInt(nsGo, 10);
   if (nsGo !== "" && (!Number.isFinite(nsSo) || nsSo < 1 || nsSo > 600)) { QT.msg(QT.$("#saveMsg"), "Số phút được nộp phải từ 1 đến 600, hoặc để trống."); QT.$("#fNopSau").focus(); return; }
   if (nsGo !== "" && nsSo >= phut) { QT.msg(QT.$("#saveMsg"), "Số phút được nộp (" + nsSo + ") phải nhỏ hơn thời gian làm bài (" + phut + " phút)."); QT.$("#fNopSau").focus(); return; }
-  const row = { tieu_de: tieu, mo_ta: QT.$("#fMoTa").value.trim() || null, mon: QT.$("#fMon").value, khoi: QT.$("#fKhoi").value, thoi_gian_phut: phut, thang_diem: tong,
+  let pTN = null, pTL = null;
+  if (QT.$("#wHaiPhan") && !QT.$("#wHaiPhan").hidden) { const a = (QT.$("#fPhutTN").value || "").trim(), b = (QT.$("#fPhutTL").value || "").trim();
+    if ((a === "") !== (b === "")) { QT.msg(QT.$("#saveMsg"), "Thầy điền cả 2 ô giờ phần trắc nghiệm và tự luận, hoặc để trống cả 2."); (a === "" ? QT.$("#fPhutTN") : QT.$("#fPhutTL")).focus(); return; }
+    if (a !== "") { pTN = parseInt(a, 10); pTL = parseInt(b, 10);
+      if (!(pTN >= 1 && pTL >= 1 && pTN + pTL <= 180)) { QT.msg(QT.$("#saveMsg"), "Giờ mỗi phần ít nhất 1 phút, cộng lại không quá 180 phút."); QT.$("#fPhutTN").focus(); return; } } }
+  const phut2 = pTN ? pTN + pTL : phut;
+  const row = { tieu_de: tieu, mo_ta: QT.$("#fMoTa").value.trim() || null, mon: QT.$("#fMon").value, khoi: QT.$("#fKhoi").value, thoi_gian_phut: phut2, thang_diem: tong,
     mo_tu: mo, dong_luc: dong, so_lan_roi_toi_da: roi === "" ? null : parseInt(roi, 10), xem_dap_an: QT.$("#fXemDA").checked, cong_khai: QT.$("#fCongKhai").checked,
     cau_truc: QT.ct.map((p) => ({ ten: p.ten || "", loai: p.loai, diem: QT.r4(p.diem), so_cau: p.so_cau > 0 ? p.so_cau : null, diem_cau: QT.r4(p.diem_cau || 0), ...(p.loai === "ds" ? { thang_ds: (p.thang_ds || QT.THANG_DS).map(Number) } : {}) })),
     che_do: lt ? "luyen_tap" : "thi", so_lan_toi_da: sl && parseInt(sl, 10) > 0 ? (lt || parseInt(sl, 10) > 1 ? Math.min(100, parseInt(sl, 10)) : null) : null, tron_cau: QT.$("#fTronCau").checked, tron_dap_an: QT.$("#fTronDA").checked,
@@ -313,6 +334,8 @@ async function saveDe(o) { const veDS = !(o && o.ve === false);
   // cột mới (đợt H)
   if ((QT.des || []).some((x) => x && "nop_tn_truoc" in x) || (QT.cur && "nop_tn_truoc" in QT.cur)) row.nop_tn_truoc = QT.$("#fNopTn") && !QT.$("#fNopTn").checked ? false : null;
   if (QT.coI()) row.xem_diem = !QT.$("#fXemDiem") || QT.$("#fXemDiem").checked; /* ĐỢT I-QT2 */
+  /* đợt L: chỉ gửi khi máy chủ đã có cột */
+  if ((QT.des || []).some((x) => x && "phut_tn" in x) || (QT.cur && "phut_tn" in QT.cur)) { row.phut_tn = pTN; row.phut_tl = pTL; row.bat_camera = !lt && !!QT.$("#fCamera")?.checked; }
   QT.$("#btnSave").disabled = true; QT.msg(QT.$("#saveMsg"), "Đang lưu...", true);
   try {
     let id = QT.cur?.id;
@@ -559,6 +582,19 @@ QT.$("#btnToBank").addEventListener("click", async () => {
 /* Trợ lý trang quản trị: mục hỏi đáp của phần này (chuyển từ core/tro-ly.js, đợt C 21/12/2026).
    Sửa chức năng phần này thì sửa luôn mục hỏi đáp ở đây để Trợ lý trả lời đúng. */
 try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.them([
+    /* dot-l-faq (23/12/2026) */
+    { t: "Mã phòng thi: học sinh gõ mã để vào đề", go: "new",
+      k: "ma phong thi ma phong vao phong hoc sinh go ma chieu ma phong doc ma phong giam sat",
+      b: "• Soạn đề → Cách thi → ô “Mã phòng thi”.\n• Học sinh mở Trang làm bài, gõ mã vào ô “🔑 Vào phòng thi bằng mã” là vào đúng đề.\n• Mở Giám sát phòng thi: mã phòng hiện to ở đầu trang, có nút Chép mã." },
+    { t: "Thi 2 phần: giờ trắc nghiệm và tự luận riêng", go: "new",
+      k: "hai phan 2 phan phut trac nghiem phut tu luan nop trac nghiem truoc khoa trac nghiem tu luan roi trang tu nop bai gio nop chung",
+      b: "• Đề có cả câu trắc nghiệm và tự luận: điền “Phút trắc nghiệm” và “Phút tự luận”; tổng thời gian tự tính.\n• Hết giờ phần trắc nghiệm, máy chủ tự khóa phần đó (giữ bài đã làm) và mở phần tự luận.\n• Lúc làm tự luận học sinh được rời trang để chụp ảnh bài; không tính lỗi, không tự nộp.\n• Giờ nộp tính chung từ giờ mở đề, nên cả phòng nộp cùng giờ." },
+    { t: "Bắt buộc camera và vi phạm khi thi", go: "new",
+      k: "camera bat buoc camera vi pham quay dau chom toi lac qua lai nhieu nguoi tru diem xem vi pham khong luu hinh",
+      b: "• Soạn đề → tích “Bắt buộc bật camera mới được vào phòng thi” (chỉ đề thi, đề luyện tập không có).\n• Camera chạy trên máy học sinh, không lưu và không gửi hình. Trang chỉ ghi giờ các lần: không thấy mặt, nhiều người, quay đầu, chồm tới/ngả ra, lắc qua lắc lại, tắt camera.\n• Xem ở Giám sát, Bảng điểm (nhãn 📷 N vi phạm, rê chuột thấy giờ), phiếu bài làm và Excel. Thầy cô xem rồi tự trừ điểm." },
+    { t: "Sửa đề lúc học sinh đang làm", go: "list",
+      k: "sua de dang thi dong bo hoc sinh dang lam sua cau khong can tai lai",
+      b: "Thầy cô Lưu đề là máy học sinh đang làm tự lấy đề mới trong vài giây, không cần tải lại trang. Câu học sinh đã làm vẫn giữ. Đề đã có bài nộp thì nhớ bấm “🔄 Chấm lại” sau khi sửa đáp án." },
     { t: "Lời giải chi tiết cho học sinh (như trong Word)", go: "new",
       k: "loi giai chi tiet huong dan giai giai thich dap an hoc sinh xem loi giai sau khi nop luyen de toan tin nhu trong word loi giai co hinh",
       b: "• Tải đề Word có dòng “Lời giải:” hoặc “Hướng dẫn giải:” ngay dưới mỗi câu: các dòng và hình sau đó được đọc thành lời giải của câu (hình lời giải không lẫn vào hình câu hỏi).\n• Hoặc khi soạn đề, mỗi câu có mục “💡 Lời giải chi tiết”: bấm để viết, dán công thức, bảng.\n• Học sinh xem lời giải ở phần kết quả: đề luyện tập mở sẵn ngay sau khi nộp; đề thi chỉ hiện khi thầy cô cho xem đáp án.\n• Lời giải đi theo câu khi đưa vào ngân hàng hoặc rút câu từ ngân hàng." },
@@ -668,3 +704,11 @@ try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.
       k: "xoa de xoa nhieu de xoa hang loat xoa tat ca chon nhieu de don dep de cu",
       b: "• Xóa một đề: mở đề, bấm “Xóa đề” ở thanh dưới.\n• Xóa nhiều đề: ở Danh sách đề tick ô đầu dòng các đề (hoặc ô chọn tất cả), bấm “Xóa các đề đã chọn”.\nHộp xác nhận cho biết đề nào đã có bài làm. Xóa đề là xóa luôn câu hỏi và bài làm, nên thầy “Xuất Excel” bảng điểm trước." }
 ]); } catch (e) {}
+
+/* đợt L: lưu đề xong báo cho máy học sinh đang làm đề này để tải lại câu hỏi ngay, không cần tải lại trang */
+window.addEventListener("hctp:da-luu-de", (e) => { const id = e.detail && e.detail.id; if (!id || !QT.sb || !QT.sb.channel) return;
+  try { const ch = QT.sb.channel("de-" + id, { config: { broadcast: { ack: false, self: false } } }); let xong = false;
+    const bo = () => { if (xong) return; xong = true; try { QT.sb.removeChannel(ch); } catch (x) {} };
+    ch.subscribe((st) => { if (st === "SUBSCRIBED") { ch.send({ type: "broadcast", event: "sua-de", payload: { id, luc: Date.now() } }).catch(() => {}).finally(() => setTimeout(bo, 1500)); }
+      else if (st === "CHANNEL_ERROR" || st === "TIMED_OUT" || st === "CLOSED") bo(); });
+    setTimeout(bo, 12000); } catch (x) {} });

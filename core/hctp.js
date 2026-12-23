@@ -3,7 +3,7 @@
    - window.HCTP giữ nguyên hình dạng cũ { sb, trang, nguoi } để idx_*.js, chat, online... chạy như trước,
      thêm: datNguoi, nguoiDung, vaiTro, co, phat/nghe, dangKyModule, dichVu, loi, cauHinh, napThuVien, faqDs.
    - Không có biến toàn cục nào khác ngoài window.HCTP. */
-import { createClient as taoGoc } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { createClient as taoGoc } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm";
 
 const URL_KHO = "https://qoigfrlxvkekimkkzydk.supabase.co";
 const KHOA_KHO = "sb_publishable_7pQgfP01rwPhTF5JJsmgcw_4pFDj5Z0"; // khóa công khai (publishable), không phải service_role

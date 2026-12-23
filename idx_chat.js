@@ -37,6 +37,7 @@
       rong: "Em chào thầy cô và nêu câu hỏi nhé 👋 Có thể gửi ảnh bài làm 📷 hoặc biểu tượng cảm xúc 😊.", placeholder: "Nhập tin nhắn, Enter để gửi",
       toi: (m) => !m.tu_gv, tenBen: () => (IX.gv && IX.gv.ho_ten) || "Thầy cô", idBen: () => (IX.gv && IX.gv.id) || "gv", daXem: (m) => !!m.da_xem_luc,
       onGui: (t) => chen({ noi_dung: t }),
+      chen: (row) => chen(row), sb: sb, cuoc: () => (IX.uid && IX.gv ? { hs: IX.uid, gv: IX.gv.id } : null), /* C18Z */
       onAnh: async (f) => { const url = await C.taiAnh(sb(), IX.uid, f);
         try { await chen({ noi_dung: C.ANH_TXT, anh: url }); } catch (e) { try { await sb().storage.from("tin-nhan").remove([url.slice(C.URL_ANH.length)]); } catch (x) {} throw e; } },
       onCam: async (m, e) => { const { error } = await sb().rpc("tha_cam_xuc", { p_bang: "tin_nhan", p_id: m.id, p_emoji: e }); if (error) throw error; },
@@ -224,7 +225,13 @@
       a: ["Đăng nhập rồi bấm 💬 để mở khung nhắn tin, chọn giáo viên em muốn hỏi.",
           "Gõ tin và bấm Gửi. Bấm 😀 để chèn biểu tượng cảm xúc, bấm 📷 để gửi ảnh (ảnh tự nén nhỏ). Giữ hoặc rê chuột lên một tin để thả cảm xúc 👍 ❤️ 😂 😮 😢.",
           "Khi thầy cô đang gõ, em thấy “đang soạn tin…”. Tin em gửi đã được đọc sẽ có chữ “Đã xem”. Chỉ em và thầy cô đó đọc được tin nhắn.",
-          "Em nhắn lịch sự, đúng việc học. Đang thi thì dùng nút “Hỏi giáo viên” trong trang thi."] }
+          "Em nhắn lịch sự, đúng việc học. Đang thi thì dùng nút “Hỏi giáo viên” trong trang thi."] },
+    { h: "Gửi tệp PDF, Word, tin nhắn thoại, trả lời, thu hồi, ghim tin thế nào?", /* C18Z-FAQ */
+      tu: "gui tep pdf word excel powerpoint tai lieu dinh kem keo tha ghi am tin nhan thoai micro tra loi trich dan thu hoi xoa tin ghim tin tim tin nhan sao chep zalo",
+      a: ["Bấm 📎 để gửi tệp PDF, Word, Excel, PowerPoint, TXT hoặc ZIP (tối đa 10 MB), hoặc kéo thả tệp vào khung chat. Bấm vào thẻ tệp để tải về.",
+          "Bấm 🎤 để ghi âm tin nhắn thoại (tối đa 2 phút), bấm ■ để gửi hoặc Hủy. Máy phải cho phép trang dùng micrô.",
+          "Rê chuột (điện thoại thì nhấn giữ) lên một tin để: ↩ Trả lời, 📋 Chép, 📌 Ghim lên đầu khung, ↶ Thu hồi tin của mình trong 24 giờ (cả hai bên thấy “Tin nhắn đã được thu hồi”, tệp đính kèm bị xóa).",
+          "Bấm 🔍 ở đầu khung để tìm tin cũ, gõ không dấu cũng được. Tệp chỉ người gửi, người nhận và quản trị mở được. Thầy cô dùng các nút này y như vậy trong mục Tin nhắn ở trang quản trị."] }
   ] };
   function dk() { var H = window.HCTP; if (H && typeof H.dangKyModule === "function") { H.dangKyModule(M); return true; } return false; }
   function duPhong() {

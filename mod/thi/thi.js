@@ -1,6 +1,6 @@
 /* Module thi: làm bài, mã phòng, giám sát chuyển tab, hết giờ tự nộp, hỏi giáo viên khi đang thi.
    Tách từ thi.html (đợt B, 21/12/2026). */
-import { createClient } from "../../core/hctp.js?v=20261220a";
+import { createClient } from "../../core/hctp.js?v=20261223l";
 const sb = createClient("https://qoigfrlxvkekimkkzydk.supabase.co", "sb_publishable_7pQgfP01rwPhTF5JJsmgcw_4pFDj5Z0");
 window.HCTP = Object.assign(window.HCTP || {}, { sb, trang: "thi", nguoi: null });
 const $ = (s, r) => (r || document).querySelector(s);
@@ -177,6 +177,26 @@ taiMonThi().catch(() => {});
 function boDauJ(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d"); }
 if ($("#deTim")) $("#deTim").addEventListener("input", () => renderList());
 $$("#lopChips .chip").forEach((c) => c.addEventListener("click", () => { lopF = c.dataset.lop; setChips("#lopChips", "lop", lopF); renderList(); }));
+/* Đợt L: vào phòng thi bằng mã thầy cô cho */
+if ($("#maPhongF")) $("#maPhongF").addEventListener("submit", async (e) => {
+  e.preventDefault(); const inp = $("#maPhongIn"), ma = inp.value.trim();
+  if (ma.length < 3) { inp.focus(); return msg($("#listMsg"), "Mã phòng có ít nhất 3 ký tự.", "tin"); }
+  msg($("#listMsg"), "Đang tìm phòng thi...", true);
+  const { data, error } = await sb.rpc("tim_phong", { p_ma: ma });
+  if (error) return msg($("#listMsg"), /tim_phong|does not exist|schema cache/i.test(error.message || "") ? "Máy chủ chưa có chức năng vào phòng bằng mã. Em chọn đề trong danh sách rồi nhập mã." : viErr(error));
+  const ds = Array.isArray(data) ? data : [];
+  if (!ds.length) return msg($("#listMsg"), "Không có phòng thi nào đang mở với mã này. Em kiểm tra lại mã thầy cô cho nhé.", "tin");
+  ds.forEach((d) => { try { sessionStorage.setItem("hctp-ma-" + d.id, ma); } catch {} });
+  let x = exams.find((z) => z.id === ds[0].id);
+  if (!x && monF) { monF = ""; setChips("#monChips", "mon", ""); await loadList(); x = exams.find((z) => z.id === ds[0].id); }
+  if (!x) return msg($("#listMsg"), "“" + ds[0].tieu_de + "”: đề chưa có câu hỏi hoặc chưa mở cho em.", "tin");
+  inp.value = ""; msg($("#listMsg"), "");
+  const st = stateOf(x);
+  if (st.k === "open") confirmStart(x);
+  else if (st.k === "wait") { choDe = x.id; msg($("#listMsg"), "“" + x.tieu_de + "”: chưa mở. Trang sẽ tự mở khi tới giờ, em không cần tải lại.", "tin"); }
+  else if (st.k === "closed") msg($("#listMsg"), "“" + x.tieu_de + "”: đã đóng.", "tin");
+  else startExam(x);
+});
 
 async function loadList(lang) {
   if (!lang) { show("vList"); msg($("#listMsg"), "Đang tải đề...", true); }
@@ -300,6 +320,7 @@ async function confirmStart(x, lamLai) {
     ul.appendChild(el("li", "", "Bài sẽ mở ở chế độ toàn màn hình."));
   }
   if (x.can_ma) ul.appendChild(el("li", "", "Đề cần mã phòng thi do thầy đọc trên lớp."));
+  if (x.bat_camera && !laLT(x)) ul.appendChild(el("li", "", "Đề này bắt buộc bật camera mới vào được. Camera chỉ dùng ngay trên máy em để nhận biết khi em quay đầu, chồm tới hay có người khác; không ghi hình, không gửi hình đi đâu. Thầy cô chỉ thấy giờ các lần vi phạm."));
   body.appendChild(ul);
   if (dangHoi) return; dangHoi = true;
   const ok = await dialog(x.tieu_de, body, [{ t: "Để sau", v: 0, cls: "alt" }, { t: lamLai ? "Làm lại" : "Bắt đầu", v: 1, cls: "orange" }]);
@@ -317,10 +338,12 @@ async function hoiMaPhong(x, sai) {
 
 /* ---------- Làm bài ---------- */
 const LS = (id) => "hctp-thi-" + id;
-async function startExam(x, lamLai) {
+async function startExam(x, lamLai, lamMoi) {
   const lt = laLT(x);
-  if (!lt && document.documentElement.requestFullscreen && !document.fullscreenElement) { try { await document.documentElement.requestFullscreen(); } catch {} }
-  msg($("#listMsg"), "Đang mở đề...", true);
+  if (!lamMoi && !lt && document.documentElement.requestFullscreen && !document.fullscreenElement) { try { await document.documentElement.requestFullscreen(); } catch {} }
+  const canCam = !!x.bat_camera && !lt;
+  if (canCam && !lamMoi && !(await moCamera())) { exitFs(); return; }
+  if (!lamMoi) msg($("#listMsg"), "Đang mở đề...", true);
   let ma = null; try { ma = sessionStorage.getItem("hctp-ma-" + x.id); } catch {}
   let data = null, error = null, sai = false;
   for (;;) {
@@ -330,13 +353,14 @@ async function startExam(x, lamLai) {
       msg($("#listMsg"), "Sắp tới giờ mở đề, em chờ vài giây...", true); await new Promise((r) => setTimeout(r, 2500));
     }
     if (!(error && /CAN_MA_PHONG/.test(error.message || ""))) break;
+    if (lamMoi) break;
     const daCo = !!ma; ma = await hoiMaPhong(x, sai || daCo); sai = true;
     if (!ma) { exitFs(); return msg($("#listMsg"), "Em cần mã phòng thi để vào đề này.", "tin"); }
   }
-  if (error) { exitFs(); return msg($("#listMsg"), viErr(error)); }
+  if (error) { exitFs(); if (canCam) camTat(); return msg($("#listMsg"), viErr(error)); }
   if (ma) try { sessionStorage.setItem("hctp-ma-" + x.id, ma); } catch {}
   msg($("#listMsg"), "");
-  if (data.da_nop) { exitFs(); return showResult(data); }
+  if (data.da_nop) { exitFs(); if (canCam) camTat(); return showResult(data); }
   let saved = data.tra_loi || {};
   try { const l = JSON.parse(localStorage.getItem(LS(data.bai_lam_id)) || "{}"); saved = Object.assign({}, saved, l); } catch {}
   const ct = Array.isArray(data.cau_truc) && data.cau_truc.length ? data.cau_truc : [{ loai: "tn", diem: x.thang_diem }];
@@ -345,7 +369,10 @@ async function startExam(x, lamLai) {
   cau.forEach((q) => { q.loai = loaiCua(ct, q); q.pa = (data.thu_tu?.pa?.[String(q.id)] || L4.filter((L) => !HT.rong(q[L])).join("")).split(""); });
   run = { id: data.bai_lam_id, de: x, lt: data.che_do === "luyen_tap" || lt, han: new Date(data.han_nop).getTime(), off: new Date(data.gio_may_chu).getTime() - Date.now(),
           ct, cau, tl: saved, flag: loadFlags(data.bai_lam_id), timer: null, saveT: null, away: false, busy: false, max: x.so_lan_roi_toi_da, ma_de: data.ma_de };
-  run.chiTL = !!data.chi_tu_luan; run.tlRoiKT = data.tl_roi_tab_khong_tinh !== false; run.tlTuDo = run.chiTL && run.tlRoiKT;
+  run.chiTL = !!data.chi_tu_luan; run.tlRoiKT = data.tl_roi_tab_khong_tinh !== false || !!data.han_tn; run.tlTuDo = run.chiTL && run.tlRoiKT;
+  /* đợt L: đề 2 phần, giờ trắc nghiệm và tự luận riêng; phần tự luận chỉ mở sau khi nộp (hoặc hết giờ) phần trắc nghiệm */
+  run.hanTN = data.han_tn ? new Date(data.han_tn).getTime() : 0; run.phutTN = Number(data.phut_tn) || 0; run.phutTL = Number(data.phut_tl) || 0;
+  run.haiPhan = !!data.hai_phan && !run.chiTL && run.hanTN > 0; run.coHaiPhan = !!data.hai_phan;
   run.tnNop = data.tn_nop_luc || null; run.nopTN = !run.chiTL && data.nop_tn_truoc === true && run.cau.some((q) => q.loai === "tl") && run.cau.some((q) => q.loai !== "tl");
   run.mon = data.mon || x.mon || ""; run.phut = Number(data.thoi_gian_phut || x.thoi_gian_phut) || 0;
   run.nopDuoc = !run.chiTL && Number(data.nop_sau_phut) > 0 && data.bat_dau ? Math.min(new Date(data.bat_dau).getTime() + Number(data.nop_sau_phut) * 60000, run.han) : 0;
@@ -353,15 +380,18 @@ async function startExam(x, lamLai) {
   const daCo = run.chiTL ? 0 : run.cau.filter((q) => daLam(q, saved[String(q.id)])).length;
   try { (window.HCTP = window.HCTP || {}).dangLamBai = true; } catch {}
   $("#roomTitle").textContent = data.tieu_de + (data.ma_de ? " · Mã đề " + data.ma_de : "") + ((data.lan || 1) > 1 ? " · Lần " + data.lan : "") + (run.chiTL ? (run.tnNop ? " · Phần tự luận" : " · Làm lại phần tự luận") : "");
-  run.tong = Math.max(60000, run.han - (data.bat_dau ? new Date(data.bat_dau).getTime() : Date.now() + run.off)); veChip();
+  run.tong = Math.max(60000, (run.haiPhan ? run.hanTN : run.han) - (data.bat_dau ? new Date(data.bat_dau).getTime() : Date.now() + run.off)); veChip();
   buildRoom(); nutTN(); bangTin(daCo, Number(data.nop_sau_phut) || 0); show("vRoom"); tick(); run.timer = setInterval(tick, 500); run.nhipT = setInterval(() => { if (run && !run.busy) sb.rpc("nhip", { p_bai: run.id }).then(() => {}, () => {}); }, 60000);
   if (run.tlTuDo) { armTuLuan(); exitFs(); } else if (!run.lt) armGuards(); else armNhe(); setNet(false);
   chatMo();
+  if (canCam) camTheoDoi();
+  ngheSuaDe(x);
   let cho = null; try { cho = JSON.parse(localStorage.getItem(LS(run.id) + "-nop") || "null"); } catch {}
   if (cho && !run.busy) submit(!!cho.auto, "Bài em đã bấm nộp trước khi mất điện hoặc mất mạng nay đã được nộp.");
   else if (Object.keys(saved).length) { run.dirty = true; guiLuu(); }
 }
 /* thanh thông báo đầu bài: làm tiếp bài dở, chỉ mở phần tự luận, số phút tối thiểu mới được nộp */
+function gioPhut(t) { return t ? new Date(t).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) : ""; }
 function boTin() { const cu = document.getElementById("roomTin"); if (cu && cu.parentNode) cu.parentNode.removeChild(cu); }
 function bangTin(daCo, sauPhut) {
   const L = $("#qList"); boTin(); const dong = [];
@@ -369,7 +399,10 @@ function bangTin(daCo, sauPhut) {
       : "Thầy mở lại riêng phần tự luận. Trắc nghiệm, đúng sai và trả lời ngắn giữ nguyên bài em đã nộp, không sửa được nữa.")
     + (run.tlTuDo ? " Em được rời trang để chụp ảnh bài hay chép bài từ phần mềm khác; rời trang không tính lỗi, thầy chỉ xem số lần." : ""));
   else if (daCo) dong.push("Em đang làm tiếp bài dở: " + daCo + " câu đã làm vẫn giữ nguyên, đồng hồ tính tiếp từ lúc em vào.");
-  if (run.nopTN) dong.push("Đề này có phần tự luận. Làm xong trắc nghiệm, em có thể bấm Nộp phần trắc nghiệm rồi làm tiếp tự luận, hoặc làm hết rồi bấm Nộp bài một lần.");
+  if (run.haiPhan) dong.push("Đề này chia 2 phần. Phần trắc nghiệm" + (run.phutTN ? " " + run.phutTN + " phút" : "") + ", nộp trước " + gioPhut(run.hanTN)
+    + "; hết giờ phần này tự nộp. Sau đó em làm phần tự luận" + (run.phutTL ? " " + run.phutTL + " phút" : "") + ", nộp trước " + gioPhut(run.han)
+    + ". Lúc làm tự luận em được rời trang để chụp ảnh bài, rời trang không tính lỗi.");
+  else if (run.nopTN) dong.push("Đề này có phần tự luận. Làm xong trắc nghiệm, em có thể bấm Nộp phần trắc nghiệm rồi làm tiếp tự luận, hoặc làm hết rồi bấm Nộp bài một lần.");
   if (run.nopDuoc && sauPhut) dong.push("Đề này em được nộp sau " + sauPhut + " phút kể từ lúc bắt đầu; nút Nộp bài mở khi tới giờ. Hết giờ làm bài thì bài tự nộp.");
   if (!dong.length) return; const b = el("div", "room-tin" + (run.chiTL ? " tl" : "")); b.id = "roomTin"; b.setAttribute("role", "status");
   dong.forEach((t) => b.appendChild(el("p", "", t))); L.insertBefore(b, L.firstChild);
@@ -405,6 +438,60 @@ function phongTo(u) { zoomDung(); $("#zoomImg").src = u; $("#zoomBack").hidden =
 function zoomDong() { $("#zoomBack").hidden = true; $("#zoomImg").removeAttribute("src"); zoomDat(1); }
 $("#zoomBack").addEventListener("click", zoomDong);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#zoomBack").hidden) zoomDong(); });
+/* ---------- Đợt L: camera phòng thi (chỉ đề thi có bật camera). Không lưu, không gửi hình: chỉ ghi giờ vi phạm ---------- */
+let CAM = null;
+async function napCam() { if (!CAM) CAM = await import("./camera.js?v=20261223l"); return CAM; }
+async function moCamera() {
+  msg($("#listMsg"), "Đang mở camera...", true);
+  let C; try { C = await napCam(); } catch (e) { msg($("#listMsg"), "Chưa tải được phần camera. Em kiểm tra mạng rồi bấm vào thi lại."); return false; }
+  for (;;) {
+    const r = await C.xinCamera(); if (r.ok) { msg($("#listMsg"), ""); return true; }
+    const box = el("div"); box.appendChild(el("p", "", "Đề này bắt buộc bật camera mới được vào phòng thi.")); box.appendChild(el("p", "", C.huongDan(r.ly)));
+    const lai = await dialog("Chưa bật được camera", box, [{ t: "Thôi", v: 0, cls: "alt" }, { t: "Thử lại", v: 1, cls: "orange" }], true);
+    if (!lai) { msg($("#listMsg"), "Em cần bật camera để vào đề này.", "tin"); return false; }
+  }
+}
+function camTat() { try { if (CAM) CAM.tat(); } catch (e) {} }
+function camCanhAn() { const b = document.getElementById("camCanh"); if (b && b.parentNode) b.parentNode.removeChild(b); }
+function camCanh(t, nut) {
+  let b = document.getElementById("camCanh");
+  if (!b) { b = el("div", "cam-canh"); b.id = "camCanh"; b.setAttribute("role", "alert"); document.body.appendChild(b); }
+  b.innerHTML = ""; b.appendChild(el("span", "", "⚠ " + t));
+  if (nut) b.appendChild(nut); else { clearTimeout(b._h); b._h = setTimeout(camCanhAn, 6000); }
+}
+async function camTheoDoi() {
+  const C = await napCam().catch(() => null); if (!C || !run) return;
+  const r = run;
+  const cb = (loai) => {
+    if (run !== r || r.busy) return;
+    sb.rpc("ghi_vi_pham", { p_bai: r.id, p_loai: loai }).then(() => {}, () => {});
+    if (loai === "tat_camera") {
+      const nb = el("button", "btn sm orange", "Bật lại camera"); nb.type = "button";
+      nb.addEventListener("click", async () => { const k = await C.xinCamera(); if (k.ok && run === r) { camCanhAn(); C.batDau(cb); } else camCanh(C.huongDan(k.ly)); });
+      camCanh("Camera đã tắt. Lần này đã được ghi lại, em bật lại camera ngay.", nb);
+    } else camCanh(C.TEN[loai] + ". Lần này đã được ghi lại để thầy cô xem.");
+  };
+  await C.batDau(cb);
+}
+/* ---------- Đợt L: thầy cô sửa đề lúc em đang làm thì máy em cập nhật ngay, không cần tải lại trang ---------- */
+let kenhDe = null, henSua = 0;
+function ngheSuaDe(x) {
+  boNgheSuaDe();
+  try { kenhDe = sb.channel("de-" + x.id).on("broadcast", { event: "sua-de" }, () => { clearTimeout(henSua); henSua = setTimeout(lamMoiDe, 1200 + Math.random() * 2500); }).subscribe(); } catch (e) { kenhDe = null; }
+}
+function boNgheSuaDe() { clearTimeout(henSua); if (kenhDe) { try { sb.removeChannel(kenhDe); } catch (e) {} kenhDe = null; } }
+async function lamMoiDe() {
+  const r = run; if (!r || r.busy || r.warn) return;
+  const x = r.de, cam = !!x.bat_camera && !r.lt;
+  try { localStorage.setItem(LS(r.id), JSON.stringify(r.tl)); } catch {} saveFlags();
+  if (r.dirty) { try { await sb.rpc("luu_tam", { p_bai: r.id, p_tra_loi: r.tl }); } catch (e) {} }
+  if (run !== r || r.busy) return;
+  const cuon = window.scrollY;
+  stopRun(cam);
+  await startExam(x, false, true);
+  if (run) { window.scrollTo(0, cuon); TB.hien("Thầy cô vừa sửa đề. Bài em đã làm vẫn giữ nguyên, em làm tiếp nhé.", "tin", null); }
+  else { exitFs(); camTat(); }
+}
 /* ---------- mất mạng, mất điện ---------- */
 const isNet = (e) => !navigator.onLine || /fetch|network|timeout|load failed|aborted|ECONN/i.test((e && e.message) || String(e || ""));
 let netBad = false;
@@ -425,6 +512,9 @@ function buildRoom() {
   const nhieu = run.ct.length > 1;
   run.ct.forEach((p, pi) => {
     const L = run.cau.filter((q) => phanCau(q) === pi + 1); if (!L.length) return;
+    if (run.haiPhan && L.every((q) => q.loai === "tl")) { const c = el("div", "card q tl-cho"); c.setAttribute("role", "note");
+      c.append(el("b", "", tenPhan(p, pi)), el("p", "", "Phần tự luận mở sau khi em nộp phần trắc nghiệm, hoặc khi hết giờ phần trắc nghiệm lúc " + gioPhut(run.hanTN) + "."));
+      list.appendChild(c); return; }
     if (nhieu || p.loai !== "tn") { const h = el("div", "phead"); h.append(el("b", "", tenPhan(p, pi)), el("span", "", L.length + " câu · " + num(p.diem) + " điểm. " + HUONG[p.loai])); list.appendChild(h); }
     if (nhieu) nav.appendChild(el("div", "navsep", "Phần " + (LA[pi] || pi + 1)));
     L.forEach((q, i) => {
@@ -563,7 +653,8 @@ function markNav() {
   let n = 0; const byId = new Map(run.cau.map((q) => [String(q.id), q]));
   $$("#qNav button").forEach((b) => { const q = byId.get(b.dataset.id), v = run.tl[b.dataset.id]; const d = daLam(q, v), mot = !d && q.loai === "ds" && /[DS]/.test(String(v || ""));
     b.classList.toggle("done", d); b.classList.toggle("part", mot); b.classList.toggle("flag", run.flag.has(b.dataset.id)); if (d) n++; });
-  $("#doneCount").textContent = "(" + n + "/" + run.cau.length + ")"; { const a = document.getElementById("navMoSo"); if (a) a.textContent = n + "/" + run.cau.length; const p = document.getElementById("progTxt"); if (p) p.textContent = Math.round((n / (run.cau.length || 1)) * 100) + "%"; }
+  const tong = $$("#qNav button").length || run.cau.length;
+  $("#doneCount").textContent = "(" + n + "/" + tong + ")"; { const a = document.getElementById("navMoSo"); if (a) a.textContent = n + "/" + tong; const p = document.getElementById("progTxt"); if (p) p.textContent = Math.round((n / (tong || 1)) * 100) + "%"; }
   veTienTrinh(byId);
 }
 /* Thanh tiến trình chia đoạn: mỗi phần của đề một đoạn; đề một phần thì chia tối đa 4 đoạn đều nhau */
@@ -594,7 +685,8 @@ async function guiLuu() {
 }
 function tick() {
   if (!run) return;
-  const left = Math.max(0, Math.round((run.han - (Date.now() + run.off)) / 1000));
+  const left = Math.max(0, Math.round(((run.haiPhan ? run.hanTN : run.han) - (Date.now() + run.off)) / 1000));
+  { const lb = document.querySelector("#clockCard .clabel"); if (lb) lb.textContent = run.haiPhan ? "Phần trắc nghiệm còn" : run.coHaiPhan ? "Phần tự luận còn" : "Thời gian còn lại"; }
   const h = Math.floor(left / 3600), m = Math.floor((left % 3600) / 60), s = left % 60;
   $("#clock").textContent = (h ? h + ":" : "") + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
   $("#clock").classList.toggle("low", left <= 60);
@@ -603,6 +695,7 @@ function tick() {
     if (con > 0) { b.disabled = true; b.textContent = run.nhanNop + " (còn " + Math.floor(con / 60) + ":" + String(con % 60).padStart(2, "0") + ")"; b.title = "Chưa tới giờ được nộp"; }
     else { run.nopMo = true; b.disabled = false; b.textContent = run.nhanNop; b.title = ""; } }
   const bt = document.getElementById("submitTnBtn"); if (bt && !bt.hidden && !run.tnBusy) bt.disabled = !!(run.busy || (run.nopDuoc && !run.nopMo));
+  if (left <= 0 && run.haiPhan) { if (!run.tnBusy && !run.busy && (!run.tnThu || Date.now() - run.tnThu > 5000)) { run.tnThu = Date.now(); nopTN(true); } return; }
   if (left <= 0 && !run.busy) submit(true, "Hết giờ làm bài. Bài của em đã được nộp.");
 }
 $("#submitBtn").addEventListener("click", async () => {
@@ -635,22 +728,25 @@ function nutTN() {
     b.addEventListener("click", nopTN); nop.parentNode.insertBefore(b, nop); }
   b.hidden = !(run && run.nopTN && !run.chiTL); b.disabled = !!(run && run.nopDuoc && !run.nopMo);
   if (run && run.nopTN && !run.chiTL) { nop.textContent = run.nopMo ? "Nộp cả bài" : nop.textContent; run.nhanNop = "Nộp cả bài"; }
+  nop.hidden = !!(run && run.haiPhan); if (run && run.haiPhan) b.classList.remove("alt");
 }
-async function nopTN() {
-  if (!run || run.busy || run.tnBusy || run.chiTL || (run.nopDuoc && !run.nopMo)) return;
+async function nopTN(tuDong) {
+  tuDong = tuDong === true;
+  if (!run || run.busy || run.tnBusy || run.chiTL || (!tuDong && run.nopDuoc && !run.nopMo)) return;
   const tn = run.cau.filter((q) => q.loai !== "tl"), con = tn.filter((q) => !daLam(q, run.tl[String(q.id)])).length;
   const t = (con ? "Em còn " + con + " câu trắc nghiệm chưa làm xong. " : "") + "Nộp xong, phần trắc nghiệm, đúng sai và trả lời ngắn khóa lại, không sửa được nữa. Em làm tiếp phần tự luận và bấm Nộp bài trước khi hết giờ."
     + (run.tlRoiKT ? " Từ lúc này em được rời trang để chụp ảnh hay chép bài, rời trang không tính lỗi." : "");
-  const ok = await dialog("Nộp phần trắc nghiệm?", t, [{ t: "Làm tiếp", v: 0, cls: "alt", focus: true }, { t: "Nộp phần trắc nghiệm", v: 1, cls: "orange" }]);
+  const ok = tuDong || await dialog("Nộp phần trắc nghiệm?", t, [{ t: "Làm tiếp", v: 0, cls: "alt", focus: true }, { t: "Nộp phần trắc nghiệm", v: 1, cls: "orange" }]);
   if (!ok || !run || run.busy || run.chiTL) return;
   const r = run, b = document.getElementById("submitTnBtn"); r.tnBusy = true; b.disabled = true; clearTimeout(r.saveT); msg($("#saveMsg"), "Đang nộp phần trắc nghiệm...", true);
   let data = null, error = null;
   try { localStorage.setItem(LS(r.id), JSON.stringify(r.tl)); } catch {}
-  try { ({ data, error } = await sb.rpc("nop_phan_trac_nghiem", { p_bai: r.id, p_tra_loi: r.tl })); } catch (e) { error = e; }
+  try { ({ data, error } = await sb.rpc("nop_phan_trac_nghiem", r.coHaiPhan ? { p_bai: r.id, p_tra_loi: r.tl, p_tu_dong: tuDong } : { p_bai: r.id, p_tra_loi: r.tl })); } catch (e) { error = e; }
   if (run !== r) return; r.tnBusy = false;
   if (error || !data) { b.disabled = false; setNet(isNet(error)); const m = isNet(error) ? "Chưa gửi được vì mất mạng. Bài vẫn giữ trên máy em, em bấm lại khi có mạng." : "Chưa nộp được phần trắc nghiệm: " + viErr(error);
-    msg($("#saveMsg"), m); TB.hien(m, "loi", null); return; }
+    msg($("#saveMsg"), m); if (!tuDong) TB.hien(m, "loi", null); return; }
   r.chiTL = true; r.tnNop = data.tn_nop_luc || new Date().toISOString(); r.nopTN = false; r.nopDuoc = 0; r.nopMo = true;
+  if (r.haiPhan) { r.haiPhan = false; r.tong = Math.max(60000, r.han - (Date.now() + r.off)); $("#submitBtn").hidden = false; }
   r.nhanNop = "Nộp bài"; $("#submitBtn").textContent = "Nộp bài"; $("#submitBtn").disabled = false; $("#submitBtn").title = "";
   if (r.tlRoiKT) r.tlTuDo = true;
   const y = window.scrollY; buildRoom(); nutTN(); bangTin(0, 0);
@@ -659,7 +755,7 @@ async function nopTN() {
   const dau = r.cau.find((q) => q.loai === "tl"); const o = dau && document.getElementById("q" + dau.id);
   if (o && o.scrollIntoView) o.scrollIntoView({ behavior: "smooth", block: "start" }); else window.scrollTo(0, y);
   msg($("#saveMsg"), "Đã nộp phần trắc nghiệm. Em làm tiếp phần tự luận.", true);
-  TB.hien("Đã nộp phần trắc nghiệm. Em làm tiếp phần tự luận rồi bấm Nộp bài.", "ok", null);
+  TB.hien((tuDong ? "Hết giờ phần trắc nghiệm, phần đó đã tự nộp. " : "Đã nộp phần trắc nghiệm. ") + "Em làm tiếp phần tự luận rồi bấm Nộp bài trước " + gioPhut(r.han) + ".", "ok", null);
   if (r.dirty) guiLuu();
 }
 async function submit(auto, note) {
@@ -683,7 +779,7 @@ async function guiNop() { // chỉ báo “đã nộp” khi máy chủ xác nh�
   try { localStorage.removeItem(LS(r.id) + "-nop"); } catch {}
   msg($("#saveMsg"), "Chưa nộp được: " + viErr(error) + " Em bấm Nộp bài lại."); TB.hien("Chưa nộp được: " + viErr(error) + " Em bấm Nộp bài lại.", "loi", null);
 }
-function stopRun() { if (!run) return; navMo(false); { const bt = document.getElementById("submitTnBtn"); if (bt) bt.hidden = true; } try { if (window.HCTP) window.HCTP.dangLamBai = false; } catch {} if (run.nhanNop) { $("#submitBtn").textContent = run.nhanNop; $("#submitBtn").title = ""; } boTin(); $("#qList").classList.add("noselect"); clearInterval(run.timer); clearInterval(run.nhipT); clearTimeout(run.saveT); clearTimeout(run.nopT); run = null; disarmGuards(); chatDong(); $("#submitBtn").disabled = false; $("#qList").classList.remove("locked"); $("#netMsg").hidden = true; }
+function stopRun(giuCam) { if (!run) return; boNgheSuaDe(); if (!giuCam) camTat(); camCanhAn(); navMo(false); $("#submitBtn").hidden = false; { const bt = document.getElementById("submitTnBtn"); if (bt) bt.hidden = true; } try { if (window.HCTP) window.HCTP.dangLamBai = false; } catch {} if (run.nhanNop) { $("#submitBtn").textContent = run.nhanNop; $("#submitBtn").title = ""; } boTin(); $("#qList").classList.add("noselect"); clearInterval(run.timer); clearInterval(run.nhipT); clearTimeout(run.saveT); clearTimeout(run.nopT); run = null; disarmGuards(); chatDong(); $("#submitBtn").disabled = false; $("#qList").classList.remove("locked"); $("#netMsg").hidden = true; }
 function exitFs() { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); }
 
 /* ---------- Chống rời trang ---------- */

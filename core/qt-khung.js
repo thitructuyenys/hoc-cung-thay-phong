@@ -1,7 +1,7 @@
 /* Khung quản trị: đăng nhập, danh sách đề, điều hướng tab, hộp thoại.
    Module quản trị "qt-khung" (tách từ quan-tri.html, đợt B 21/12/2026; mã gốc qt_a.js).
    Lỗi trong tệp này chỉ làm hỏng phần này; các tab khác vẫn chạy. */
-import { createClient } from "./hctp.js?v=20261220a";
+import { createClient } from "./hctp.js?v=20261223l";
 const QT = (window.HCTP = window.HCTP || {}).qt || (window.HCTP.qt = {});
 Object.defineProperties(QT, {
   $: { get: () => $, configurable: true, enumerable: true },
@@ -427,7 +427,7 @@ async function huySoan() { if ($("#vEdit").hidden) return; if (!dirty) { locatio
 async function route() {
   if ($("#app").hidden) return;
   const [v, id] = (location.hash.slice(1) || "home").split("/");
-  if (laTG && !["list", "new", "edit", "bank"].includes(v)) { history.replaceState(null, "", "#list"); setNav("list"); return openList(); }
+  if (laTG && !["list", "new", "edit", "bank", "tgtin"].includes(v)) { history.replaceState(null, "", "#list"); setNav("list"); return openList(); }
   if (v !== "tc" && !(await QT.tcRoi())) { history.replaceState(null, "", "#tc"); setNav("tc"); return; }
   if (!$("#vEdit").hidden && dirty && !(v === "edit" && cur && +id === cur.id)) {
     const dich = location.hash, k = await hoiThoatSoan();

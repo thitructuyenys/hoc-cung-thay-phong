@@ -14,10 +14,10 @@
 <title>Quản trị đề thi · Học cùng thầy Phong</title><link rel="icon" type="image/svg+xml" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"%3E%3Crect x="2.25" y="2.25" width="59.5" height="59.5" rx="15" fill="%23f0f8f2" stroke="%23e9801a" stroke-width="2.5"/%3E%3Cpath d="M10 26Q21 22 31 27.5V52Q21 46.5 10 50Z" fill="%230f5a3c"/%3E%3Cpath d="M54 26Q43 22 33 27.5V52Q43 46.5 54 50Z" fill="%231a7a52"/%3E%3Cpath d="M14.5 32Q21 30.2 27 33M14.5 37.5Q21 35.7 27 38.5M37 33Q43 30.2 49.5 32M37 38.5Q43 35.7 49.5 37.5" stroke="%238cbea5" stroke-width="1.8" fill="none" stroke-linecap="round"/%3E%3Cpath d="M22 9.5L30 15 22 20.5" fill="none" stroke="%23e9801a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/%3E%3Crect x="33" y="17.2" width="10" height="3.8" rx="1.9" fill="%23e9801a"/%3E%3C/svg%3E'>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://qoigfrlxvkekimkkzydk.supabase.co" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm">
-<link rel="modulepreload" href="core/hctp.js?v=20261220a">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm">
+<link rel="modulepreload" href="core/hctp.js?v=20261223l">
 <link rel="modulepreload" href="core/qt-nap.js?v=20261223tg">
-<link rel="modulepreload" href="core/qt-khung.js?v=20261223tg">
+<link rel="modulepreload" href="core/qt-khung.js?v=20261223l">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -31,6 +31,7 @@
 <link rel="stylesheet" href="mod/he-thong/qt-dung-luong.css?v=20261221c">
 <link rel="stylesheet" href="mod/thong-bao/qt.css?v=20261221c">
 <link rel="stylesheet" href="mod/trang-chu/qt-bo-hinh.css?v=20261222h">
+<link rel="stylesheet" href="core/qt-led-sang.css?v=20261223l">
 </head>
 <body>
 <header class="top"><div class="top-in">
@@ -160,6 +161,12 @@ else if(g){g.hidden=false;if(b){b.disabled=true;b.setAttribute("data-cho","1");b
           <div class="field"><label for="fMon">Môn</label><select class="inp" id="fMon"><option value="tin_hoc">Tin học</option><option value="toan">Toán</option></select></div>
           <div class="field"><label for="fKhoi">Lớp</label><select class="inp" id="fKhoi"><option value="10">Lớp 10</option><option value="11">Lớp 11</option><option value="12">Lớp 12</option><option value="chung">Mọi lớp</option></select></div>
           <div class="field"><label for="fPhut">Thời gian làm bài (phút)</label><input class="inp" id="fPhut" type="number" min="1" max="180" value="45"></div>
+          <div class="field w4" id="wHaiPhan" hidden><label>Chia giờ 2 phần (đề có cả tự luận)</label>
+            <div class="row" style="flex-wrap:wrap;gap:10px;align-items:center">
+              <label class="chk" for="fPhutTN" style="gap:6px">Trắc nghiệm <input class="inp" id="fPhutTN" type="number" min="1" max="180" step="1" inputmode="numeric" placeholder="phút" style="width:90px"> phút</label>
+              <label class="chk" for="fPhutTL" style="gap:6px">Tự luận <input class="inp" id="fPhutTL" type="number" min="1" max="180" step="1" inputmode="numeric" placeholder="phút" style="width:90px"> phút</label>
+            </div>
+            <span class="hint" id="fHaiPhanGoiY" style="display:block;margin-top:4px">Điền cả 2 ô: học sinh làm phần trắc nghiệm trước, hết giờ phần này thì tự nộp và khóa lại, rồi mới mở phần tự luận. Làm tự luận được rời trang để chụp ảnh bài, không tính lỗi. Để trống cả 2 ô: như cũ.</span></div>
           <div class="field"><label>Tổng điểm</label><div class="inp" id="fTong" style="font-weight:700" aria-live="polite">10</div></div>
           <div class="field w2"><label for="fMoTu">Mở đề từ (bỏ trống = mở ngay)</label><input class="inp" id="fMoTu" type="datetime-local"></div>
           <div class="field w2"><label for="fDongLuc">Đóng đề lúc (bỏ trống = không đóng)</label><input class="inp" id="fDongLuc" type="datetime-local"></div>
@@ -189,6 +196,7 @@ else if(g){g.hidden=false;if(b){b.disabled=true;b.setAttribute("data-cho","1");b
             <label class="chk"><input type="checkbox" id="fXemDA" checked> Cho học sinh xem đáp án sau khi nộp</label>
             <label class="chk"><input type="checkbox" id="fSauDong"> Chỉ hiện đáp án khi đề đã đóng</label>
             <label class="chk"><input type="checkbox" id="fTlRoi" checked> Khi mở lại riêng phần tự luận: rời trang không tính lỗi (chỉ ghi lại)</label>
+            <label class="chk" id="wCamera"><input type="checkbox" id="fCamera"> Bắt buộc bật camera mới được vào phòng thi <span class="hint">(chỉ đề thi; máy học sinh tự nhận ra em quay đi, có người khác, rời khỏi máy và ghi lại giờ để thầy cô xem; không lưu hình, không gửi hình)</span></label>
             <label class="chk"><input type="checkbox" id="fNopTn" checked> Đề có câu tự luận: cho học sinh nộp phần trắc nghiệm trước, rồi làm tiếp tự luận <span class="hint" id="fNopTnGhi" hidden>(môn Toán: học sinh nộp cả bài một lần)</span></label>
           </div>
           <div class="field w2"><label for="fMaPhong">Mã vào phòng thi (bỏ trống = không cần mã)</label>
@@ -486,7 +494,7 @@ else if(g){g.hidden=false;if(b){b.disabled=true;b.setAttribute("data-cho","1");b
 <script src="nen_anh.js?v=18" defer></script>
 <script src="online.js?v=20261221c" defer></script>
 <script src="core/online-cham.js?v=20261222g" defer></script>
-<script src="chat18_core.js?v=20261222f" defer></script>
+<script src="chat18_core.js?v=20261223l" defer></script>
 <script type="module" src="core/qt-nap.js?v=20261223tg"></script>
 </body>
 </html>

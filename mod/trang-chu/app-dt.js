@@ -40,7 +40,7 @@
     { k: "thi", t: "Thi trắc nghiệm", m: "#1f7a52,#0f5a3c", tu: "thi kiem tra de thi lam bai", go: function () { location.href = "thi.html"; } },
     { k: "lt", t: "Luyện tập", m: "#f59e0b,#ea7a0c", tu: "luyen tap on tap de luyen", go: function () { di("#luyen-tap"); } },
     { k: "bg", t: "Bài giảng", m: "#3b82f6,#1d4ed8", tu: "bai giang hoc lieu video tai lieu", go: function () { di("#bai-giang"); } },
-    { k: "tc", t: "Trò chơi", m: "#a855f7,#7c3aed", tu: "tro choi game vua hoc vua choi", go: function () { di("#trang-chu"); setTimeout(function () { var g = $("#homeGame"); if (g) g.scrollIntoView({ behavior: "smooth", block: "start" }); }, 120); } },
+    { k: "tc", t: "Trò chơi", m: "#a855f7,#7c3aed", tu: "tro choi game vua hoc vua choi", go: function () { di("#tro-choi"); } },
     { k: "tin", t: "Tin nhắn", m: "#06b6d4,#0e7490", tu: "tin nhan chat nhan thay co hoi giao vien", so: "tin", go: moTin },
     { k: "tb", t: "Thông báo", m: "#ef4444,#b91c1c", tu: "thong bao tin tuc su kien", so: "tb", go: function () { if (!bam("#tbChuong")) di("#trang-chu"); } },
     { k: "kq", t: "Kết quả", m: "#14b8a6,#0f766e", tu: "ket qua diem so diem bai da lam", go: function () { location.href = "thi.html"; } },

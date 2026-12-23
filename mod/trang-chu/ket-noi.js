@@ -1,7 +1,7 @@
 /* Module trang chủ: kết nối Supabase (đăng nhập, bài giảng, trò chơi).
    Tách từ index.html (đợt B, 21/12/2026). */
 /* ---- Kết nối Supabase: đăng nhập, bài giảng và trò chơi từ CSDL ---- */
-import { createClient } from "../../core/hctp.js?v=20261220a";
+import { createClient } from "../../core/hctp.js?v=20261223l";
 const SUPABASE_URL = "https://qoigfrlxvkekimkkzydk.supabase.co";
 const SUPABASE_KEY = "sb_publishable_7pQgfP01rwPhTF5JJsmgcw_4pFDj5Z0";
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -182,6 +182,14 @@ function fill(grid, countEl, list, label, empty, err) {
   list.forEach((x) => grid.appendChild(card(x)));
 }
 const GM_MAU = ["x", "c", "l", "v"];
+/* nút "Chơi ngay"/"Xóa" mỗi thẻ một màu ngẫu nhiên (Phong 23/12); chữ trắng hoặc đen tùy màu để đọc rõ */
+const GM_NUT = ["#e8590c", "#1c7ed6", "#2b8a3e", "#ae3ec9", "#f08c00", "#0c8599", "#d6336c", "#5f3dc4", "#e03131", "#099268", "#f59f00", "#3b5bdb", "#c2255c", "#66a80f", "#1098ad", "#7048e8"];
+const gmTron = GM_NUT.slice().sort(() => Math.random() - 0.5);
+function gmChuNut(hex) {
+  const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  const L = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  return 1.05 / (L + 0.05) >= (L + 0.05) / 0.05 ? "#ffffff" : "#111111";
+}
 function gmAnh(v) {
   v = String(v || "").trim();
   if (/^data:image\/(webp|png|jpe?g|gif);base64,[A-Za-z0-9+/=]+$/.test(v)) return v.length <= 300000 ? v : "";
@@ -189,6 +197,7 @@ function gmAnh(v) {
 }
 function gameCard(x, i) {
   const el = document.createElement("article"); el.className = "card kcard " + GM_MAU[i % GM_MAU.length];
+  { const m = gmTron[i % gmTron.length]; el.style.setProperty("--nut", m); el.style.setProperty("--nut-chu", gmChuNut(m)); }
   const lbl = document.createElement("span"); lbl.className = "klbl"; lbl.textContent = lopLabel(x.khoi) + " · Trò chơi";
   const h = document.createElement("h3"); h.textContent = x.tieu_de;
   const p = document.createElement("p"); p.textContent = x.mo_ta || "";

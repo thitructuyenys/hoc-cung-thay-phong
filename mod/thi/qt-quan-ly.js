@@ -313,13 +313,27 @@ let lDe = null, lRows = [], lCh = null, lTimer = null, lSoCau = 0, lCt = [], lLo
 QT.$("#lDe").addEventListener("change", () => (location.hash = "live/" + QT.$("#lDe").value));
 QT.$("#lLop").addEventListener("change", renderLive);
 function boGiamSat() { if (lCh) { QT.sb.removeChannel(lCh); lCh = null; } clearInterval(lTimer); lTimer = null; QT.gvChatTat(); }
+/* Đợt L: mã phòng hiện to ở Giám sát để thầy cô đọc hoặc chiếu lên; học sinh gõ ở ô "Vào phòng thi bằng mã" của trang thi */
+function veMaPhong(id) {
+  const sec = QT.$("#vLive"); if (!sec) return; let b = QT.$("#lMaPhong"); const d = QT.des.find((x) => x.id === id);
+  if (!d || !d.ma_phong) { if (b) b.remove(); return; }
+  if (!b) { b = QT.el("div", "ma-phong-to"); b.id = "lMaPhong"; const h = sec.querySelector(":scope > .head"); if (h) h.after(b); else sec.prepend(b); }
+  b.innerHTML = ""; b.append(QT.el("span", "mp-nhan", "Mã phòng thi"), QT.el("b", "mp-ma", d.ma_phong),
+    QT.btn("📋 Chép mã", "btn alt sm", () => QT.copy(d.ma_phong), "Chép mã phòng"),
+    QT.el("span", "hint", "Học sinh mở Trang làm bài, gõ mã này vào ô “Vào phòng thi bằng mã”."));
+  if (!document.getElementById("mpCss")) { const st = document.createElement("style"); st.id = "mpCss";
+    st.textContent = ".ma-phong-to{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;padding:12px 16px;border-radius:14px;border:2px dashed var(--brand,#1f7a4d);background:var(--soft,#f3faf6)}"
+      + ".ma-phong-to .mp-nhan{font-weight:700}.ma-phong-to .mp-ma{font-family:var(--mono,ui-monospace,monospace);font-size:2rem;letter-spacing:.18em;color:var(--brand,#1f7a4d)}"
+      + "@media (max-width:699px){.ma-phong-to{padding:10px;gap:6px}.ma-phong-to .mp-ma{font-size:1.5rem}.ma-phong-to .hint{flex-basis:100%}}";
+    document.head.appendChild(st); }
+}
 async function openLive(id) {
   QT.show("vLive"); QT.setNav("live"); boGiamSat(); const v = await fillDeSelect(QT.$("#lDe"), id); lDe = v; QT.$("#lBody").innerHTML = ""; QT.$("#lKpi").innerHTML = "";
   if (!v) return QT.msg(QT.$("#lMsg"), "Chưa có đề nào.");
   QT.msg(QT.$("#lMsg"), "Đang tải...", true);
   try { const [rows, cs] = await Promise.all([loadBai(v), cauOf(v)]); lRows = rows; lSoCau = cs.length; lCt = QT.ctOf(QT.des.find((d) => d.id === v)); lLoai = new Map(cs.map((c) => [String(c.id), QT.loaiOf(c, lCt)])); QT.msg(QT.$("#lMsg"), ""); }
   catch (e) { lRows = []; QT.msg(QT.$("#lMsg"), QT.viErr(e)); }
-  fillLop(QT.$("#lLop"), lRows); renderLive();
+  fillLop(QT.$("#lLop"), lRows); renderLive(); veMaPhong(v);
   const conn = QT.$("#lConn"); conn.textContent = "Đang kết nối..."; conn.className = "pill m";
   lCh = QT.sb.channel("giam-sat-" + v).on("postgres_changes", { event: "*", schema: "public", table: "bai_lam", filter: "de_id=eq." + v }, async (pl) => {
     if (pl.eventType === "DELETE") { lRows = lRows.filter((r) => r.id !== pl.old.id); return renderLive(); }
@@ -349,7 +363,7 @@ function renderLive() {
     const tt = QT.el("td"); tt.appendChild(QT.el("span", s[2], s[0])); if (r.nop_luc && r.diem != null) tt.appendChild(QT.el("span", "mini", " " + QT.num(r.diem) + " điểm" + (r.cho_cham ? ", chờ chấm tự luận" : "")));
     const sig = QT.el("td", "mini"); const dot = QT.el("span", "dot " + (r.nop_luc ? "m" : s[1])); sig.append(dot, document.createTextNode(r.cap_nhat ? new Date(r.cap_nhat).toLocaleTimeString("vi-VN") : ""));
     const roi = QT.el("td", "num"); roi.appendChild(QT.el("span", "pill " + (r.so_lan_roi ? "r" : "m"), String(r.so_lan_roi || 0)));
-    const log = Array.isArray(r.nhat_ky_roi) ? r.nhat_ky_roi : []; if (log.length) roi.title = log.map((x) => new Date(x.luc).toLocaleTimeString("vi-VN") + " " + (LYDO[x.ly_do] || x.ly_do)).join("\n");
+    const log = roiThat(r); if (log.length) roi.title = gioLog(log); { const pv = pillViPham(r); if (pv) roi.appendChild(pv); }
     const act = QT.el("td"); act.style.whiteSpace = "nowrap"; act.appendChild(QT.btn(r.nop_luc ? "Mở lại" : "Cộng giờ", "btn alt sm", () => themGio(r)));
     { const cn = QT.gcChuaDoc(r.hoc_sinh), bc = QT.btn("💬", "btn alt sm" + (cn ? " chat-moi" : ""), () => QT.gcMoKhung(r.hoc_sinh), cn ? cn + " tin nhắn mới của " + (r.profiles?.ho_ten || "học sinh") : "Nhắn riêng cho " + (r.profiles?.ho_ten || "học sinh")); bc.style.marginLeft = "4px"; if (cn) { const d = QT.el("span", "cnt-do", String(cn)); bc.appendChild(d); } act.appendChild(bc); }
     tr.append(ck.td(r, tr), QT.el("td", "", String(i + 1)), QT.el("td", "", (r.profiles?.ho_ten || "(chưa có tên)") + ((r.lan || 1) > 1 ? " · lần " + r.lan : "")), QT.el("td", "", r.profiles?.lop || ""), tt, QT.el("td", "num", so + "/" + (r.tong_so_cau || lSoCau)), roi,
@@ -360,7 +374,15 @@ function renderLive() {
 
 /* ---------- bảng điểm ---------- */
 let gRows = [], gDe = null, gCt = [];
-const LYDO = { roi_tab: "chuyển tab / thu nhỏ", mat_tieu_diem: "bấm ra ngoài cửa sổ", thoat_toan_man_hinh: "thoát toàn màn hình" };
+const LYDO = { roi_tab: "chuyển tab / thu nhỏ", mat_tieu_diem: "bấm ra ngoài cửa sổ", thoat_toan_man_hinh: "thoát toàn màn hình",
+  "cam:khong_mat": "không thấy mặt trong camera", "cam:nhieu_nguoi": "nhiều người trong khung hình", "cam:quay_dau": "quay đầu sang bên",
+  "cam:chom": "chồm tới hoặc ngả ra xa", "cam:lac": "lắc qua lắc lại", "cam:tat_camera": "tắt camera" };
+/* Đợt L: vi phạm camera (máy học sinh tự nhận biết, không lưu hình). Chỉ đếm và ghi giờ để thầy cô xem rồi tự trừ điểm. */
+const viPham = (r) => (Array.isArray(r.nhat_ky_roi) ? r.nhat_ky_roi : []).filter((x) => x && (x.vi_pham || String(x.ly_do || "").startsWith("cam:")));
+const roiThat = (r) => (Array.isArray(r.nhat_ky_roi) ? r.nhat_ky_roi : []).filter((x) => x && !(x.vi_pham || String(x.ly_do || "").startsWith("cam:")));
+const gioLog = (L) => L.map((x) => new Date(x.luc).toLocaleTimeString("vi-VN") + " " + (LYDO[x.ly_do] || x.ly_do)).join("\n");
+function pillViPham(r) { const L = viPham(r); if (!L.length) return null; const p = QT.el("div", "pill r vp-cam", "📷 " + L.length + " vi phạm");
+  p.title = "Vi phạm camera (thầy cô xem rồi tự trừ điểm):\n" + gioLog(L); p.style.marginTop = "4px"; p.style.whiteSpace = "nowrap"; return p; }
 QT.$("#gDe").addEventListener("change", () => (location.hash = "grade/" + QT.$("#gDe").value));
 QT.$("#gLop").addEventListener("change", renderGrade);
 QT.$("#gMon").addEventListener("change", () => { const m = QT.$("#gMon").value, d = QT.des.find((x) => x.id === gDe);
@@ -411,8 +433,9 @@ function renderGrade() {
     const nTd = QT.el("td"); const ni = QT.el("input", "inp"); ni.value = r.ghi_chu || ""; ni.maxLength = 300; ni.placeholder = "Ghi chú cho em"; ni.setAttribute("aria-label", "Ghi chú cho " + (r.profiles?.ho_ten || ""));
     ni.addEventListener("change", () => saveRow(r, { ghi_chu: ni.value.trim() || null }, ni)); nTd.appendChild(ni);
     const roi = QT.el("td", "num"); roi.appendChild(QT.el("span", "pill " + (r.so_lan_roi ? "r" : "m"), String(r.so_lan_roi || 0)));
-    const tlRoi = (Array.isArray(r.nhat_ky_roi) ? r.nhat_ky_roi : []).filter((x) => x && x.khong_tinh).length;
+    const tlRoi = roiThat(r).filter((x) => x.khong_tinh).length; { const L = roiThat(r).filter((x) => !x.khong_tinh); if (L.length) roi.title = gioLog(L); }
     if (tlRoi) { const h = QT.el("div", "hint", "+" + tlRoi + " lần khi làm tự luận"); h.title = "Rời trang lúc chỉ mở phần tự luận: chỉ ghi lại, không tính lỗi"; roi.appendChild(h); }
+    { const pv = pillViPham(r); if (pv) roi.appendChild(pv); }
     const act = QT.el("td"); act.className = "nw";
     const items = [["👁 Xem bài", () => viewBai(r)],
       ...(r.nop_luc && coTL ? [[(r.cho_cham ? "🟠 Chấm tự luận (" + r.cho_cham + " câu chờ)" : "✍️ Chấm tự luận"), () => chamTuLuan([r], 0)]] : []),
@@ -490,8 +513,9 @@ function phieu(r, d, csNow) {
   const cach = r.he_thong_nop ? "Hết giờ, máy chủ tự nộp các câu đã lưu" : r.tu_dong_nop ? "Trang tự nộp (hết giờ hoặc rời trang quá số lần)" : "Học sinh bấm nộp";
   const info = QT.el("table", "phinfo"); [["Họ và tên", r.profiles?.ho_ten || "", "Lớp", r.profiles?.lop || ""], ["Bắt đầu", QT.fmt(r.bat_dau), "Nộp lúc", QT.fmt(r.nop_luc)], ["Thời gian làm", r.nop_luc ? ms(r.bat_dau, r.nop_luc) : "", "Số lần rời trang", String(r.so_lan_roi || 0)], ["Cách nộp", cach, "", ""]]
     .forEach((row) => { const t = QT.el("tr"); row.forEach((x, k) => { const td = QT.el("td", "", x); if (k % 2 === 0) td.style.fontWeight = "700"; t.appendChild(td); }); info.appendChild(t); }); p.appendChild(info);
-  const log = Array.isArray(r.nhat_ky_roi) ? r.nhat_ky_roi : [];
+  const log = roiThat(r);
   if (log.length) p.appendChild(QT.el("p", "", "Rời trang lúc: " + log.map((x) => new Date(x.luc).toLocaleTimeString("vi-VN") + " (" + (LYDO[x.ly_do] || x.ly_do) + ")").join(", ")));
+  { const vp = viPham(r); if (vp.length) p.appendChild(QT.el("p", "", "Vi phạm camera (" + vp.length + " lần, thầy cô xem rồi tự trừ điểm): " + vp.map((x) => new Date(x.luc).toLocaleTimeString("vi-VN") + " (" + (LYDO[x.ly_do] || x.ly_do) + ")").join(", "))); }
   if (cc.ct.length > 1) { const t = QT.el("table", "phpart"); const a = QT.el("tr"), b = QT.el("tr"); a.appendChild(QT.el("td", "", "Phần")); b.appendChild(QT.el("td", "", "Điểm"));
     cc.ct.forEach((pp, i) => { const L = ch.filter((x) => x.q.phan === i + 1); const s = L.reduce((z, x) => z + (x.dat || 0), 0), mx = L.reduce((z, x) => z + x.max, 0), cho = L.some((x) => x.lo === "tl" && x.dat == null);
       a.appendChild(QT.el("td", "", QT.LA[i] + ". " + QT.LOAI_NGAN[pp.loai])); b.appendChild(QT.el("td", "", QT.num(s) + "/" + QT.num(mx) + (cho ? " (chờ chấm)" : ""))); }); t.append(a, b); p.appendChild(t); }
@@ -571,10 +595,10 @@ const nutCL = () => { const b = QT.$("#btnRegrade"); if (b && /^#grade\//.test(l
 addEventListener("hashchange", nutCL); nutCL();
 QT.$("#btnExport").addEventListener("click", async () => {
   const d = QT.des.find((x) => x.id === gDe); if (!d) return; const lop = QT.$("#gLop").value; const rows = gLoc();
-  const aoa = [["STT", "Họ và tên", "Lớp", "Lần", "Mã đề", "Bắt đầu", "Nộp lúc", ...gCt.map((p, i) => "Phần " + QT.LA[i] + " (" + QT.num(p.diem) + "đ)"), "Số câu đúng", "Tổng số câu", "Điểm", "Chờ chấm TL", "Số lần rời trang", "Tự nộp", "Ghi chú"]];
+  const aoa = [["STT", "Họ và tên", "Lớp", "Lần", "Mã đề", "Bắt đầu", "Nộp lúc", ...gCt.map((p, i) => "Phần " + QT.LA[i] + " (" + QT.num(p.diem) + "đ)"), "Số câu đúng", "Tổng số câu", "Điểm", "Chờ chấm TL", "Số lần rời trang", "Vi phạm camera", "Giờ vi phạm", "Tự nộp", "Ghi chú"]];
   rows.forEach((r, i) => aoa.push([i + 1, r.profiles?.ho_ten || "", r.profiles?.lop || "", r.lan || 1, r.ma_de || "", QT.fmt(r.bat_dau), r.nop_luc ? QT.fmt(r.nop_luc) : "chưa nộp",
     ...gCt.map((_, k) => { const x = (r.diem_phan || []).find((z) => z.phan === k + 1); return r.nop_luc && x ? Number(x.diem) : ""; }),
-    r.so_cau_dung ?? "", r.tong_so_cau ?? "", r.diem == null ? "" : Number(r.diem), r.cho_cham || "", r.so_lan_roi || 0, r.tu_dong_nop ? "có" : "", r.ghi_chu || ""]));
+    r.so_cau_dung ?? "", r.tong_so_cau ?? "", r.diem == null ? "" : Number(r.diem), r.cho_cham || "", r.so_lan_roi || 0, viPham(r).length || "", viPham(r).map((x) => new Date(x.luc).toLocaleTimeString("vi-VN") + " " + (LYDO[x.ly_do] || x.ly_do)).join("; "), r.tu_dong_nop ? "có" : "", r.ghi_chu || ""]));
   const name = "bang-diem-" + QT.D.boDau(d.tieu_de).replace(/[^a-z0-9]+/g, "-").slice(0, 40) + (lop ? "-" + lop : "");
   try { await QT.loadScript(QT.XLSX_URL); const X = window.XLSX, wb = X.utils.book_new(), ws = X.utils.aoa_to_sheet(aoa); ws["!cols"] = aoa[0].map((h, k) => ({ wch: k === 1 ? 26 : k === aoa[0].length - 1 ? 30 : Math.max(6, Math.min(18, h.length + 2)) }));
     X.utils.book_append_sheet(wb, ws, "Bang diem"); X.writeFile(wb, name + ".xlsx"); }

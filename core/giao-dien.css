@@ -402,3 +402,22 @@ footer.ft{background:var(--brand);color:var(--brand-ink);padding:40px 20px 22px;
 :root:not([data-theme="light"]) .chay-in span::before{color:#ffc078;text-shadow:0 0 10px rgba(255,169,77,1),0 0 20px rgba(255,169,77,.6)}
 :root:not([data-theme="light"]) .authbox{box-shadow:0 0 0 1px rgba(var(--led),.7),0 0 38px rgba(var(--led),.55),0 24px 60px rgba(0,0,0,.45)}
 }
+
+/* ===== Thẻ trò chơi gọn còn khoảng 2/3 + nút mỗi thẻ một màu ngẫu nhiên (Phong 23/12) ===== */
+.ggrid{grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:14px}
+.ggrid .kcard{gap:5px;padding:15px 15px 16px!important;border-radius:18px!important}
+:root[data-theme="dark"] .ggrid .kcard,:root:not([data-theme="light"]) .ggrid .kcard{border-radius:12px!important;margin:0 0 7px 7px}
+:root[data-theme="dark"] .ggrid .kcard::before,:root:not([data-theme="light"]) .ggrid .kcard::before{transform:translate(-7px,7px)}
+.ggrid .kcard .klbl{font-size:.66rem;margin-bottom:3px}
+.ggrid .kcard h3{font-size:.98rem;line-height:1.25;margin:0}
+.ggrid .kcard p{font-size:.8rem;line-height:1.45;margin:0}
+.ggrid .gm-anh{margin:0 0 4px;border-radius:11px}
+.ggrid .gm-acts{gap:6px;margin-top:4px;flex-wrap:nowrap}
+.ggrid .gm-acts .btn{min-height:34px;padding:4px 11px;font-size:.8rem;gap:6px;white-space:nowrap}
+.ggrid .gm-acts .pill{font-size:.72rem}
+.ggrid .gm-acts .btn:not(.alt){background:var(--nut,var(--brand));border-color:var(--nut,var(--brand));color:var(--nut-chu,#fff)}
+.ggrid .gm-acts .btn.alt{background:var(--surface,#fff);border-color:var(--nut,var(--brand));color:color-mix(in srgb,var(--nut,var(--brand)) 62%,#000)}
+:root[data-theme="dark"] .ggrid .gm-acts .btn.alt,:root:not([data-theme="light"]) .ggrid .gm-acts .btn.alt{background:transparent;color:color-mix(in srgb,var(--nut,var(--brand)) 55%,#fff)}
+:root[data-theme="light"] .ggrid .gm-acts .btn:not(.alt){box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.ggrid .gm-acts .btn:hover{filter:brightness(1.08)}
+@media (max-width:600px){.ggrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.ggrid .gm-acts .btn{padding:4px 9px;font-size:.76rem}.ggrid .kcard{padding:12px 12px 13px!important}.ggrid .kcard h3{font-size:.92rem}.ggrid .kcard p{font-size:.76rem}}

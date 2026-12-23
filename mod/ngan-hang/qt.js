@@ -346,12 +346,14 @@ function nutCay(ten, arr, on, fn, mo, menu) { const b = QT.btn("", "nh-cd" + (on
 function menuCd(k) { const a = caCd(k), chua = NH.coBai ? a.filter((c) => !c.bai) : [], it = [];
   if (k) it.push(["✎ Đổi tên chủ đề", () => { NH.cd = k; NH.bai = null; doiTen("chu_de", k); }]);
   if (chua.length) it.push(["🏷 Gắn bài cho " + chua.length + " câu chưa gắn", () => ganNhom(chua)], ["🤖 Gợi ý bài tự động (" + chua.length + " câu)", () => ganBaiTuDong({ chi: chua })]);
-  it.push([(NH.coBai ? "📁 Chuyển cả chủ đề (" : "📁 Chuyển cả chủ đề sang lớp khác (") + a.length + " câu)", () => ganNhom(a)], ["☑ Chọn hết " + a.length + " câu", () => { a.forEach((c) => NH.sel.add(c.id)); NH.cd = k; NH.bai = null; NH.mo.add(k); ve(); }]); return it; }
+  if (a.length) it.push([(NH.coBai ? "📁 Chuyển cả chủ đề (" : "📁 Chuyển cả chủ đề sang lớp khác (") + a.length + " câu)", () => ganNhom(a)], ["☑ Chọn hết " + a.length + " câu", () => { a.forEach((c) => NH.sel.add(c.id)); NH.cd = k; NH.bai = null; NH.mo.add(k); ve(); }]);
+  if (k && !nhTG()) it.push(["🗑 Xóa chủ đề", () => { NH.cd = k; NH.bai = null; xoaNhom("chu_de", k); }]); return it; }
 function menuBai(k, b) { const a = caBai(k, b), it = [];
   if (b) it.push(["✎ Đổi tên bài", () => { NH.cd = k; NH.bai = b; doiTen("bai", b); }]);
-  it.push([b ? "🏷 Chuyển các câu sang bài khác (" + a.length + ")" : "🏷 Gắn bài cho tất cả " + a.length + " câu", () => ganNhom(a)]);
+  if (a.length) it.push([b ? "🏷 Chuyển các câu sang bài khác (" + a.length + ")" : "🏷 Gắn bài cho tất cả " + a.length + " câu", () => ganNhom(a)]);
   if (!b) it.push(["🤖 Gợi ý bài tự động (" + a.length + " câu)", () => ganBaiTuDong({ chi: a })]);
-  it.push(["☑ Chọn hết " + a.length + " câu", () => { a.forEach((c) => NH.sel.add(c.id)); NH.cd = k; NH.bai = b; NH.mo.add(k); ve(); }]); return it; }
+  if (a.length) it.push(["☑ Chọn hết " + a.length + " câu", () => { a.forEach((c) => NH.sel.add(c.id)); NH.cd = k; NH.bai = b; NH.mo.add(k); ve(); }]);
+  if (b && !nhTG()) it.push(["🗑 Xóa bài", () => { NH.cd = k; NH.bai = b; xoaNhom("bai", b); }]); return it; }
 function veCay() { const cay = V.cay; cay.innerHTML = ""; const ds = locBank(true), nhom = new Map();
   ds.forEach((c) => { const k = c.chu_de || ""; if (!nhom.has(k)) nhom.set(k, []); nhom.get(k).push(c); });
   { const tt = QT.el("div", "nh-cay-t", "📁 " + (NH.khoi === "tat" ? "Mọi lớp" : tenKhoi(NH.khoi)) + (NH.coBai ? ": chủ đề → bài" : ": chủ đề"));
@@ -374,7 +376,7 @@ function veCay() { const cay = V.cay; cay.innerHTML = ""; const ds = locBank(tru
       if (NH.bai) { const t = [...nb.keys()].find((x) => kb(x) === kb(NH.bai)); if (t != null && NH.cd === k) NH.bai = t; }
       const thu = (b) => { const i = kbai.indexOf(b); return i < 0 ? 1e4 : i; };
       [...nb.keys()].sort((a, b) => (!a) - (!b) || thu(a) - thu(b) || ss(a, b)).forEach((b) => { const ds = nb.get(b);
-        bd.appendChild(nutCay(b || "Chưa gắn bài", ds, NH.cd === k && NH.bai === b, () => { NH.cd = k; NH.bai = b; ve(); }, null, ds.length ? () => menuBai(k, b) : null)); });
+        bd.appendChild(nutCay(b || "Chưa gắn bài", ds, NH.cd === k && NH.bai === b, () => { NH.cd = k; NH.bai = b; ve(); }, null, (b || ds.length) && !(nhTG() && !ds.length) ? () => menuBai(k, b) : null)); });
       wrap.appendChild(bd); }
     cay.appendChild(wrap); });
   if (NH.cd != null) veHanhDong(cay, nhom.get(NH.cd) || []);
@@ -386,6 +388,8 @@ function veHanhDong(cay, arrCd) { const r = QT.el("div", "nh-cay-act"); const cd
   if (NH.coBai && bai == null) { const chua = caCd(cd).filter((c) => !c.bai); if (chua.length) r.appendChild(QT.btn("🏷 Gắn bài cho " + chua.length + " câu chưa gắn", "btn sm", () => ganNhom(chua))); }
   if (bai != null && bai !== "") r.appendChild(QT.btn("✎ Đổi tên bài", "btn alt sm", () => doiTen("bai", bai)));
   if (cd !== "" && bai == null && !nhTG()) r.appendChild(QT.btn("✎ Đổi tên chủ đề", "btn alt sm", () => doiTen("chu_de", cd)));
+  if (bai != null && bai !== "" && !nhTG()) r.appendChild(QT.btn("🗑 Xóa bài", "btn danger sm", () => xoaNhom("bai", bai)));
+  if (cd !== "" && bai == null && !nhTG()) r.appendChild(QT.btn("🗑 Xóa chủ đề", "btn danger sm", () => xoaNhom("chu_de", cd)));
   if (arr.length) r.appendChild(QT.btn(bai ? "📝 Tạo đề từ bài này" : "📝 Tạo đề từ chủ đề này", "btn sm", () => taoDe(arr)));
   if (NH.coTroChoi && !nhTG()) { const tc = arr.filter(choiDuoc), het = tc.length && tc.every((c) => c.cho_tro_choi);
     if (tc.length) r.appendChild(QT.btn(het ? "🎮 Tắt trò chơi cho " + (bai != null ? "bài" : "chủ đề") + " này" : "🎮 Cho trò chơi dùng " + (bai != null ? "bài" : "chủ đề") + " này", "btn alt sm", async () => { if (await datTroChoi(arr, !het)) ve(); })); }
@@ -459,13 +463,65 @@ async function xoaCau(ds) {
   const ok = await QT.dialog("Xóa " + ds.length + " câu khỏi ngân hàng?", "Câu đã đưa vào các đề vẫn giữ nguyên trong đề" + (dung ? " (" + dung + " câu trong số này đã dùng ở đề)" : "") + ". Không khôi phục được.", [{ t: "Thôi", v: 0, cls: "alt" }, { t: "Xóa " + ds.length + " câu", v: 1, cls: "danger" }]); if (!ok) return;
   const ids = ds.map((c) => c.id); for (let i = 0; i < ids.length; i += 200) { const { error } = await QT.sb.from("ngan_hang").delete().in("id", ids.slice(i, i + 200)); if (error) return QT.toast(QT.viErr(error)); }
   const set = new Set(ids); NH.bank = NH.bank.filter((c) => !set.has(c.id)); ids.forEach((id) => NH.sel.delete(id)); QT.donHinh(ds.flatMap((c) => c.hinh || [])); ve(); QT.toast("Đã xóa " + ds.length + " câu"); }
+/* Đổi tên chủ đề/bài trong mục lục của lớp đang xem (dòng "Chủ đề | Bài | từ khóa"). Trả { text, n } (n: số dòng đã đổi). */
+function mlDoiTen(text, khoi, cot, cu, moi, cdCua) { let k = null, cd = "", n = 0;
+  const ra = String(text || "").split(/\r?\n/).map((dong) => { const t = dong.trim(); const h = t.match(/^#\s*(?:l[oớ]p|kh[oố]i)?\s*(10|11|12|chung)\b/i);
+    if (h) { k = h[1].toLowerCase(); return dong; } if (!t || t[0] === "#") return dong;
+    const p = dong.split("|"); if (p.length < 2) return dong; const o = p[0].trim(); if (o) cd = o;
+    if (k !== khoi) return dong;
+    if (cot === "chu_de" && o && kc(o) === kc(cu)) { p[0] = moi + " "; n++; return p.join("|"); }
+    if (cot === "bai" && kc(cd) === kc(cdCua) && kb(p[1]) === kb(cu)) { p[1] = " " + moi + " "; n++; return p.join("|"); }
+    return dong; });
+  return { text: ra.join("\n"), n }; }
 async function doiTen(cot, cu) { const arr = cot === "bai" ? caBai(NH.cd || "", cu) : caCd(cu);
+  const ten = cot === "bai" ? "bài" : "chủ đề", mon = V.mon.value || (arr[0] && arr[0].mon) || "tin_hoc";
+  const mlGoc = (NH.mlTxt && NH.mlTxt[mon]) || GB_MAU[mon] || "", coMl = mlDoiTen(mlGoc, NH.khoi, cot, cu, "x", NH.cd || "").n > 0;
+  if (!arr.length && !coMl) { QT.toast("“" + cu + "” chưa có câu nào" + (NH.khoi !== "tat" ? " ở " + tenKhoi(NH.khoi) : "") + " nên chưa có gì để đổi tên. Muốn đưa câu vào " + ten + " này, thầy cô chọn câu rồi bấm “📁 Chuyển lớp · chủ đề · bài”."); return; }
+  const dang = [...new Set(arr.map((c) => sach(c[cot] || "")))].filter(Boolean);
   const i = QT.el("input", "inp"); i.value = cu; i.maxLength = cot === "bai" ? 200 : 120;
-  const ten = cot === "bai" ? "bài" : "chủ đề";
-  const box = khungFm("Đổi tên " + ten + " “" + cu + "”", "✎", luoi(oFm("Tên mới", i, true))); box.appendChild(QT.el("p", "fm-nguon", arr.length + " câu" + (NH.khoi !== "tat" ? " của " + tenKhoi(NH.khoi) : "") + ". Gõ trùng tên " + ten + " khác thì hai " + ten + " gộp làm một."));
+  const box = khungFm("Đổi tên " + ten + " “" + cu + "”", "✎", luoi(oFm("Tên mới", i, true)));
+  box.appendChild(QT.el("p", "fm-nguon", (arr.length ? arr.length + " câu" : "Chưa có câu") + (NH.khoi !== "tat" ? " của " + tenKhoi(NH.khoi) : "") + (coMl ? ". Tên trong mục lục bài cũng đổi theo, " + (cot === "bai" ? "bài" : "các bài con") + " giữ nguyên chỗ" : "") + ". Gõ trùng tên " + ten + " khác thì hai " + ten + " gộp làm một."));
+  if (dang.length && !(dang.length === 1 && dang[0] === cu)) box.appendChild(QT.el("p", "fm-nguon", "Trong ngân hàng các câu này đang ghi: " + dang.slice(0, 4).map((x) => "“" + x + "”").join(", ") + (dang.length > 4 ? "…" : "") + ". Bấm “Đổi tên” để ghi lại đúng tên ở ô trên cho cả " + arr.length + " câu."));
   const ok = await QT.dialog("Đổi tên " + ten, box, [{ t: "Thôi", v: 0, cls: "alt" }, { t: "Đổi tên", v: 1 }]); if (!ok) return;
-  const moi = sach(i.value); if (!moi || moi === cu) return;
-  if (await capNhat(arr.map((c) => c.id), { [cot]: moi })) { if (cot === "bai") NH.bai = moi; else { NH.cd = moi; NH.mo.add(moi); } ve(); QT.toast("Đã đổi tên " + ten + " thành “" + moi + "”"); } }
+  const moi = sach(i.value); if (!moi) return QT.toast("Tên " + ten + " không được để trống.");
+  const can = arr.filter((c) => sach(c[cot] || "") !== moi);
+  const ml = coMl && moi !== cu ? mlDoiTen(mlGoc, NH.khoi, cot, cu, moi, NH.cd || "") : null;
+  if (!can.length && !ml) return QT.toast("Cả " + arr.length + " câu đã ghi đúng tên “" + moi + "”.");
+  if (can.length && !(await capNhat(can.map((c) => c.id), { [cot]: moi }))) return;
+  if (ml && ml.n) { NH.mlTxt = Object.assign({}, NH.mlTxt, { [mon]: ml.text }); try { await luuMucLuc(mon, ml.text); } catch {} }
+  if (cot === "bai") NH.bai = moi; else { NH.cd = moi; NH.mo.clear(); NH.mo.add(moi); } ve();
+  QT.toast("Đã đổi tên " + ten + " thành “" + moi + "”" + (can.length ? " cho " + can.length + " câu" : "") + (ml && ml.n ? (can.length ? " và" : "") + " trong mục lục bài" : "")); }
+/* Bỏ chủ đề/bài khỏi mục lục của lớp đang xem. Bỏ dòng mang tên chủ đề ở đầu thì chuyển tên chủ đề xuống dòng kế. Trả { text, n }. */
+function mlXoa(text, khoi, cot, ten, cdCua) { let k = null, cd = "", n = 0, mang = null; const ra = [];
+  String(text || "").split(/\r?\n/).forEach((dong) => { const t = dong.trim(); const h = t.match(/^#\s*(?:l[oớ]p|kh[oố]i)?\s*(10|11|12|chung)\b/i);
+    if (h) { k = h[1].toLowerCase(); mang = null; ra.push(dong); return; } if (!t || t[0] === "#") { ra.push(dong); return; }
+    const p = dong.split("|"); if (p.length < 2) { ra.push(dong); return; } const o = p[0].trim(); if (o) { cd = o; mang = null; }
+    if (k !== khoi) { ra.push(dong); return; }
+    if (cot === "chu_de" && kc(cd) === kc(ten)) { n++; return; }
+    if (cot === "bai" && kc(cd) === kc(cdCua) && kb(p[1]) === kb(ten)) { n++; if (o) mang = o; return; }
+    if (mang && !o) { p[0] = mang + " "; mang = null; ra.push(p.join("|")); return; }
+    mang = null; ra.push(dong); });
+  return { text: ra.join("\n"), n }; }
+async function xoaNhom(cot, ten) { const arr = cot === "bai" ? caBai(NH.cd || "", ten) : caCd(ten);
+  const loai = cot === "bai" ? "bài" : "chủ đề", mon = V.mon.value || (arr[0] && arr[0].mon) || "tin_hoc";
+  const mlGoc = (NH.mlTxt && NH.mlTxt[mon]) || GB_MAU[mon] || "", ml = mlXoa(mlGoc, NH.khoi, cot, ten, NH.cd || "");
+  const dung = arr.filter((c) => NH.dung && NH.dung.has(c.id)).length, nBai = cot === "chu_de" ? new Set(arr.map((c) => kb(c.bai || "")).filter(Boolean)).size : 0;
+  const box = khungFm("Xóa " + loai + " “" + ten + "”", "🗑", QT.el("div"));
+  box.appendChild(QT.el("p", "fm-nguon", arr.length ? (loai[0].toUpperCase() + loai.slice(1)) + " này có " + arr.length + " câu" + (NH.khoi !== "tat" ? " của " + tenKhoi(NH.khoi) : "") + (nBai ? " ở " + nBai + " bài" : "") + (dung ? ", trong đó " + dung + " câu đã dùng ở đề (đề vẫn giữ nguyên câu)" : "") + "." : (loai[0].toUpperCase() + loai.slice(1)) + " này chưa có câu nào."));
+  let giu = null;
+  if (arr.length) { giu = QT.el("select", "inp");
+    [["giu", "Giữ " + arr.length + " câu, chỉ bỏ tên " + loai + " (câu chuyển về “" + (cot === "bai" ? "Chưa gắn bài" : "Chưa có chủ đề") + "”)"], ["xoa", "Xóa luôn " + arr.length + " câu khỏi ngân hàng (không khôi phục được)"]].forEach(([v, t]) => { const o = QT.el("option", "", t); o.value = v; giu.appendChild(o); });
+    box.appendChild(luoi(oFm("Các câu của " + loai + " này", giu, true))); }
+  if (ml.n) box.appendChild(QT.el("p", "fm-nguon", "Tên " + loai + (cot === "chu_de" ? " và các bài trong đó" : "") + " cũng bỏ khỏi mục lục bài của " + tenKhoi(NH.khoi) + "."));
+  const ok = await QT.dialog("Xóa " + loai + "?", box, [{ t: "Thôi", v: 0, cls: "alt" }, { t: "Xóa " + loai, v: 1, cls: "danger" }]); if (!ok) return;
+  const xoaCauLuon = giu && giu.value === "xoa";
+  if (xoaCauLuon) { const ok2 = await QT.dialog("Xóa hẳn " + arr.length + " câu?", "Các câu này mất khỏi ngân hàng, không khôi phục được" + (dung ? ". " + dung + " câu đã dùng ở đề vẫn còn trong đề." : "."), [{ t: "Thôi", v: 0, cls: "alt" }, { t: "Xóa " + arr.length + " câu", v: 1, cls: "danger" }]); if (!ok2) return;
+    const ids = arr.map((c) => c.id); for (let i = 0; i < ids.length; i += 200) { const { error } = await QT.sb.from("ngan_hang").delete().in("id", ids.slice(i, i + 200)); if (error) return QT.toast(QT.viErr(error)); }
+    const set = new Set(ids); NH.bank = NH.bank.filter((c) => !set.has(c.id)); ids.forEach((id) => NH.sel.delete(id)); QT.donHinh(arr.flatMap((c) => c.hinh || [])); }
+  else if (arr.length) { const patch = cot === "bai" ? { bai: null } : { chu_de: null, bai: null }; if (!(await capNhat(arr.map((c) => c.id), patch))) return; }
+  if (ml.n) { NH.mlTxt = Object.assign({}, NH.mlTxt, { [mon]: ml.text }); try { await luuMucLuc(mon, ml.text); } catch {} }
+  if (cot === "bai") NH.bai = null; else { NH.cd = null; NH.bai = null; NH.mo.clear(); } ve();
+  QT.toast("Đã xóa " + loai + " “" + ten + "”" + (arr.length ? (xoaCauLuon ? ", xóa " + arr.length + " câu" : ", giữ " + arr.length + " câu") : "")); }
 /* ---------- gắn bài tự động (đợt H2) ---------- */
 const ML_KEY = "nh_muc_luc", ML_MAY = "hctp_nh_muc_luc";
 const mlMay = () => { try { return JSON.parse(localStorage.getItem(ML_MAY) || "{}") || {}; } catch { return {}; } };
@@ -843,6 +899,9 @@ try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.
     { t: "Đổi tên chủ đề hoặc bài trong ngân hàng", go: "bank",
       k: "doi ten chu de doi ten bai sua ten bai sua ten chu de gop bai gop chu de quen ten bai go sai ten bai",
       b: "Ở cột trái của “Ngân hàng câu hỏi”, bấm ⋯ cạnh chủ đề hoặc bài (hoặc chuột phải vào nó) > “✎ Đổi tên chủ đề” / “✎ Đổi tên bài”, gõ tên mới, bấm “Đổi tên”. Mọi câu của chủ đề, bài đó (trong khối đang xem) đổi theo. Gõ trùng tên một bài khác thì hai bài gộp làm một." },
+    { t: "Xóa chủ đề hoặc bài trong ngân hàng", go: "bank",
+      k: "xoa chu de xoa bai bo chu de bo bai khong xoa duoc chu de xoa ten bai chu de thua bai thua",
+      b: "Ở cột trái của “Ngân hàng câu hỏi”, bấm ⋯ cạnh chủ đề hoặc bài (hoặc chuột phải) > “🗑 Xóa chủ đề” / “🗑 Xóa bài”, hoặc chọn nó rồi bấm nút “🗑 Xóa” dưới cây. Hộp xác nhận cho biết số câu bị ảnh hưởng và chọn: giữ câu (chỉ bỏ tên, câu chuyển về “Chưa có chủ đề”/“Chưa gắn bài”) hoặc xóa luôn các câu. Tên cũng bỏ khỏi mục lục bài của lớp đang xem. Câu đã dùng trong đề vẫn còn trong đề." },
     { t: "Gắn bài cho câu hỏi, chuyển câu sang lớp hoặc bài khác", go: "bank",
       k: "gan bai cho cau hoi doi bai chuyen bai chuyen lop chuyen khoi chuyen chu de sua tieu de bai cau chua gan bai nhieu cau cung luc",
       b: "• Một câu: bấm “Sửa”, chọn Lớp (khối), gõ hoặc chọn Chủ đề và Tiêu đề bài, rồi bấm “Lưu câu”. Lưu xong hộp tự đóng, câu vừa lưu được tô sáng trong bảng.\n• Nhiều câu: tích ô đầu dòng các câu, bấm “🏷 Gắn chủ đề · bài”, chọn lớp, chủ đề, bài rồi bấm “Gắn cho N câu”. Để trống bài là bỏ bài của các câu đó. Muốn chọn cả nhóm: lọc “Mọi nguồn” theo lần nhập hoặc theo đề, hoặc bấm ⋯ cạnh chủ đề > “☑ Chọn hết”.\n• Đổi tên cả một bài: bấm ⋯ cạnh bài ở cột trái (hoặc chuột phải) > “✎ Đổi tên bài”. Gõ trùng tên bài khác thì hai bài gộp làm một." },

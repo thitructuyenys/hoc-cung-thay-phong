@@ -9,31 +9,31 @@ const MAC_DINH = [
   "id": "qt-khung",
   "ten": "Khung quản trị: đăng nhập, danh sách đề, điều hướng tab, hộp thoại",
   "tep": "core/qt-khung.js",
-  "v": "20261223tg"
+  "v": "20261223l"
  },
  {
   "id": "thi-soan-de",
   "ten": "Soạn đề: trình soạn, nhập Word/Excel, mã phòng",
   "tep": "mod/thi/qt-soan-de.js",
-  "v": "20261222i"
+  "v": "20261223l"
  },
  {
   "id": "chat-qt",
   "ten": "Tin nhắn của giáo viên",
   "tep": "mod/chat/qt.js",
-  "v": "20261222g"
+  "v": "20261223l"
  },
  {
   "id": "thi-quan-ly",
   "ten": "Ngân hàng câu hỏi, giám sát, chấm, thống kê, học sinh, dung lượng",
   "tep": "mod/thi/qt-quan-ly.js",
-  "v": "20261223k"
+  "v": "20261223l"
  },
  {
   "id": "ngan-hang",
   "ten": "Ngân hàng câu hỏi theo khối, chủ đề, bài",
   "tep": "mod/ngan-hang/qt.js",
-  "v": "20261223k"
+  "v": "20261223l"
  },
  {
   "id": "nguoi-dung",
@@ -75,7 +75,7 @@ const MAC_DINH = [
   "id": "hs-tro-giup",
   "ten": "HS trợ giúp: cấp quyền, soạn đề luyện tập, ngân hàng",
   "tep": "mod/lop-hoc/tro-giup.js",
-  "v": "20261223tg"
+  "v": "20261223l"
  },
  {
   "id": "dung-luong",
