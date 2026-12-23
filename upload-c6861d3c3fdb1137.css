@@ -1,0 +1,61 @@
+/* Đèn LED sáng + bóng cho trang quản trị (đợt L, 23/12/2026).
+   Thầy Phong: "led trên trang quản trị chưa đẹp lắm, chưa sáng, chưa có độ bóng nhìn còn tối
+   nếu trang tối thì nên led, hoặc viền ô màu lightyellow cho nó sáng".
+   - Trang sáng: viền ô vàng nhạt, mặt ô bóng, rê chuột tới đâu đèn vàng sáng tới đó.
+   - Trang tối: viền LED xanh sáng, mặt ô bóng, rê chuột có đèn chạy quanh viền.
+   Nạp SAU mọi tệp CSS khác của quan-tri.html. Chỉ thêm hiệu ứng, không đổi bố cục. */
+
+@property --led-goc { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes ledChay { to { --led-goc: 360deg; } }
+
+/* ===== Trang sáng: viền vàng nhạt + bóng ===== */
+:root{--vien-vang:#fde68a;--vang-led:250,204,21;--bong-sang:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.35) 38%,rgba(255,255,255,0) 60%)}
+.hd-the,.kpi,.hd-luoi .dl-box,.main .card:not(.gate),.dlg,.fm{border:1.5px solid var(--vien-vang)!important;background-image:var(--bong-sang);background-color:var(--surface);
+  box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(253,230,138,.55),0 6px 18px rgba(202,138,4,.10)!important}
+.hd-the{position:relative;isolation:isolate}
+.hd-the:hover,.hd-the:focus-visible{border-color:#facc15!important;
+  box-shadow:inset 0 1px 0 #fff,0 0 0 1.5px rgba(var(--vang-led),.95),0 0 18px rgba(var(--vang-led),.65),0 0 44px rgba(var(--vang-led),.32)!important}
+.hd-the:hover h3,.hd-the:focus-visible h3{color:#7a4b00}
+.hd-ic{position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 3px 8px rgba(0,0,0,.12)}
+.hd-ic::after{content:"";position:absolute;left:0;right:0;top:0;height:50%;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));pointer-events:none}
+.side button[aria-current="page"]{box-shadow:0 0 0 1.5px rgba(var(--vang-led),.9),0 0 16px rgba(var(--vang-led),.55)!important;background-image:var(--bong-sang)}
+.top{box-shadow:0 2px 0 rgba(253,230,138,.9),0 4px 18px rgba(var(--vang-led),.25)!important}
+.btn:not(.alt):not(.danger){background-image:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 8px rgba(0,0,0,.12)}
+/* rê chuột (core/qt-led.js): đèn vàng ấm, sáng hơn */
+html .led-on{background-image:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(var(--vang-led),.30),rgba(var(--vang-led),.10) 45%,transparent 72%),var(--bong-sang)!important;
+  box-shadow:inset 0 1px 0 #fff,0 0 0 1.5px rgba(var(--vang-led),.9),0 0 20px rgba(var(--vang-led),.55),0 0 46px rgba(var(--vang-led),.25)!important}
+html tbody tr.led-on{background-image:linear-gradient(90deg,rgba(var(--vang-led),.16),rgba(var(--vang-led),.06))!important;box-shadow:inset 0 0 0 1.5px rgba(var(--vang-led),.7)!important}
+
+/* đèn chạy quanh viền thẻ khi rê chuột (cả hai chế độ) */
+.hd-the::before{content:"";position:absolute;inset:-1.5px;border-radius:inherit;padding:2px;pointer-events:none;opacity:0;z-index:1;
+  background:conic-gradient(from var(--led-goc),transparent 0deg,rgba(var(--vang-led),1) 40deg,#fff 60deg,rgba(var(--vang-led),1) 80deg,transparent 130deg,transparent 180deg,rgba(var(--vang-led),1) 220deg,#fff 240deg,rgba(var(--vang-led),1) 260deg,transparent 310deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);transition:opacity .2s}
+.hd-the:hover::before,.hd-the:focus-visible::before{opacity:1;animation:ledChay 2.4s linear infinite}
+
+/* ===== Trang tối: LED xanh sáng + bóng ===== */
+:root[data-theme="dark"]{--led:120,190,255;--bong-sang:none;--vang-led:125,211,252}
+:root[data-theme="dark"] .hd-the,:root[data-theme="dark"] .kpi,:root[data-theme="dark"] .hd-luoi .dl-box,:root[data-theme="dark"] .main .card:not(.gate),:root[data-theme="dark"] .dlg,:root[data-theme="dark"] .fm{
+  border-color:rgba(var(--led),.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 22px 26px -20px rgba(255,255,255,.10),0 0 0 1px rgba(var(--led),.35),0 0 14px rgba(var(--led),.28),0 0 34px rgba(59,130,246,.14)!important}
+:root[data-theme="dark"] .hd-the:hover,:root[data-theme="dark"] .hd-the:focus-visible{border-color:#bae6fd!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 22px 26px -20px rgba(255,255,255,.14),0 0 0 1.5px rgba(var(--led),1),0 0 22px rgba(var(--led),.95),0 0 64px rgba(59,130,246,.6)!important}
+:root[data-theme="dark"] .hd-the:hover h3,:root[data-theme="dark"] .hd-the:focus-visible h3{color:#e0f2fe;text-shadow:0 0 8px rgba(var(--led),.9),0 0 20px rgba(var(--led),.5)}
+:root[data-theme="dark"] .side button[aria-current="page"]{box-shadow:0 0 0 1.5px rgba(var(--led),1),0 0 22px rgba(var(--led),.85),0 0 48px rgba(59,130,246,.45)!important}
+:root[data-theme="dark"] .top{box-shadow:0 1px 0 rgba(var(--led),.7),0 0 24px rgba(var(--led),.35)!important}
+:root[data-theme="dark"] .kpi b,:root[data-theme="dark"] .hd-so b{text-shadow:0 0 10px rgba(76,195,138,.75),0 0 26px rgba(76,195,138,.4)}
+:root[data-theme="dark"] .led-on{background-image:radial-gradient(280px circle at var(--mx,50%) var(--my,50%),rgba(var(--led),.32),rgba(var(--led),.10) 45%,transparent 72%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 1.5px rgba(var(--led),1),0 0 24px rgba(var(--led),.9),0 0 60px rgba(59,130,246,.5)!important}
+:root[data-theme="dark"] tbody tr.led-on{background-image:linear-gradient(90deg,rgba(var(--led),.2),rgba(var(--led),.06))!important;box-shadow:inset 0 0 0 1.5px rgba(var(--led),.85)!important}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]){--led:120,190,255;--bong-sang:none;--vang-led:125,211,252}
+:root:not([data-theme="light"]) .hd-the,:root:not([data-theme="light"]) .kpi,:root:not([data-theme="light"]) .hd-luoi .dl-box,:root:not([data-theme="light"]) .main .card:not(.gate),:root:not([data-theme="light"]) .dlg,:root:not([data-theme="light"]) .fm{
+  border-color:rgba(var(--led),.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 22px 26px -20px rgba(255,255,255,.10),0 0 0 1px rgba(var(--led),.35),0 0 14px rgba(var(--led),.28),0 0 34px rgba(59,130,246,.14)!important}
+:root:not([data-theme="light"]) .hd-the:hover,:root:not([data-theme="light"]) .hd-the:focus-visible{border-color:#bae6fd!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 22px 26px -20px rgba(255,255,255,.14),0 0 0 1.5px rgba(var(--led),1),0 0 22px rgba(var(--led),.95),0 0 64px rgba(59,130,246,.6)!important}
+:root:not([data-theme="light"]) .hd-the:hover h3,:root:not([data-theme="light"]) .hd-the:focus-visible h3{color:#e0f2fe;text-shadow:0 0 8px rgba(var(--led),.9),0 0 20px rgba(var(--led),.5)}
+:root:not([data-theme="light"]) .side button[aria-current="page"]{box-shadow:0 0 0 1.5px rgba(var(--led),1),0 0 22px rgba(var(--led),.85),0 0 48px rgba(59,130,246,.45)!important}
+:root:not([data-theme="light"]) .top{box-shadow:0 1px 0 rgba(var(--led),.7),0 0 24px rgba(var(--led),.35)!important}
+:root:not([data-theme="light"]) .kpi b,:root:not([data-theme="light"]) .hd-so b{text-shadow:0 0 10px rgba(76,195,138,.75),0 0 26px rgba(76,195,138,.4)}
+:root:not([data-theme="light"]) .led-on{background-image:radial-gradient(280px circle at var(--mx,50%) var(--my,50%),rgba(var(--led),.32),rgba(var(--led),.10) 45%,transparent 72%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 1.5px rgba(var(--led),1),0 0 24px rgba(var(--led),.9),0 0 60px rgba(59,130,246,.5)!important}
+}
+@media (prefers-reduced-motion:reduce){.hd-the:hover::before,.hd-the:focus-visible::before{animation:none}}
