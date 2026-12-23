@@ -196,3 +196,6 @@
 }
 @media print{.c18-sheet{display:none!important}}
 @media (prefers-reduced-motion:reduce){.c18-sheet,.hs-fab .c18-fabdem{animation:none}}
+
+/* Đợt J: ô tìm thầy cô */
+.c18s-tim{display:block;width:calc(100% - 16px);margin:8px;box-sizing:border-box;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 12px;font:inherit;font-size:16px}.c18-th[hidden]{display:none!important}

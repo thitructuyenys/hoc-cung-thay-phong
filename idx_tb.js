@@ -68,8 +68,12 @@
 
   /* ---------- tấm trượt danh sách đầy đủ ---------- */
   var sheetBack = el("div", "tbs-back"); sheetBack.hidden = true;
-  sheetBack.innerHTML = '<section class="tbs" role="dialog" aria-modal="true" aria-labelledby="tbsH"><div class="tbs-hd"><span class="tbk-ic" aria-hidden="true">📢</span><h2 id="tbsH">Thông báo</h2><button type="button" class="tbs-dong" aria-label="Đóng">×</button></div><ul class="tbs-ds" role="list"></ul></section>';
+  sheetBack.innerHTML = '<section class="tbs" role="dialog" aria-modal="true" aria-labelledby="tbsH"><div class="tbs-hd"><span class="tbk-ic" aria-hidden="true">📢</span><h2 id="tbsH">Thông báo</h2><button type="button" class="tbs-dong" aria-label="Đóng">×</button></div><div class="tbs-timw"><input type="search" class="tbs-tim" placeholder="Tìm thông báo…" aria-label="Tìm thông báo" autocomplete="off"></div><ul class="tbs-ds" role="list"></ul></section>';
   var sheet = $(".tbs", sheetBack), sheetDs = $(".tbs-ds", sheetBack);
+  /* Đợt J: ô tìm thông báo (không cần gõ dấu) */
+  var sheetTim = $(".tbs-tim", sheetBack);
+  function boDauJ(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d"); }
+  sheetTim.addEventListener("input", function () { veSheet(); });
   $(".tbs-dong", sheetBack).addEventListener("click", function () { dongSheet(); });
   sheetBack.addEventListener("click", function (e) { if (e.target === sheetBack) dongSheet(); });
 
@@ -142,7 +146,10 @@
   function veSheet() {
     sheetDs.innerHTML = "";
     if (!S.tb.length) { var li = el("li", "tbs-trong"); li.appendChild(el("span", "tbs-trong-ic", "🔔")); li.appendChild(el("p", "", "Chưa có thông báo nào.")); sheetDs.appendChild(li); return; }
-    S.tb.forEach(function (r) { sheetDs.appendChild(mucTB(r, true)); });
+    $(".tbs-timw", sheetBack).hidden = S.tb.length < 4;
+    var q = S.tb.length < 4 ? "" : boDauJ(sheetTim.value).trim(), n = 0;
+    S.tb.forEach(function (r) { if (q && boDauJ([r.tieu_de, r.noi_dung, r.lop ? "lop " + r.lop : "chung"].join(" ")).indexOf(q) < 0) return; n++; sheetDs.appendChild(mucTB(r, true)); });
+    if (q && !n) { var k = el("li", "tbs-trong"); k.appendChild(el("p", "", "Không có thông báo nào khớp “" + sheetTim.value.trim() + "”.")); sheetDs.appendChild(k); }
   }
   function veChuong() {
     var co = S.bat && S.coTB; chuong.hidden = !co;

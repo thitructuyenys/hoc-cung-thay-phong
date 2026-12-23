@@ -3,7 +3,7 @@
    - Tệp tĩnh cùng trang (js, css, ảnh, phông...): dùng bản đã lưu cho nhanh, đồng thời tải bản mới về thay.
    - KHÔNG BAO GIỜ lưu yêu cầu tới Supabase (dữ liệu, đăng nhập, ảnh trong kho) hay bất kỳ trang nào khác tên miền.
    - Đổi PHIEN mỗi lần muốn xóa toàn bộ bản lưu cũ. */
-var PHIEN = "v22i-1";
+var PHIEN = "v23j-1";
 var TIEN_TO = "hctp-";
 var KHO_TRANG = TIEN_TO + "trang-" + PHIEN;
 var KHO_TINH = TIEN_TO + "tinh-" + PHIEN;
@@ -123,6 +123,16 @@ if (typeof self !== "undefined" && typeof self.addEventListener === "function" &
     var d = event.data || {};
     if (d === "SKIP_WAITING" || d.loai === "SKIP_WAITING") self.skipWaiting();
     if (d.loai === "XOA_BAN_LUU") event.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf(TIEN_TO) === 0; }).map(function (k) { return caches.delete(k); })); }));
+  });
+
+  /* đợt J: bấm thông báo tin nhắn thì mở app (đã mở thì đưa lên trước) */
+  self.addEventListener("notificationclick", function (event) {
+    event.notification.close();
+    var dich = new URL((event.notification.data && event.notification.data.url) || "./", self.registration.scope).href;
+    event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (ds) {
+      for (var i = 0; i < ds.length; i++) { if (ds[i].url.indexOf(self.registration.scope) === 0 && "focus" in ds[i]) return ds[i].focus(); }
+      return self.clients.openWindow ? self.clients.openWindow(dich) : null;
+    }));
   });
 
   self.addEventListener("fetch", function (event) {

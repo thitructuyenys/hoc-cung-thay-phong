@@ -114,3 +114,6 @@ h3.tbk-tt{font-size:1rem}
   :root:not([data-theme="light"]) .tbb-the:hover{box-shadow:0 0 0 1px color-mix(in srgb,var(--brand) 40%,transparent),0 16px 40px rgba(0,0,0,.5)}
 }
 @media (prefers-reduced-motion:reduce){.tbs,.tbd{animation:none}.tbb-anh img,.tbb-nut,.tbb-mui{transition:none}}
+
+/* Đợt J: ô tìm thông báo */
+.tbs-timw{padding:10px 12px 4px}.tbs-timw[hidden]{display:none}.tbs-tim{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 12px;font:inherit;font-size:16px}

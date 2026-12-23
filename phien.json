@@ -1,5 +1,5 @@
 {
-  "ban": "20261222i",
+  "ban": "20261223j",
   "ghi_chu": "Số phiên bản từng tệp module. Sửa một module: tải tệp đó + tệp này (đổi số). 'tat': tắt khẩn cấp module lỗi. 'quan_tri': các phần của trang quản trị, nạp theo thứ tự.",
   "module": {
     "dich-vu": {
@@ -13,14 +13,14 @@
     "thong-bao": {
       "ten": "Thông báo & bài đăng",
       "tep": {
-        "idx_tb.js": "20261221c"
+        "idx_tb.js": "20261223j"
       }
     },
     "chat": {
       "ten": "Nhắn tin",
       "tep": {
         "chat18_core.js": "20261222f",
-        "idx_chat.js": "20261222g"
+        "idx_chat.js": "20261223j"
       }
     },
     "tro-giup": {
@@ -40,6 +40,13 @@
       "tep": {
         "core/phien-dung.js": "20261222a"
       }
+    },
+    "app-dt": {
+      "ten": "Điện thoại kiểu app: lưới chức năng, thanh dưới, nhân vật trợ giúp; báo tin nhắn mới",
+      "tep": {
+        "core/bao-tin.js": "20261223j",
+        "mod/trang-chu/app-dt.js": "20261223j"
+      }
     }
   },
   "trang": {
@@ -49,7 +56,8 @@
       "chat",
       "tro-giup",
       "dem-luot",
-      "phien-dung"
+      "phien-dung",
+      "app-dt"
     ]
   },
   "tat": [],

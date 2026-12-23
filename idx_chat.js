@@ -105,6 +105,16 @@
     ds.sort((a, b) => (chua.get(b.id) || 0) - (chua.get(a.id) || 0) || new Date((cuoi.get(b.id) || {}).tao_luc || 0) - new Date((cuoi.get(a.id) || {}).tao_luc || 0) || String(a.ho_ten || "").localeCompare(String(b.ho_ten || ""), "vi"));
     if (!ds.length) { bd.appendChild(el("p", "c18s-cho", "Chưa có thầy cô nào nhận tin nhắn. Em nhắn thầy qua Facebook hoặc Zalo nhé.")); return; }
     const L = el("div", "c18s-ds");
+    /* Đợt J: ô tìm thầy cô khi danh sách dài (không cần gõ dấu) */
+    if (ds.length >= 4) {
+      const bd0 = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+      const ti = el("input", "c18s-tim"); ti.type = "search"; ti.placeholder = "Tìm thầy cô theo tên, môn…"; ti.setAttribute("aria-label", "Tìm thầy cô"); ti.autocomplete = "off";
+      const kq = el("p", "c18s-cho", ""); kq.hidden = true;
+      ti.addEventListener("input", () => { const q = bd0(ti.value).trim(); let n = 0;
+        L.querySelectorAll(".c18-th").forEach((b) => { const ok = !q || bd0(b.dataset.tim).includes(q); b.hidden = !ok; if (ok) n++; });
+        kq.hidden = !!n; kq.textContent = "Không thấy thầy cô nào khớp “" + ti.value.trim() + "”."; });
+      bd.append(ti, kq);
+    }
     ds.forEach((g) => {
       const c = chua.get(g.id) || 0, last = cuoi.get(g.id), b = el("button", "c18-th" + (c ? " moi" : "")); b.type = "button";
       const nm = el("span", "nm"), bTen = el("b", "", g.ho_ten || "Thầy cô"); bTen.dataset.ol = g.id; nm.appendChild(bTen); // chấm xanh khi thầy cô đang online (core/online-cham.js)
@@ -114,6 +124,7 @@
       const lu = el("span", "lu"); lu.appendChild(el("span", "", last ? C.ganDay(last.tao_luc) : ""));
       const dd = el("span", "cnt-do", String(c)); dd.hidden = !c; lu.appendChild(dd);
       b.append(C.avatar(g.ho_ten || "Thầy cô", g.id), nm, lu);
+      b.dataset.tim = (g.ho_ten || "") + " " + mon;
       b.addEventListener("click", () => moGV(g));
       L.appendChild(b);
     });

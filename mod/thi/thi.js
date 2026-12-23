@@ -173,6 +173,9 @@ async function taiMonThi() {
   setChips("#monChips", "mon", monF);
 }
 taiMonThi().catch(() => {});
+/* Đợt J: ô tìm đề (không cần gõ dấu) */
+function boDauJ(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d"); }
+if ($("#deTim")) $("#deTim").addEventListener("input", () => renderList());
 $$("#lopChips .chip").forEach((c) => c.addEventListener("click", () => { lopF = c.dataset.lop; setChips("#lopChips", "lop", lopF); renderList(); }));
 
 async function loadList(lang) {
@@ -248,8 +251,10 @@ function stateOf(x) {
 }
 function renderList() {
   const g = $("#examGrid"); g.innerHTML = "";
-  const list = exams.filter((x) => (lopF === "all" || x.khoi === lopF || x.khoi === "chung") && laLT(x) === (loaiF === "luyen_tap"));
-  if (!list.length) { g.appendChild(el("div", "empty", loaiF === "luyen_tap" ? "Chưa có đề luyện tập nào ở mục này." : "Chưa có đề thi nào ở mục này.")); g.firstChild.style.gridColumn = "1/-1"; return; }
+  const tq = boDauJ(($("#deTim") || {}).value || "").trim();
+  const list = exams.filter((x) => (lopF === "all" || x.khoi === lopF || x.khoi === "chung") && laLT(x) === (loaiF === "luyen_tap")
+    && (!tq || boDauJ([x.tieu_de, MON[x.mon] || x.mon, x.khoi === "chung" ? "moi lop" : "lop " + x.khoi].join(" ")).includes(tq)));
+  if (!list.length) { g.appendChild(el("div", "empty", tq ? "Không có đề nào khớp “" + $("#deTim").value.trim() + "”." : loaiF === "luyen_tap" ? "Chưa có đề luyện tập nào ở mục này." : "Chưa có đề thi nào ở mục này.")); g.firstChild.style.gridColumn = "1/-1"; return; }
   list.forEach((x) => {
     const st = stateOf(x), c = el("article", "card exam");
     const p = el("div", "pills"); p.append(el("span", "pill", MON[x.mon] || x.mon), el("span", "pill", x.khoi === "chung" ? "Mọi lớp" : "Lớp " + x.khoi));
