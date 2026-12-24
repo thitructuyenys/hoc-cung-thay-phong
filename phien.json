@@ -1,5 +1,5 @@
 {
- "ban": "20261224s",
+ "ban": "20261224t",
  "ghi_chu": "Số phiên bản từng tệp module. Sửa một module: tải tệp đó + tệp này (đổi số). 'tat': tắt khẩn cấp module lỗi. 'quan_tri': các phần của trang quản trị, nạp theo thứ tự.",
  "module": {
   "dich-vu": {
@@ -103,7 +103,7 @@
    "id": "nguoi-dung",
    "ten": "Người dùng và phân quyền",
    "tep": "mod/he-thong/qt-nguoi-dung.js",
-   "v": "20261224s"
+   "v": "20261224t"
   },
   {
    "id": "phan-quyen",
