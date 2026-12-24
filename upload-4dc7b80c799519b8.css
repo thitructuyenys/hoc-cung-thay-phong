@@ -1,0 +1,282 @@
+/* core/giao-dien-10.css — 10 giao diện để chọn (24/12/2026).
+   Thầy Phong 08:11: "thiết kế lại khoản 10 giao diện web để muốn thay đổi thì thay đổi và mỗi giao diện là một màu đặc trưng khác nhau
+   phong cách khác nhau, các nút bấm cũng khác nhau"; 12:57: gồm cả 10 giao diện trên điện thoại (điện thoại bố cục riêng, gọn).
+   Cách dùng: <html data-gd="ten-giao-dien"> do core/giao-dien-10.js đặt. "rung-thong" (hoặc không có data-gd) = giao diện cũ, giữ nút sáng/tối.
+   Mỗi giao diện: biến màu chung của trang (--bg --surface --ink ... dùng ở trang chủ, quản trị, trang thi) + biến riêng --gd-*
+   cho nút, thẻ, ô nhập, thanh trên, đèn LED; khối @media (max-width:699px) là giao diện điện thoại riêng (lưới biểu tượng, thanh dưới).
+   Chỉ thêm, không sửa tệp CSS cũ. Xóa tệp này là trang về như cũ. */
+
+/* ===================== 1) Phần chung cho 9 giao diện mới ===================== */
+:root[data-gd]:not([data-gd="rung-thong"]){
+  --gd-nut-r:12px; --gd-nut-nen:var(--brand); --gd-nut-vien:var(--brand); --gd-nut-chu:var(--brand-ink); --gd-nut-bong:none; --gd-nut-bong-hover:var(--shadow);
+  --gd-nut-bam:translateY(1px); --gd-nut-hoa:none; --gd-nut-gian:normal; --gd-nut-day:2px; --gd-nut-font:inherit;
+  --gd-the-r:16px; --gd-the-vien:1px solid var(--line); --gd-the-bong:var(--shadow); --gd-the-mo:none;
+  --gd-o-r:10px; --gd-top-r:999px; --gd-top-nen:color-mix(in srgb,var(--surface) 94%,transparent);
+  --gd-tieu-de-font:inherit;
+}
+:root[data-gd]:not([data-gd="rung-thong"]) body{background:var(--gd-nen-trang,var(--bg));background-attachment:fixed;color:var(--ink)}
+:root[data-gd]:not([data-gd="rung-thong"]) h1,:root[data-gd]:not([data-gd="rung-thong"]) h2,:root[data-gd]:not([data-gd="rung-thong"]) h3{font-family:var(--gd-tieu-de-font)}
+
+/* nút bấm: mỗi giao diện đổi hình nút qua biến --gd-nut-* */
+:root[data-gd]:not([data-gd="rung-thong"]) .btn{border-radius:var(--gd-nut-r)!important;border:var(--gd-nut-day) solid var(--gd-nut-vien);background:var(--gd-nut-nen);color:var(--gd-nut-chu);
+  box-shadow:var(--gd-nut-bong);text-transform:var(--gd-nut-hoa);letter-spacing:var(--gd-nut-gian);font-family:var(--gd-nut-font);transition:transform .12s,box-shadow .15s,filter .15s}
+:root[data-gd]:not([data-gd="rung-thong"]) .btn:hover:not(:disabled){box-shadow:var(--gd-nut-bong-hover);filter:brightness(1.05)}
+:root[data-gd]:not([data-gd="rung-thong"]) .btn:active:not(:disabled){transform:var(--gd-nut-bam)}
+:root[data-gd]:not([data-gd="rung-thong"]) .btn.alt{background:transparent;color:var(--brand);border-color:var(--gd-nut-vien-phu,var(--brand));box-shadow:var(--gd-nut-bong-phu,none)}
+:root[data-gd]:not([data-gd="rung-thong"]) .btn.orange{background:var(--accent);border-color:var(--accent);color:var(--gd-nut-chu-cam,#1b1206)}
+:root[data-gd]:not([data-gd="rung-thong"]) .btn.danger{background:transparent;border-color:var(--bad);color:var(--bad);box-shadow:none}
+:root[data-gd]:not([data-gd="rung-thong"]) .btn.sm{border-radius:calc(var(--gd-nut-r) * .85)!important}
+:root[data-gd]:not([data-gd="rung-thong"]) .hbtn.solid{background:var(--gd-nut-nen);border-color:var(--gd-nut-vien);color:var(--gd-nut-chu);border-radius:var(--gd-nut-r)}
+
+/* thẻ, hộp, khung */
+:root[data-gd]:not([data-gd="rung-thong"]) :is(.card,.scard,.mcard,.hd-the,.authbox,.dlg,.fm,.tn-hop,.app-luoi){border-radius:var(--gd-the-r)}
+:root[data-gd]:not([data-gd="rung-thong"]) :is(.card,.scard,.mcard,.hd-the,.fm,.tn-hop){border:var(--gd-the-vien);box-shadow:var(--gd-the-bong);-webkit-backdrop-filter:var(--gd-the-mo);backdrop-filter:var(--gd-the-mo)}
+:root[data-gd]:not([data-gd="rung-thong"]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){border-radius:var(--gd-o-r)}
+:root[data-gd]:not([data-gd="rung-thong"]) .top-in{border-radius:var(--gd-top-r);background:var(--gd-top-nen)}
+
+/* đèn LED: dùng màu của giao diện thay cho xanh dương cũ */
+:root[data-gd]:not([data-gd="rung-thong"]) .gcard{border-color:var(--glow)!important;border-radius:var(--gd-the-r)!important;box-shadow:var(--gd-led-the,0 0 0 1px rgba(var(--led),.35),0 0 20px rgba(var(--led),.45))!important}
+:root[data-gd]:not([data-gd="rung-thong"]) .gcard>h3,:root[data-gd]:not([data-gd="rung-thong"]) .gcard .gtt{color:var(--glow-ink);text-shadow:var(--gd-led-chu,none)}
+:root[data-gd]:not([data-gd="rung-thong"]) .authbox{box-shadow:var(--gd-led-the,0 0 0 1px rgba(var(--led),.35),0 18px 44px rgba(0,0,0,.18))}
+:root[data-gd]:not([data-gd="rung-thong"]) .card.gate{border-color:rgba(var(--led),.6);box-shadow:var(--gd-led-the,0 0 0 1px rgba(var(--led),.45),0 0 28px rgba(var(--led),.35))}
+:root[data-gd]:not([data-gd="rung-thong"]) .side button[aria-current="page"]{box-shadow:0 0 0 1.5px rgba(var(--led),.9),0 0 18px rgba(var(--led),.45)!important}
+:root[data-gd]:not([data-gd="rung-thong"]) :is(.hd-the:hover,.hd-the:focus-visible){border-color:var(--glow);box-shadow:0 0 0 1px rgba(var(--led),.8),0 0 22px rgba(var(--led),.45)}
+
+/* khung chào lớn ở trang chủ (.hero) */
+:root[data-gd]:not([data-gd="rung-thong"]) .hero{background:var(--gd-hero,linear-gradient(135deg,var(--brand),color-mix(in srgb,var(--brand) 40%,#000) 75%));border:var(--gd-hero-vien,0);box-shadow:var(--gd-hero-bong,none);border-radius:calc(var(--gd-the-r) + 6px);-webkit-backdrop-filter:var(--gd-the-mo);backdrop-filter:var(--gd-the-mo)}
+:root[data-gd]:not([data-gd="rung-thong"]) .hero .btn.alt{background:transparent;color:#fff;border-color:rgba(255,255,255,.75);box-shadow:none}
+:root[data-gd]:not([data-gd="rung-thong"]) .hero .pill{background:rgba(255,255,255,.18);color:#fff}
+:root[data-gd]:not([data-gd="rung-thong"]) .hero h1 em{color:var(--gd-hero-nhan,#ffc27a)}
+
+/* điện thoại: phần chung (từng giao diện đổi qua biến --gd-dt-*) */
+@media (max-width:699px){
+  :root[data-gd]:not([data-gd="rung-thong"]) #appDT .app-luoi{background:var(--gd-dt-luoi-nen,var(--surface));border:var(--gd-dt-luoi-vien,1px solid var(--line));box-shadow:var(--gd-dt-luoi-bong,var(--shadow));border-radius:var(--gd-dt-luoi-r,22px);-webkit-backdrop-filter:var(--gd-the-mo);backdrop-filter:var(--gd-the-mo)}
+  :root[data-gd]:not([data-gd="rung-thong"]) #appDT .app-ic{border-radius:var(--gd-dt-ic-r,17px);box-shadow:var(--gd-dt-ic-bong,0 6px 14px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.35))}
+  :root[data-gd]:not([data-gd="rung-thong"]) #appDT .app-o span.app-tn{font-family:var(--gd-dt-chu-font,inherit);text-transform:var(--gd-dt-chu-hoa,none);letter-spacing:var(--gd-dt-chu-gian,normal)}
+  :root[data-gd]:not([data-gd="rung-thong"]) #appDT .app-tim{border-radius:var(--gd-o-r)}
+  :root[data-gd]:not([data-gd="rung-thong"]) #appThanh{background:var(--gd-dt-thanh-nen,var(--surface));border-top:var(--gd-dt-thanh-vien,1px solid var(--line));box-shadow:var(--gd-dt-thanh-bong,0 -4px 16px rgba(0,0,0,.08));-webkit-backdrop-filter:var(--gd-the-mo);backdrop-filter:var(--gd-the-mo)}
+  :root[data-gd]:not([data-gd="rung-thong"]) #appThanh button[aria-current=page]{color:var(--gd-dt-thanh-chon,var(--brand))}
+  :root[data-gd]:not([data-gd="rung-thong"]) .top-in{border-radius:var(--gd-dt-top-r,var(--gd-top-r))}
+  :root[data-gd]:not([data-gd="rung-thong"]) .btn{padding-left:14px;padding-right:14px}
+}
+
+/* ===================== 2) Từng giao diện ===================== */
+
+/* --- 2. Biển xanh: sáng, xanh biển + ngọc, nút viên thuốc có dải màu, sóng nhẹ ở nền --- */
+:root[data-gd="bien-xanh"][data-gd]{
+  --gd-hero:linear-gradient(135deg,#0b6fb8,#063a63 75%); --gd-hero-nhan:#7dd3fc;
+  --bg:#eef6fb; --surface:#ffffff; --ink:#0f2740; --muted:#4d6479; --line:#d3e3ef; --brand:#0b6fb8; --brand-ink:#ffffff; --accent:#00a3a3; --teal:#00a3a3;
+  --soft:#e1f0fa; --shadow:0 10px 28px rgba(11,111,184,.12); --good:#0f9d6e; --bad:#d9480f; --glow:#0ea5e9; --glow-ink:#0369a1; --led:14,165,233; --led-xanh:0,163,163;
+  --gd-nen-trang:radial-gradient(1200px 500px at 85% -10%,#d4ecfb 0,transparent 60%),radial-gradient(900px 420px at -10% 110%,#d6f5f2 0,transparent 60%),#eef6fb;
+  --gd-nut-r:999px; --gd-nut-nen:linear-gradient(135deg,#1585cc,#0b5f9e); --gd-nut-vien:#0b6fb8; --gd-nut-bong:0 6px 16px rgba(11,111,184,.28); --gd-nut-bong-hover:0 10px 22px rgba(11,111,184,.35);
+  --gd-the-r:20px; --gd-the-vien:1px solid #d3e3ef; --gd-o-r:999px;
+  --gd-dt-ic-r:50%; --gd-dt-luoi-r:26px; --gd-dt-thanh-chon:#0b6fb8; --gd-dt-thanh-nen:rgba(255,255,255,.92);
+  --gd-mau-chon:#0b6fb8; color-scheme:light;
+}
+
+@media (max-width:699px){
+  :root[data-gd="bien-xanh"] #appDT .app-ic{background:linear-gradient(145deg,#38bdf8,#0b5f9e)!important}
+  :root[data-gd="bien-xanh"] #appDT .app-o:nth-child(3n+2) .app-ic{background:linear-gradient(145deg,#2dd4bf,#0f766e)!important}
+  :root[data-gd="bien-xanh"] #appThanh{border-radius:22px 22px 0 0}
+}
+
+/* --- 3. Hoàng hôn: sáng, cam đào sang hồng, nút dải màu nóng, nền chiều tà --- */
+:root[data-gd="hoang-hon"][data-gd]{
+  --gd-hero:linear-gradient(135deg,#e8612a,#9d1e4d 78%); --gd-hero-nhan:#ffe08a;
+  --bg:#fff4ec; --surface:#ffffff; --ink:#3a1d12; --muted:#7a5446; --line:#f3d9c9; --brand:#c8461d; --brand-ink:#ffffff; --accent:#f5a623; --teal:#c2366b;
+  --soft:#ffe8dc; --shadow:0 10px 28px rgba(226,87,43,.13); --good:#2f9e44; --bad:#c2255c; --glow:#f97316; --glow-ink:#c2410c; --led:249,115,22; --led-xanh:245,166,35;
+  --gd-nen-trang:linear-gradient(180deg,#ffe3d1 0,#fff4ec 340px,#fff4ec 100%);
+  --gd-nut-r:14px; --gd-nut-nen:linear-gradient(120deg,#e8612a,#c2255c); --gd-nut-vien:transparent; --gd-nut-bong:0 8px 20px rgba(226,54,122,.28); --gd-nut-bong-hover:0 12px 26px rgba(226,54,122,.38);
+  --gd-nut-vien-phu:#c8461d; --gd-the-r:18px; --gd-o-r:12px;
+  --gd-dt-ic-r:20px 6px 20px 6px; --gd-dt-thanh-chon:#e2367a; --gd-dt-luoi-nen:linear-gradient(180deg,#fff,#fff7f1);
+  --gd-mau-chon:#c8461d; color-scheme:light;
+}
+
+@media (max-width:699px){
+  :root[data-gd="hoang-hon"] #appDT .app-ic{background:linear-gradient(150deg,#ffb347,#e8612a 55%,#c2255c)!important}
+  :root[data-gd="hoang-hon"] #appDT .app-o:nth-child(even) .app-ic{background:linear-gradient(150deg,#ff8fab,#c2255c)!important}
+}
+
+/* --- 4. Đêm neon: tối, xanh điện + hồng neon, nút viền phát sáng, chữ in hoa --- */
+:root[data-gd="dem-neon"][data-gd]{
+  --gd-hero:linear-gradient(135deg,#17184a,#0a0a24 70%); --gd-hero-vien:1px solid rgba(34,211,238,.55); --gd-hero-bong:0 0 30px rgba(34,211,238,.22),inset 0 0 40px rgba(244,114,182,.08); --gd-hero-nhan:#f9a8d4;
+  --bg:#07071a; --surface:#10112b; --ink:#ece9ff; --muted:#a5a3d6; --line:#2a2b5c; --brand:#22d3ee; --brand-ink:#04121a; --accent:#f472b6; --teal:#a78bfa;
+  --soft:#161842; --shadow:0 10px 30px rgba(0,0,0,.55); --good:#4ade80; --bad:#fb7185; --glow:#22d3ee; --glow-ink:#a5f3fc; --led:34,211,238; --led-xanh:244,114,182;
+  --gd-nen-trang:radial-gradient(800px 400px at 10% 0,rgba(34,211,238,.10),transparent 60%),radial-gradient(800px 400px at 100% 100%,rgba(244,114,182,.10),transparent 60%),#07071a;
+  --gd-nut-r:8px; --gd-nut-nen:transparent; --gd-nut-vien:#22d3ee; --gd-nut-chu:#a5f3fc; --gd-nut-hoa:uppercase; --gd-nut-gian:.06em;
+  --gd-nut-bong:0 0 0 1px rgba(34,211,238,.35),0 0 14px rgba(34,211,238,.45),inset 0 0 10px rgba(34,211,238,.18); --gd-nut-bong-hover:0 0 0 1px rgba(34,211,238,.8),0 0 24px rgba(34,211,238,.75),inset 0 0 14px rgba(34,211,238,.3);
+  --gd-nut-vien-phu:#f472b6; --gd-nut-bong-phu:0 0 12px rgba(244,114,182,.4);
+  --gd-the-r:12px; --gd-the-vien:1px solid rgba(34,211,238,.28); --gd-the-bong:0 0 0 1px rgba(34,211,238,.08),0 0 26px rgba(34,211,238,.12);
+  --gd-led-the:0 0 0 1px rgba(34,211,238,.9),0 0 18px rgba(34,211,238,.9),0 0 48px rgba(244,114,182,.35); --gd-led-chu:0 0 8px rgba(34,211,238,1),0 0 22px rgba(34,211,238,.6);
+  --gd-o-r:8px; --gd-top-nen:rgba(16,17,43,.88); --gd-tieu-de-font:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --gd-dt-ic-r:14px; --gd-dt-ic-bong:0 0 0 1.5px rgba(34,211,238,.85),0 0 16px rgba(34,211,238,.55); --gd-dt-luoi-nen:rgba(16,17,43,.9); --gd-dt-luoi-vien:1px solid rgba(34,211,238,.35);
+  --gd-dt-luoi-bong:0 0 28px rgba(34,211,238,.15); --gd-dt-chu-hoa:uppercase; --gd-dt-chu-gian:.04em; --gd-dt-thanh-nen:rgba(10,10,30,.94); --gd-dt-thanh-vien:1px solid rgba(34,211,238,.35); --gd-dt-thanh-chon:#22d3ee;
+  --gd-mau-chon:#22d3ee; color-scheme:dark;
+}
+:root[data-gd="dem-neon"] .top-in{border-color:rgba(34,211,238,.45);box-shadow:0 0 22px rgba(34,211,238,.18)}
+:root[data-gd="dem-neon"] .btn.orange{background:transparent;color:#f9a8d4;border-color:#f472b6;box-shadow:0 0 14px rgba(244,114,182,.5)}
+@media (max-width:699px){
+  :root[data-gd="dem-neon"] #appDT .app-ic{background:#0c0d26!important;color:#67e8f9}
+  :root[data-gd="dem-neon"] #appDT .app-o:nth-child(even) .app-ic{color:#f9a8d4;box-shadow:0 0 0 1.5px rgba(244,114,182,.85),0 0 16px rgba(244,114,182,.5)}
+  :root[data-gd="dem-neon"] #appThanh button[aria-current=page]{text-shadow:0 0 10px rgba(34,211,238,.9)}
+}
+
+/* --- 5. Sổ tay giấy: giấy kem có dòng kẻ, mực xanh + bút đỏ, nút viền đậm đổ bóng cứng --- */
+:root[data-gd="so-tay"][data-gd]{
+  --gd-hero:#2f5d8a; --gd-hero-vien:2px solid #2b2118; --gd-hero-bong:6px 6px 0 #2b2118; --gd-hero-nhan:#ffd27a;
+  --bg:#f6efe0; --surface:#fffaf0; --ink:#2b2118; --muted:#6b5a48; --line:#d9c9ad; --brand:#2f5d8a; --brand-ink:#fffaf0; --accent:#c0392b; --teal:#3c7a5a;
+  --soft:#efe5d0; --shadow:4px 4px 0 rgba(43,33,24,.85); --good:#2f7a3a; --bad:#c0392b; --glow:#2f5d8a; --glow-ink:#1f3f60; --led:47,93,138; --led-xanh:60,122,90;
+  --gd-nen-trang:repeating-linear-gradient(180deg,transparent 0 27px,rgba(47,93,138,.10) 27px 28px),#f6efe0;
+  --gd-nut-r:6px; --gd-nut-vien:#2b2118; --gd-nut-bong:3px 3px 0 #2b2118; --gd-nut-bong-hover:4px 4px 0 #2b2118; --gd-nut-bam:translate(3px,3px);
+  --gd-nut-vien-phu:#2b2118; --gd-nut-bong-phu:3px 3px 0 #2b2118; --gd-nut-font:Georgia,'Times New Roman',serif;
+  --gd-the-r:8px; --gd-the-vien:2px solid #2b2118; --gd-the-bong:5px 5px 0 rgba(43,33,24,.85);
+  --gd-led-the:5px 5px 0 #2f5d8a; --gd-o-r:6px; --gd-top-r:10px; --gd-top-nen:#fffaf0; --gd-tieu-de-font:Georgia,'Times New Roman',serif;
+  --gd-dt-ic-r:10px; --gd-dt-ic-bong:3px 3px 0 #2b2118; --gd-dt-luoi-vien:2px solid #2b2118; --gd-dt-luoi-bong:5px 5px 0 rgba(43,33,24,.85); --gd-dt-luoi-r:10px;
+  --gd-dt-chu-font:Georgia,'Times New Roman',serif; --gd-dt-thanh-vien:2px solid #2b2118; --gd-dt-thanh-chon:#c0392b; --gd-dt-top-r:8px;
+  --gd-mau-chon:#2f5d8a; color-scheme:light;
+}
+:root[data-gd="so-tay"] .btn:active:not(:disabled){box-shadow:0 0 0 #2b2118}
+:root[data-gd="so-tay"] .top-in{border:2px solid #2b2118;box-shadow:4px 4px 0 #2b2118}
+@media (max-width:699px){
+  :root[data-gd="so-tay"] #appDT .app-ic{border:2px solid #2b2118}
+  :root[data-gd="so-tay"] #appDT .app-o:active .app-ic{transform:translate(3px,3px);box-shadow:0 0 0 #2b2118}
+}
+
+/* --- 6. Hoa anh đào: sáng, hồng phấn + tím nhạt, bo tròn nhiều, bóng mềm --- */
+:root[data-gd="hoa-dao"][data-gd]{
+  --gd-hero:linear-gradient(135deg,#d9488a,#7e3fbf 82%); --gd-hero-nhan:#ffe0ef;
+  --bg:#fff5f8; --surface:#ffffff; --ink:#3b1f2b; --muted:#8a6474; --line:#f6d5e1; --brand:#c2366b; --brand-ink:#ffffff; --accent:#8e6cf0; --teal:#c084fc;
+  --soft:#ffe6ef; --shadow:0 12px 32px rgba(217,70,122,.12); --good:#2f9e6e; --bad:#d6336c; --glow:#f472b6; --glow-ink:#be185d; --led:244,114,182; --led-xanh:192,132,252;
+  --gd-nen-trang:radial-gradient(600px 300px at 90% 0,#ffe0ec,transparent 70%),radial-gradient(500px 300px at 0 100%,#f1e6ff,transparent 70%),#fff5f8;
+  --gd-nut-r:999px; --gd-nut-nen:linear-gradient(135deg,#d9488a,#b82e62); --gd-nut-vien:transparent; --gd-nut-bong:0 8px 18px rgba(217,70,122,.25); --gd-nut-bong-hover:0 12px 24px rgba(217,70,122,.32);
+  --gd-nut-vien-phu:#f0a5c3; --gd-nut-chu-cam:#fff; --gd-the-r:24px; --gd-the-vien:1px solid #f9dbe7; --gd-o-r:16px;
+  --gd-dt-ic-r:22px; --gd-dt-ic-bong:0 8px 16px rgba(217,70,122,.22); --gd-dt-luoi-r:30px; --gd-dt-thanh-chon:#c2366b; --gd-dt-thanh-nen:rgba(255,255,255,.94);
+  --gd-mau-chon:#c2366b; color-scheme:light;
+}
+:root[data-gd="hoa-dao"] .btn.orange{color:#fff}
+@media (max-width:699px){
+  :root[data-gd="hoa-dao"] #appDT .app-ic{background:linear-gradient(145deg,#ffd1e3,#f2b8ff)!important;color:#a3245a}
+  :root[data-gd="hoa-dao"] #appThanh{left:10px;right:10px;bottom:8px;border-radius:24px;border:1px solid #f6d5e1}
+}
+
+/* --- 7. Tối giản: trắng đen, nút vuông phẳng, không bóng, chữ gọn --- */
+:root[data-gd="toi-gian"][data-gd]{
+  --gd-hero:#111111; --gd-hero-nhan:#ffffff;
+  --bg:#fafafa; --surface:#ffffff; --ink:#111111; --muted:#5f5f5f; --line:#e2e2e2; --brand:#111111; --brand-ink:#ffffff; --accent:#444444; --teal:#333333;
+  --soft:#f1f1f1; --shadow:none; --good:#1f7a3a; --bad:#b91c1c; --glow:#111111; --glow-ink:#111111; --led:17,17,17; --led-xanh:60,60,60;
+  --gd-nut-r:2px; --gd-nut-day:1.5px; --gd-nut-bong-hover:none; --gd-nut-gian:.02em; --gd-nut-chu-cam:#fff;
+  --gd-the-r:4px; --gd-the-vien:1px solid #e2e2e2; --gd-the-bong:none; --gd-led-the:0 0 0 1px #111; --gd-o-r:2px; --gd-top-r:4px; --gd-top-nen:#ffffff;
+  --gd-dt-ic-r:6px; --gd-dt-ic-bong:none; --gd-dt-luoi-bong:none; --gd-dt-luoi-r:6px; --gd-dt-thanh-bong:none; --gd-dt-thanh-chon:#111; --gd-dt-top-r:4px;
+  --gd-mau-chon:#111111; color-scheme:light;
+}
+:root[data-gd="toi-gian"] .btn:hover:not(:disabled){filter:none;background:#333;border-color:#333}
+:root[data-gd="toi-gian"] .btn.alt:hover:not(:disabled){background:#f1f1f1}
+:root[data-gd="toi-gian"] .top-in{box-shadow:none}
+@media (max-width:699px){
+  :root[data-gd="toi-gian"] #appDT .app-ic{background:#111!important;color:#fff}
+  :root[data-gd="toi-gian"] #appDT .app-luoi{gap:12px 4px}
+}
+
+/* --- 8. Cà phê Đà Lạt: tối ấm, nâu cà phê + caramel, điểm xanh thông --- */
+:root[data-gd="ca-phe"][data-gd]{
+  --gd-hero:linear-gradient(135deg,#5a3d2a,#24180f 78%); --gd-hero-vien:1px solid #6b4a33; --gd-hero-nhan:#e3b07a;
+  --bg:#1b130e; --surface:#261b14; --ink:#f3e7da; --muted:#c2ad97; --line:#3d2d21; --brand:#d9a066; --brand-ink:#1b130e; --accent:#8fb573; --teal:#8fb573;
+  --soft:#2f2219; --shadow:0 12px 30px rgba(0,0,0,.45); --good:#8fb573; --bad:#e8836b; --glow:#d9a066; --glow-ink:#f5d3ad; --led:217,160,102; --led-xanh:143,181,115;
+  --gd-nen-trang:radial-gradient(900px 420px at 80% -10%,rgba(217,160,102,.12),transparent 60%),#1b130e;
+  --gd-nut-r:12px; --gd-nut-nen:linear-gradient(180deg,#e3b07a,#c88a4c); --gd-nut-vien:#b97a3e; --gd-nut-bong:inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px rgba(0,0,0,.4);
+  --gd-nut-bong-hover:inset 0 1px 0 rgba(255,255,255,.4),0 10px 22px rgba(0,0,0,.5); --gd-nut-chu-cam:#13210c;
+  --gd-the-r:16px; --gd-the-vien:1px solid #3d2d21; --gd-led-the:0 0 0 1px rgba(217,160,102,.6),0 0 22px rgba(217,160,102,.35); --gd-led-chu:0 0 10px rgba(217,160,102,.6);
+  --gd-o-r:10px; --gd-top-nen:rgba(38,27,20,.92);
+  --gd-dt-ic-r:18px; --gd-dt-ic-bong:inset 0 1px 0 rgba(255,255,255,.25),0 6px 14px rgba(0,0,0,.45); --gd-dt-thanh-nen:rgba(27,19,14,.96); --gd-dt-thanh-chon:#d9a066;
+  --gd-mau-chon:#d9a066; color-scheme:dark;
+}
+@media (max-width:699px){
+  :root[data-gd="ca-phe"] #appDT .app-ic{background:linear-gradient(160deg,#5a3d2a,#3a281c)!important;color:#f5d3ad;border:1px solid #6b4a33}
+}
+
+/* --- 9. Kẹo ngọt: sáng rực, tím + vàng chanh, nút khối 3D dày, viền đậm vui mắt --- */
+:root[data-gd="keo-ngot"][data-gd]{
+  --gd-hero:linear-gradient(135deg,#7c3aed,#c026d3); --gd-hero-vien:3px solid #2a1b4a; --gd-hero-bong:0 8px 0 #2a1b4a; --gd-hero-nhan:#ffe066;
+  --bg:#fff9e6; --surface:#ffffff; --ink:#2a1b4a; --muted:#6a5a8a; --line:#efe1b8; --brand:#7c3aed; --brand-ink:#ffffff; --accent:#ffb703; --teal:#06b6d4;
+  --soft:#f3ebff; --shadow:0 8px 0 rgba(42,27,74,.12); --good:#16a34a; --bad:#e11d48; --glow:#7c3aed; --glow-ink:#5b21b6; --led:124,58,237; --led-xanh:255,183,3;
+  --gd-nen-trang:radial-gradient(circle at 12px 12px,rgba(124,58,237,.10) 2px,transparent 2.5px) 0 0/26px 26px,#fff9e6;
+  --gd-nut-r:16px; --gd-nut-vien:#5b21b6; --gd-nut-bong:0 5px 0 #4c1d95; --gd-nut-bong-hover:0 6px 0 #4c1d95; --gd-nut-bam:translateY(4px); --gd-nut-day:2px;
+  --gd-nut-vien-phu:#7c3aed; --gd-nut-bong-phu:0 4px 0 #c4b5fd; --gd-the-r:22px; --gd-the-vien:3px solid #2a1b4a; --gd-the-bong:0 7px 0 #2a1b4a;
+  --gd-led-the:0 7px 0 #7c3aed; --gd-o-r:14px; --gd-top-r:20px; --gd-top-nen:#ffffff;
+  --gd-dt-ic-r:20px; --gd-dt-ic-bong:0 5px 0 rgba(42,27,74,.55); --gd-dt-luoi-vien:3px solid #2a1b4a; --gd-dt-luoi-bong:0 7px 0 #2a1b4a; --gd-dt-luoi-r:26px;
+  --gd-dt-thanh-vien:3px solid #2a1b4a; --gd-dt-thanh-chon:#7c3aed;
+  --gd-mau-chon:#7c3aed; color-scheme:light;
+}
+:root[data-gd="keo-ngot"] .btn:active:not(:disabled){box-shadow:0 1px 0 #4c1d95}
+:root[data-gd="keo-ngot"] .btn.orange{box-shadow:0 5px 0 #b45309;border-color:#d97706}
+:root[data-gd="keo-ngot"] .top-in{border:3px solid #2a1b4a;box-shadow:0 6px 0 #2a1b4a}
+@media (max-width:699px){
+  :root[data-gd="keo-ngot"] #appDT .app-o:active .app-ic{transform:translateY(4px);box-shadow:0 1px 0 rgba(42,27,74,.55)}
+  :root[data-gd="keo-ngot"] #appDT .app-o span.app-tn{font-weight:800}
+}
+
+/* --- 10. Kính mờ: nền dải tím xanh, thẻ trong suốt mờ, nút kính viền sáng --- */
+:root[data-gd="kinh-mo"][data-gd]{
+  --gd-hero:rgba(255,255,255,.10); --gd-hero-vien:1px solid rgba(255,255,255,.25); --gd-hero-bong:0 20px 50px rgba(8,6,32,.35); --gd-hero-nhan:#7dd3fc;
+  --bg:#1e1b4b; --surface:rgba(32,30,86,.78); --ink:#f8fafc; --muted:#cbd5e1; --line:rgba(255,255,255,.18); --brand:#a78bfa; --brand-ink:#140f2e; --accent:#38bdf8; --teal:#38bdf8;
+  --soft:rgba(255,255,255,.08); --shadow:0 16px 40px rgba(8,6,32,.45); --good:#4ade80; --bad:#fb7185; --glow:#a78bfa; --glow-ink:#ede9fe; --led:167,139,250; --led-xanh:56,189,248;
+  --gd-nen-trang:radial-gradient(700px 500px at 10% 10%,rgba(167,139,250,.45),transparent 60%),radial-gradient(700px 500px at 90% 30%,rgba(56,189,248,.35),transparent 60%),radial-gradient(800px 600px at 50% 110%,rgba(236,72,153,.25),transparent 60%),linear-gradient(160deg,#1e1b4b,#0f3a5f);
+  --gd-nut-r:14px; --gd-nut-nen:rgba(255,255,255,.14); --gd-nut-vien:rgba(255,255,255,.45); --gd-nut-chu:#ffffff; --gd-nut-bong:inset 0 1px 0 rgba(255,255,255,.35),0 8px 20px rgba(8,6,32,.35);
+  --gd-nut-bong-hover:inset 0 1px 0 rgba(255,255,255,.45),0 10px 26px rgba(167,139,250,.45); --gd-nut-vien-phu:rgba(255,255,255,.35);
+  --gd-the-r:20px; --gd-the-vien:1px solid rgba(255,255,255,.2); --gd-the-mo:blur(16px) saturate(140%); --gd-led-the:0 0 0 1px rgba(167,139,250,.7),0 0 30px rgba(167,139,250,.45);
+  --gd-o-r:12px; --gd-top-nen:rgba(30,27,75,.55);
+  --gd-dt-ic-r:18px; --gd-dt-ic-bong:inset 0 1px 0 rgba(255,255,255,.4),0 8px 18px rgba(8,6,32,.4); --gd-dt-luoi-nen:rgba(255,255,255,.08); --gd-dt-luoi-vien:1px solid rgba(255,255,255,.22);
+  --gd-dt-thanh-nen:rgba(30,27,75,.6); --gd-dt-thanh-vien:1px solid rgba(255,255,255,.2); --gd-dt-thanh-chon:#c4b5fd;
+  --gd-mau-chon:#a78bfa; color-scheme:dark;
+}
+:root[data-gd="kinh-mo"] .btn:not(.alt):not(.danger):not(.orange){-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+:root[data-gd="kinh-mo"] :is(.dlg,.popmenu,.hs-pop){background:rgba(28,26,76,.94)}
+@media (max-width:699px){
+  :root[data-gd="kinh-mo"] #appDT .app-ic{background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  :root[data-gd="kinh-mo"] #appThanh{left:10px;right:10px;bottom:8px;border-radius:22px}
+}
+
+/* ===================== 3) Hộp chọn giao diện ===================== */
+.gd10-nen{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,12,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.gd10-nen[hidden]{display:none}
+.gd10-hop{width:min(980px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;background:#fff;color:#14261c;border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.35);padding:18px 18px 16px;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+.gd10-dau{display:flex;align-items:center;gap:10px;margin:0 0 4px}.gd10-dau h2{flex:1;margin:0;font-size:1.2rem;font-family:inherit}
+.gd10-dong{border:0;background:#eef2ef;color:inherit;width:38px;height:38px;border-radius:12px;font-size:1.1rem;cursor:pointer}
+.gd10-mo{margin:0 0 14px;color:#56685d;font-size:.9rem}
+.gd10-luoi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.gd10-o{position:relative;display:flex;flex-direction:column;gap:6px;border:2px solid #e1e8e3;background:#fff;border-radius:16px;padding:8px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.gd10-o:hover{border-color:#9db8a8}.gd10-o:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+.gd10-o[aria-pressed="true"]{border-color:var(--gd10-m,#0f5a3c);box-shadow:0 0 0 3px color-mix(in srgb,var(--gd10-m,#0f5a3c) 30%,transparent)}
+.gd10-o[aria-pressed="true"]::after{content:"✓";position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--gd10-m,#0f5a3c);color:#fff;font-weight:800;font-size:.85rem}
+.gd10-xem{height:92px;border-radius:11px;overflow:hidden;position:relative;padding:8px;display:flex;flex-direction:column;gap:6px}
+.gd10-xem i{display:block;height:10px;border-radius:5px;width:70%}
+.gd10-xem .gd10-the{flex:1;padding:6px;display:flex;flex-direction:column;justify-content:space-between}
+.gd10-xem .gd10-nut{align-self:flex-start;padding:3px 10px;font-size:.62rem;font-weight:800;line-height:1.4}
+.gd10-o b{font-size:.9rem;line-height:1.2}.gd10-o small{font-size:.74rem;color:#56685d;line-height:1.3}
+.gd10-sang{display:flex;gap:6px;margin-top:2px}
+.gd10-sang button{flex:1;border:1.5px solid #d9e4dc;background:#fff;border-radius:999px;padding:3px 6px;font:600 .72rem Inter,system-ui,sans-serif;cursor:pointer;color:#14261c}
+.gd10-sang button[aria-pressed="true"]{background:#0f5a3c;border-color:#0f5a3c;color:#fff}
+.gd10-chan{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid #e1e8e3}
+.gd10-chan p{margin:0;font-size:.82rem;color:#56685d;flex:1 1 260px}
+.gd10-chan button{border:2px solid #0f5a3c;background:#0f5a3c;color:#fff;border-radius:12px;padding:8px 14px;font:700 .86rem Inter,system-ui,sans-serif;cursor:pointer}
+.gd10-chan button.phu{background:#fff;color:#0f5a3c}
+.gd10-chan button:disabled{opacity:.55;cursor:default}
+.gd10-bao{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:#e8f5ec;color:#14261c;font-size:.86rem}.gd10-bao[hidden]{display:none}
+.gd10-tbtn{font-size:1.05rem}
+@media (max-width:899px){.gd10-luoi{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:699px){
+  .gd10-nen{align-items:flex-end;padding:0}
+  .gd10-hop{border-radius:22px 22px 0 0;max-height:88vh;max-height:88dvh;padding:14px 12px calc(14px + env(safe-area-inset-bottom))}
+  .gd10-luoi{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .gd10-xem{height:74px}.gd10-o small{display:none}
+  .gd10-chan{flex-direction:column;align-items:stretch}.gd10-chan button{width:100%}
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .gd10-hop{background:#13211a;color:#e8f1ec}}
+:root[data-theme="dark"] .gd10-hop{background:#13211a;color:#e8f1ec}
+:root[data-theme="dark"] .gd10-o{background:#172820;border-color:#2b4436;color:#e8f1ec}
+:root[data-theme="dark"] :is(.gd10-mo,.gd10-o small,.gd10-chan p){color:#9bb0a4}
+:root[data-theme="dark"] .gd10-dong{background:#1f3328}
+:root[data-theme="dark"] .gd10-sang button{background:#172820;color:#e8f1ec;border-color:#2b4436}
+:root[data-theme="dark"] .gd10-chan button.phu{background:transparent;color:#7ddcaa;border-color:#4cc38a}
+:root[data-theme="dark"] .gd10-bao{background:#173023;color:#e8f1ec}
+@media (prefers-reduced-motion:reduce){:root[data-gd] .btn{transition:none}}
