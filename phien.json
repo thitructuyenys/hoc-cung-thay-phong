@@ -1,5 +1,5 @@
 {
- "ban": "20261224p",
+ "ban": "20261224q",
  "ghi_chu": "Số phiên bản từng tệp module. Sửa một module: tải tệp đó + tệp này (đổi số). 'tat': tắt khẩn cấp module lỗi. 'quan_tri': các phần của trang quản trị, nạp theo thứ tự.",
  "module": {
   "dich-vu": {
@@ -26,7 +26,7 @@
   "tro-giup": {
    "ten": "Câu hỏi thường gặp",
    "tep": {
-    "idx_faq18.js": "20261223n"
+    "idx_faq18.js": "20261224q"
    }
   },
   "dem-luot": {
@@ -121,7 +121,7 @@
    "id": "trang-chu-qt",
    "ten": "Soạn trang chủ",
    "tep": "mod/trang-chu/qt.js",
-   "v": "20261223m"
+   "v": "20261224q"
   },
   {
    "id": "qt-giao-dien",

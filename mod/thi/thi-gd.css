@@ -176,3 +176,15 @@ details.lg .lg-nd img{max-width:100%;height:auto;border-radius:8px}
   .cam-khung{width:88px;right:8px;bottom:76px}.cam-nhan{display:none}
   .cam-canh{top:8px;font-size:.9rem;padding:8px 10px}
 }
+
+/* Đợt Q 24/12: mã phòng trên thẻ đề, đề chưa làm nền sáng */
+.ma-the{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;width:100%;margin:2px 0;padding:10px 14px;border:2px dashed var(--accent);border-radius:14px;background:color-mix(in srgb,var(--accent) 14%,var(--surface));color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.ma-the:hover,.ma-the:focus-visible{background:color-mix(in srgb,var(--accent) 24%,var(--surface));outline:none}
+.ma-the .ma-nhan{font-weight:700;font-size:.92rem}
+.ma-the .ma-so{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:1.35rem;letter-spacing:.14em;color:var(--accent);word-break:break-all}
+.ma-the .ma-goi{margin-left:auto;font-size:.8rem;color:var(--muted)}
+#examGrid .exam.chua-lam::after{background:color-mix(in srgb,var(--sc) 16%,#fff)}
+#examGrid .exam.chua-lam{border-width:2px;border-color:var(--sc)}
+#examGrid .exam.chua-lam h3{color:var(--ink)}
+:root[data-theme="dark"] #examGrid .exam.chua-lam::after{background:color-mix(in srgb,var(--sc) 24%,var(--surface))}
+@media (max-width:699px){.ma-the{padding:9px 12px}.ma-the .ma-so{font-size:1.2rem}.ma-the .ma-goi{flex-basis:100%;margin-left:0}}

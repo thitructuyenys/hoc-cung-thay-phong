@@ -1,1 +1,336 @@
-const QT=(window.HCTP=window.HCTP||{}).qt||(window.HCTP.qt={});Object.defineProperties(QT,{openTC:{get:()=>openTC,configurable:!0,enumerable:!0},tcDirty:{get:()=>tcDirty,set:t=>{tcDirty=t},configurable:!0,enumerable:!0},tcRoi:{get:()=>tcRoi,configurable:!0,enumerable:!0}});let tcCfg=null,tcLuu=null,tcLuuLuc=null,tcCu=[],tcDirty=!1,tcHenXem=null;const tcMo=new Set(["bo-cuc"]),TCK="hctp-tc-xem",TC_KHOI={chay:"Dải chữ chạy",hero:"Khung chào (tiêu đề, nút, khung lệnh)",the:"4 thẻ Bài giảng, Luyện tập, Công cụ, Hoạt động","lo-trinh":"Lộ trình theo lớp","tro-choi":"Vừa học vừa chơi (trò chơi)","cach-hoc":"Cách học và bài Toán Bé Pi","ve-thay":"Về thầy Phong"};async function openTC(){QT.show("vTC"),QT.setNav("tc"),QT.msg(QT.$("#tcMsg"),"Đang tải...",!0);const{data:t,error:n}=await QT.sb.from("cau_hinh").select("v, cap_nhat").eq("k","trang_chu").maybeSingle();if(n)return QT.msg(QT.$("#tcMsg"),QT.viErr(n));tcLuu=t?.v||null,tcLuuLuc=t?.cap_nhat||null,tcCfg=TC.gop(tcLuu),tcDirty=!1;const i=await QT.sb.from("cau_hinh").select("v").eq("k","trang_chu_cu").maybeSingle();tcCu=Array.isArray(i.data?.v)?i.data.v.filter((t=>t&&t.v&&t.luc)).slice(0,5):[],veTC(),"function"==typeof QT.bhGan&&QT.bhGan().catch((()=>{})),QT.msg(QT.$("#tcMsg"),t?"Bản đang dùng lưu lúc "+new Date(t.cap_nhat).toLocaleString("vi-VN")+".":"Trang chủ đang dùng nội dung mặc định.",!0)}function tcDoi(){tcDirty=!0,QT.$("#tcTrang").textContent="Có thay đổi chưa lưu",QT.$("#tcTrang").className="pill o",clearTimeout(tcHenXem),tcHenXem=setTimeout((()=>{try{localStorage.setItem(TCK,JSON.stringify(tcCfg))}catch(t){}}),300)}function tcO(t,n,i,c={}){const e=QT.el("label","tc-o"+(c.rong?" rong":"")),a=QT.el("span","",t),h=QT.el(c.dai?"textarea":"input","inp");return c.so&&(h.type="number",h.min=c.min,h.max=c.max),c.max&&!c.so&&(h.maxLength=c.max),c.goiY&&(h.placeholder=c.goiY),c.dai&&(h.rows=c.dai),h.value=n(),h.addEventListener("input",(()=>{i(h.value),tcDoi()})),e.append(a,h),c.ghi&&e.appendChild(QT.el("small","hint",c.ghi)),e}function tcHop(t,n,i){const c=QT.el("label","chk tc-chk"),e=QT.el("input");return e.type="checkbox",e.checked=n(),e.addEventListener("change",(()=>{i(e.checked),tcDoi()})),c.append(e,document.createTextNode(" "+t)),c}function tcPhan(t,n,...i){const c=QT.el("details","card tc-phan"),e="string"==typeof n?n:"";return c.open=e?tcMo.has(e):!!n,e&&(c.dataset.k=e,c.addEventListener("toggle",(()=>{c.open?tcMo.add(e):tcMo.delete(e)}))),c.appendChild(QT.el("summary","",t)),i.forEach((t=>t&&c.appendChild(t))),c}function tcLuoi(...t){const n=QT.el("div","tc-luoi");return t.forEach((t=>n.appendChild(t))),n}function tcKeo(t,n,i){const c=QT.el("ul","tc-keo");let e=-1;function a(n,c){if(c<0||c>=t.length||n===c)return;const[e]=t.splice(n,1);t.splice(c,0,e),tcDoi(),i()}return t.forEach(((i,h)=>{const o=QT.el("li");o.draggable=!0,o.dataset.i=h;const u=QT.el("span","tc-cam","⠿");u.title="Kéo để đổi thứ tự",u.setAttribute("aria-hidden","true");const l=QT.btn("↑","btn alt sm",(()=>a(h,h-1)),"Đưa lên"),d=QT.btn("↓","btn alt sm",(()=>a(h,h+1)),"Đưa xuống");l.disabled=0===h,d.disabled=h===t.length-1,o.append(u,n(i,h),l,d),o.addEventListener("dragstart",(t=>{e=h,o.classList.add("dang"),t.dataTransfer.effectAllowed="move";try{t.dataTransfer.setData("text/plain",String(h))}catch(t){}})),o.addEventListener("dragend",(()=>o.classList.remove("dang"))),o.addEventListener("dragover",(t=>{t.preventDefault(),o.classList.add("toi")})),o.addEventListener("dragleave",(()=>o.classList.remove("toi"))),o.addEventListener("drop",(t=>{t.preventDefault(),o.classList.remove("toi"),e>=0&&a(e,h)})),c.appendChild(o)})),c}const tcDong=t=>t.join("\n"),tcTach=t=>t.split("\n").map((t=>t.trim())).filter(Boolean);function veTC(){const t=tcCfg,n=QT.$("#tcWrap");n.innerHTML="",QT.$("#tcTrang").textContent=tcDirty?"Có thay đổi chưa lưu":"Đã lưu",QT.$("#tcTrang").className=tcDirty?"pill o":"pill";const i=QT.el("div"),c=()=>{i.innerHTML="",i.appendChild(tcKeo(t.khoi,(t=>{const n=QT.el("span","tc-ten");if(n.append(tcHop(tcTenKhoi(t),(()=>t.hien),(n=>t.hien=n))),t.loai){const i=QT.el("span","tc-knut");i.append(QT.btn("✏️ Sửa","btn alt sm",(()=>tcMoKhoi(t.id)),"Sửa khối này"),QT.btn("⧉","btn alt sm",(()=>tcNhanBan(t.id)),"Nhân bản khối này"),QT.btn("🗑","btn danger sm",(()=>tcXoaKhoi(t.id)),"Xóa khối này")),n.appendChild(i)}return n}),(()=>{c(),tcVeRieng()})))};c();const e=QT.el("div","row tc-them");e.appendChild(QT.el("b","","➕ Thêm khối:")),Object.keys(TC.LOAI).forEach((t=>e.appendChild(QT.btn(TC_ICON[t]+" "+TC.LOAI[t],"btn alt sm",(()=>tcThemKhoi(t)))))),n.appendChild(tcPhan("Bố cục: thứ tự, ẩn hiện, thêm khối","bo-cuc",QT.el("p","hint","Kéo ⠿ hoặc bấm ↑ ↓ để đổi thứ tự. Bỏ tích để ẩn khối. Khối có sẵn chỉ ẩn được; khối thầy tự thêm (🧩) thì sửa, nhân bản, xóa được."),i,e));const a=QT.el("div");a.id="tcRieng",n.appendChild(a),tcVeRieng(),n.appendChild(tcBanCu());const h=QT.el("div"),o=()=>{h.innerHTML="",h.appendChild(tcKeo(t.menu,(t=>{const n=QT.el("span","tc-ten"),i=QT.el("input","inp");return i.maxLength=30,i.value=t.chu,i.setAttribute("aria-label","Tên mục menu"),i.addEventListener("input",(()=>{t.chu=i.value,tcDoi()})),n.appendChild(i),"trang-chu"!==t.id?n.appendChild(tcHop("Hiện",(()=>t.hien),(n=>t.hien=n))):n.appendChild(QT.el("small","hint","luôn hiện")),n}),o))};o(),n.appendChild(tcPhan("Menu trên cùng",!1,QT.el("p","hint","Đổi tên, đổi thứ tự, ẩn mục. Mục con của Tin học, Toán, Công cụ giữ nguyên."),h));const u=QT.el("div"),l=()=>{u.innerHTML="",u.appendChild(tcKeo(t.o_dt,(t=>{const n=QT.el("span","tc-ten"),i=QT.el("input","inp");return i.maxLength=24,i.value=t.chu,i.setAttribute("aria-label","Tên ô chức năng"),i.addEventListener("input",(()=>{t.chu=i.value,tcDoi()})),n.appendChild(i),n.appendChild(tcHop("Hiện",(()=>t.hien),(n=>t.hien=n))),n}),l))};l(),n.appendChild(tcPhan("Ô chức năng trên điện thoại",!1,QT.el("p","hint","Lưới ô vuông ở đầu trang chủ khi mở bằng điện thoại. Đổi tên, kéo đổi thứ tự, bỏ tích để ẩn ô. Máy tính không đổi. Ô Cài app, Bật thông báo, Quản trị vẫn tự ẩn khi không dùng được."),u));const d=QT.el("input");d.type="color",d.value=t.nen||"#dff1e7",d.disabled=!t.nen,d.setAttribute("aria-label","Màu nền trang chủ"),d.addEventListener("input",(()=>{t.nen=d.value,tcDoi()}));const r=tcHop("Dùng nền mặc định (xanh bạc hà có chấm)",(()=>!t.nen),(n=>{t.nen=n?"":d.value,d.disabled=n}));n.appendChild(tcPhan("Màu nền",!1,QT.el("p","hint","Chỉ đổi ở giao diện sáng. Giao diện tối giữ nền tối cho dễ đọc."),tcLuoi(r,d)));const g=t.dau;n.appendChild(tcPhan("Khung chào",!1,tcLuoi(tcO("Nhãn nhỏ phía trên",(()=>g.nhan),(t=>g.nhan=t),{max:80}),tcO("Tiêu đề",(()=>g.tieu_de),(t=>g.tieu_de=t),{max:60}),tcO("Phần tô màu của tiêu đề",(()=>g.nhan_manh),(t=>g.nhan_manh=t),{max:60}),tcO("Nút 1: chữ",(()=>g.nut1.chu),(t=>g.nut1.chu=t),{max:60}),tcO("Nút 1: liên kết",(()=>g.nut1.link),(t=>g.nut1.link=t),{max:300,goiY:"#luyen-tap"}),tcO("Nút 2: chữ",(()=>g.nut2.chu),(t=>g.nut2.chu=t),{max:60}),tcO("Nút 2: liên kết",(()=>g.nut2.link),(t=>g.nut2.link=t),{max:300,goiY:"#bai-giang"})),QT.el("p","hint","Liên kết: #bai-giang, #luyen-tap, #cong-cu, #hoat-dong, #lien-he, thi.html, thi.html?mon=toan, hoặc địa chỉ https://... Để trống chữ của nút thì nút ẩn."))),n.appendChild(tcPhan("4 thẻ dưới khung chào",!1,...t.the.map(((t,n)=>{const i=tcLuoi(tcO("Thẻ "+(n+1)+": nhãn",(()=>t.nhan),(n=>t.nhan=n),{max:30}),tcO("Tiêu đề",(()=>t.tieu_de),(n=>t.tieu_de=n),{max:60}),tcO("Mô tả",(()=>t.mo_ta),(n=>t.mo_ta=n),{max:200,rong:1}),tcO("Liên kết",(()=>t.link),(n=>t.link=n),{max:300}),tcHop("Hiện thẻ này",(()=>t.hien),(n=>t.hien=n)));return i.classList.add("tc-the"),i}))));const s=t.lo_trinh;n.appendChild(tcPhan("Lộ trình",!1,tcLuoi(tcO("Nhãn",(()=>s.nhan),(t=>s.nhan=t),{max:40}),tcO("Tiêu đề",(()=>s.tieu_de),(t=>s.tieu_de=t),{max:100})),tcLuoi(...s.cot.map(((t,n)=>{const i=QT.el("div");return i.append(tcO("Cột "+(n+1)+": tiêu đề",(()=>t.tieu_de),(n=>t.tieu_de=n),{max:40}),tcO("Các dòng (mỗi dòng một ý)",(()=>tcDong(t.dong)),(n=>t.dong=tcTach(n).slice(0,12)),{dai:6,ghi:"Viết **Toán:** để in đậm chữ Toán:"})),i})))));const p=t.ve_thay;n.appendChild(tcPhan("Về thầy",!1,tcO("Tiêu đề",(()=>p.tieu_de),(t=>p.tieu_de=t),{max:80}),tcO("Nội dung",(()=>p.noi_dung),(t=>p.noi_dung=t),{max:1e3,dai:4})));const m=t.chan;n.appendChild(tcPhan("Chân trang",!1,tcLuoi(...m.cot.map(((t,n)=>{const i=QT.el("div");return i.append(tcO("Cột "+(n+1)+": tiêu đề",(()=>t.tieu_de),(n=>t.tieu_de=n),{max:40}),tcO("Liên kết, mỗi dòng: Chữ | liên kết",(()=>t.lien_ket.map((t=>t.chu+" | "+t.link)).join("\n")),(n=>t.lien_ket=tcTach(n).slice(0,8).map((t=>{const n=t.indexOf("|");return n<0?{chu:t,link:""}:{chu:t.slice(0,n).trim(),link:t.slice(n+1).trim()}}))),{dai:5})),i}))),tcLuoi(tcO("Tiêu đề ô mã QR",(()=>m.qr_tieu_de),(t=>m.qr_tieu_de=t),{max:40}),tcO("Dòng dưới mã QR",(()=>m.qr_chu),(t=>m.qr_chu=t),{max:120}),tcO("Tên ở dòng ©",(()=>m.ten),(t=>m.ten=t),{max:60}),tcO("Facebook (https://...)",(()=>m.fb),(t=>m.fb=t),{max:300}),tcO("Zalo (https://...)",(()=>m.zalo),(t=>m.zalo=t),{max:300})),QT.el("p","hint","Điều khoản và Quyền riêng tư dùng #dieu-khoan/dk-dieu-khoan và #dieu-khoan/dk-rieng-tu. Ảnh mã QR giữ nguyên.")));const T=t.xoay;n.appendChild(tcPhan("Nội dung tự đổi theo giờ",!1,tcO("Đổi sau mỗi (giờ)",(()=>String(T.chu_ky_gio)),(t=>T.chu_ky_gio=+t),{so:1,min:1,max:168,ghi:"Từ 1 đến 168 giờ. Mọi máy thấy cùng một bộ trong cùng khung giờ."}),tcO("Câu giới thiệu (mỗi dòng một câu, mỗi khung giờ hiện một câu)",(()=>tcDong(T.gioi_thieu)),(t=>T.gioi_thieu=tcTach(t).slice(0,24)),{dai:6,rong:1}),tcO("Dải chữ chạy (mỗi dòng một tin, các bộ cách nhau một dòng trống)",(()=>T.chu_chay.map(tcDong).join("\n\n")),(t=>T.chu_chay=t.split(/\n\s*\n/).map(tcTach).filter((t=>t.length)).slice(0,24)),{dai:10,rong:1}),tcO("Đoạn code trong khung lệnh (các đoạn cách nhau một dòng ---)",(()=>T.code.join("\n---\n")),(t=>T.code=t.split(/\n-{3,}\n/).map((t=>t.replace(/^\n+|\s+$/g,""))).filter(Boolean).slice(0,24)),{dai:12,rong:1,ghi:"Dòng bắt đầu bằng # là chú thích, dòng >>> là kết quả. Bài Toán Bé Pi vẫn tự đổi như cũ."})))}function tcLoi(t){const n=[],i=(t,i)=>{i&&!TC.link(i)&&n.push(t+": liên kết “"+i+"” chưa đúng")};return i("Nút 1",t.dau.nut1.link),i("Nút 2",t.dau.nut2.link),t.the.forEach(((t,n)=>i("Thẻ "+(n+1),t.link))),t.chan.cot.forEach(((t,c)=>t.lien_ket.forEach((t=>{t.chu||n.push("Chân trang cột "+(c+1)+": thiếu chữ cho "+t.link),i("Chân trang cột "+(c+1),t.link||"(trống)")})))),["fb","zalo"].forEach((i=>{t.chan[i]&&!/^https?:\/\/[^\s"'<>]+$/i.test(t.chan[i])&&n.push(("fb"===i?"Facebook":"Zalo")+": cần bắt đầu bằng https://")})),t.xoay.chu_ky_gio>=1&&t.xoay.chu_ky_gio<=168||n.push("Số giờ đổi nội dung phải từ 1 đến 168."),t.menu.forEach((t=>{t.chu.trim()||n.push("Có mục menu chưa có tên.")})),t.khoi.filter((t=>t.loai)).forEach((t=>{const c=tcTenKhoi(t);"luoi"===t.loai&&(t.the.length||n.push(c+": chưa có thẻ nào."),t.the.forEach(((t,e)=>{i(c+", thẻ "+(e+1),t.link),t.anh&&!TC.https(t.anh)&&n.push(c+", thẻ "+(e+1)+": ảnh cần là địa chỉ https://")}))),"anh"===t.loai&&(TC.https(t.anh)||n.push(c+": chưa có ảnh (tải ảnh lên hoặc dán địa chỉ https://)."),i(c,t.link)),"youtube"!==t.loai||TC.ytId(t.video)||n.push(c+": link YouTube chưa đúng."),"nut"===t.loai&&(t.nut.some((t=>t.chu.trim()))||n.push(c+": chưa có nút nào."),t.nut.forEach(((t,n)=>{t.chu.trim()&&i(c+", nút "+(n+1),t.link||"(trống)")}))),"chu"!==t.loai&&"code"!==t.loai||t.noi_dung.trim()||n.push(c+": chưa có nội dung.")})),n}async function tcRoi(){if(QT.$("#vTC").hidden||!tcDirty)return!0;const t=await QT.dialog("Rời trang soạn trang chủ?","Thầy có thay đổi chưa lưu.",[{t:"Ở lại",v:0,cls:"alt",esc:1},{t:"Bỏ thay đổi",v:1,cls:"danger"},{t:"Lưu rồi đi",v:2}]);return 2===t?(QT.$("#tcLuu").click(),await new Promise((t=>setTimeout(t,900))),!tcDirty):1===t&&(tcDirty=!1,!0)}QT.$("#tcLuu").addEventListener("click",(async()=>{const t=tcLoi(tcCfg);if(t.length){const n=QT.el("ul");return t.slice(0,8).forEach((t=>n.appendChild(QT.el("li","",t)))),QT.dialog("Chưa lưu được",n,[{t:"Sửa lại",v:0,esc:1}])}const n=TC.gop(tcCfg),i=QT.$("#tcLuu"),c=(new Date).toISOString();i.disabled=!0;const{data:e,error:a}=await QT.sb.from("cau_hinh").upsert({k:"trang_chu",v:n,cap_nhat:c}).select("k");if(i.disabled=!1,a)return QT.toast(QT.viErr(a));if(!e?.length)return QT.toast("Chỉ quản trị mới lưu được trang chủ.");await tcGhiCu(tcLuu,tcLuuLuc),tcLuu=n,tcLuuLuc=c,tcCfg=TC.gop(n),tcDirty=!1,tcMo.clear(),veTC();try{window.scrollTo({top:0,behavior:"smooth"})}catch(t){window.scrollTo(0,0)}QT.toast("Đã lưu trang chủ. Em đã thu gọn các khối đang sửa. Học sinh tải lại trang là thấy bản mới."),QT.msg(QT.$("#tcMsg"),"Bản đang dùng lưu lúc "+(new Date).toLocaleString("vi-VN")+".",!0)})),QT.$("#tcXem").addEventListener("click",(()=>{try{localStorage.setItem(TCK,JSON.stringify(tcCfg))}catch(t){return QT.toast("Trình duyệt chặn bộ nhớ, chưa xem trước được.")}window.open("./?xem_truoc=1#trang-chu","tc_xem")})),QT.$("#tcMacDinh").addEventListener("click",(async()=>{if(await QT.dialog("Khôi phục trang chủ mặc định?","Mọi chữ, thứ tự khối, menu, màu nền và nội dung tự đổi thầy đã sửa sẽ về như lúc đầu. Học sinh tải lại trang là thấy.",[{t:"Hủy",v:0,cls:"alt",esc:1},{t:"Khôi phục",v:1,cls:"danger"}])){if(tcLuu){const{error:t}=await QT.sb.from("cau_hinh").delete().eq("k","trang_chu");if(t)return QT.toast(QT.viErr(t));await tcGhiCu(tcLuu,tcLuuLuc)}tcLuu=null,tcLuuLuc=null,tcCfg=TC.gop(null),tcDirty=!1,veTC();try{localStorage.setItem(TCK,JSON.stringify(tcCfg))}catch(t){}QT.toast("Đã khôi phục trang chủ mặc định."),QT.msg(QT.$("#tcMsg"),"Trang chủ đang dùng nội dung mặc định.",!0)}})),QT.$("#tcBo").addEventListener("click",(async()=>{if(!tcDirty)return;await QT.dialog("Bỏ các thay đổi chưa lưu?","Trang chủ quay lại bản đang dùng.",[{t:"Không",v:0,cls:"alt",esc:1},{t:"Bỏ thay đổi",v:1,cls:"danger"}])&&(tcCfg=TC.gop(tcLuu),tcDirty=!1,veTC())})),window.addEventListener("beforeunload",(t=>{!QT.$("#vTC").hidden&&tcDirty&&(t.preventDefault(),t.returnValue="")}));const TC_ICON={chu:"📝",luoi:"🔲",anh:"🖼️",youtube:"▶️",nut:"🔘",code:"💻"};function tcTenKhoi(t){if(!t.loai)return TC_KHOI[t.id]||t.id;const n=(t.tieu_de||"").trim();return"🧩 "+TC.LOAI[t.loai]+(n?": "+n:"")}function tcKhoiMau(t){const n={id:TC.idMoi(),loai:t,hien:!0,tieu_de:"",mau:"",cach:"vua"};return"chu"===t&&Object.assign(n,{tieu_de:"Tiêu đề mới",noi_dung:"Viết nội dung ở đây. Dùng **chữ đậm**, *chữ nghiêng*, [liên kết](thi.html).\n\n- Gạch đầu dòng 1\n- Gạch đầu dòng 2",can:"trai"}),"luoi"===t&&Object.assign(n,{tieu_de:"Mục mới",cot:3,kieu:"mau",the:[1,2,3].map((t=>({nhan:"Nhãn "+t,tieu_de:"Thẻ "+t,mo_ta:"Mô tả ngắn cho thẻ "+t+".",link:"",anh:""})))}),"anh"===t&&Object.assign(n,{anh:"",chu_thich:"",link:"",rong:100,can:"giua"}),"youtube"===t&&Object.assign(n,{tieu_de:"Video bài học",video:"",chu_thich:""}),"nut"===t&&Object.assign(n,{nut:[{chu:"Vào thi trắc nghiệm",link:"thi.html",kieu:"cam"},{chu:"Xem bài giảng",link:"#bai-giang",kieu:"vien"}],can:"giua"}),"code"===t&&Object.assign(n,{tieu_de:"Thử đoạn code",ngon_ngu:"Python",noi_dung:'# Chào các em\nprint("Xin chào")\n>>> Xin chào\n>>>'}),n}function tcSoRieng(){return tcCfg.khoi.filter((t=>t.loai)).length}function tcThemKhoi(t){if(tcSoRieng()>=TC.MAX_KHOI)return QT.toast("Tối đa "+TC.MAX_KHOI+" khối tự thêm.");const n=tcKhoiMau(t);tcCfg.khoi.push(n),tcMo.add(n.id),tcDoi(),veTC(),tcCuon(n.id),QT.toast("Đã thêm khối ở cuối trang. Kéo ⠿ hoặc bấm ↑ để đưa lên.")}function tcNhanBan(t){if(tcSoRieng()>=TC.MAX_KHOI)return QT.toast("Tối đa "+TC.MAX_KHOI+" khối tự thêm.");const n=tcCfg.khoi.findIndex((n=>n.id===t));if(n<0)return;const i=TC.sao(tcCfg.khoi[n]);i.id=TC.idMoi(),i.tieu_de&&(i.tieu_de=(i.tieu_de+" (bản sao)").slice(0,120)),tcCfg.khoi.splice(n+1,0,i),tcMo.add(i.id),tcDoi(),veTC(),tcCuon(i.id),QT.toast("Đã nhân bản, bản sao nằm ngay dưới.")}async function tcXoaKhoi(t){const n=tcCfg.khoi.find((n=>n.id===t));if(!n)return;await QT.dialog("Xóa khối này?",tcTenKhoi(n)+"\nKhối mất khỏi trang chủ khi thầy bấm Lưu. Lỡ tay thì bấm Bỏ thay đổi, hoặc dùng lại một bản lưu trước.",[{t:"Hủy",v:0,cls:"alt",esc:1},{t:"Xóa khối",v:1,cls:"danger"}])&&(tcCfg.khoi=tcCfg.khoi.filter((n=>n.id!==t)),tcMo.delete(t),tcDoi(),veTC())}function tcMoKhoi(t){tcMo.add(t);const n=document.querySelector('#tcRieng details[data-k="'+t+'"]');n&&(n.open=!0),tcCuon(t)}function tcCuon(t){setTimeout((()=>{const n=document.querySelector('#tcRieng details[data-k="'+t+'"]');if(n){n.scrollIntoView({behavior:"smooth",block:"start"});const t=n.querySelector("input,textarea,select");t&&t.focus({preventScroll:!0})}}),60)}function tcChon(t,n,i,c){const e=QT.el("label","tc-o"),a=QT.el("select","inp");return e.append(QT.el("span","",t),a),n.forEach((([t,n])=>{const i=QT.el("option","",n);i.value=String(t),a.appendChild(i)})),a.value=String(i()),a.addEventListener("change",(()=>{c(a.value),tcDoi()})),e}function tcMau(t){const n=QT.el("div","tc-o"),i=QT.el("div","row"),c=QT.el("input");return c.type="color",c.value=t.mau||"#fff3c4",c.disabled=!t.mau,c.setAttribute("aria-label","Màu nền khối"),c.addEventListener("input",(()=>{t.mau=c.value,tcDoi()})),i.append(tcHop("Không tô nền",(()=>!t.mau),(n=>{t.mau=n?"":c.value,c.disabled=n})),c),n.append(QT.el("span","","Màu nền khối"),i,QT.el("small","hint","Màu chữ tự chọn trắng hoặc đen cho dễ đọc.")),n}async function tcTaiAnh(t){const n=await QT.nenHinh(t),i="trang-chu/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+n.ext,c=await QT.sb.storage.from(QT.BUCKET).upload(i,n.blob,{contentType:n.blob.type||"image/"+n.ext,upsert:!1});if(c.error)throw c.error;return QT.sb.storage.from(QT.BUCKET).getPublicUrl(i).data.publicUrl}function tcAnhO(t,n,i,c){const e=QT.el("div","tc-o rong"),a=QT.el("div","row tc-anh-o"),h=QT.el("input","inp");h.placeholder="https://... hoặc bấm Tải ảnh lên",h.value=n(),h.maxLength=500,h.addEventListener("input",(()=>{i(h.value.trim()),tcDoi()}));const o=QT.el("label","btn alt sm","📤 Tải ảnh lên"),u=QT.el("input");if(u.type="file",u.accept="image/*",u.hidden=!0,o.appendChild(u),u.addEventListener("change",(async()=>{const t=u.files[0];if(u.value="",t){QT.toast("Đang nén và tải ảnh lên...");try{const n=await tcTaiAnh(t);i(n),h.value=n,tcDoi(),QT.toast("Đã tải ảnh lên."),c&&c()}catch(t){QT.dialog("Chưa tải được ảnh",QT.viErr(t),[{t:"Đã hiểu",v:1}])}}})),a.append(h,o),e.append(QT.el("span","",t),a),n()&&TC.https(n())){const t=QT.el("img","tc-anh-xem");t.src=n(),t.alt="",e.appendChild(t)}return e}function tcSuaKhoi(t,n){const i=[["trai","Trái"],["giua","Giữa"],["phai","Phải"]],c=tcLuoi(tcO("Tiêu đề khối (để trống thì không hiện)",(()=>t.tieu_de),(n=>t.tieu_de=n),{max:120}),tcChon("Khoảng cách phía trên",[["nho","Nhỏ"],["vua","Vừa"],["lon","Lớn"]],(()=>t.cach),(n=>t.cach=n)),tcMau(t)),e=QT.el("div");if(e.appendChild(c),"chu"===t.loai&&e.append(tcO("Nội dung",(()=>t.noi_dung),(n=>t.noi_dung=n),{dai:8,rong:1,max:4e3,ghi:"**đậm**, *nghiêng*, [chữ](liên kết). Dòng bắt đầu bằng “- ” là gạch đầu dòng. Dòng trống để tách đoạn."}),tcLuoi(tcChon("Căn chữ",i,(()=>t.can),(n=>t.can=n)))),"code"===t.loai&&e.append(tcLuoi(tcO("Tên ngôn ngữ (hiện ở góc khung)",(()=>t.ngon_ngu),(n=>t.ngon_ngu=n),{max:20})),tcO("Đoạn code",(()=>t.noi_dung),(n=>t.noi_dung=n),{dai:10,rong:1,max:4e3,ghi:"Dòng bắt đầu bằng # là chú thích, dòng >>> là kết quả chạy."})),"youtube"===t.loai){const n=tcO("Link video YouTube",(()=>t.video),(n=>t.video=n),{max:300,goiY:"https://www.youtube.com/watch?v=...",ghi:"Dán link xem video, link youtu.be hoặc link Shorts đều được."});e.append(n,tcO("Chú thích dưới video",(()=>t.chu_thich),(n=>t.chu_thich=n),{max:200}))}return"anh"===t.loai&&e.append(tcAnhO("Ảnh",(()=>t.anh),(n=>t.anh=n),n),tcLuoi(tcO("Chú thích dưới ảnh",(()=>t.chu_thich),(n=>t.chu_thich=n),{max:200}),tcO("Bấm vào ảnh thì mở (để trống nếu không cần)",(()=>t.link),(n=>t.link=n),{max:300}),tcChon("Độ rộng ảnh",[[100,"Hết bề ngang"],[75,"3/4"],[50,"Một nửa"],[33,"1/3"]],(()=>t.rong),(n=>t.rong=+n)),tcChon("Vị trí",i,(()=>t.can),(n=>t.can=n)))),"nut"===t.loai&&(e.appendChild(tcLuoi(tcChon("Căn hàng nút",i,(()=>t.can),(n=>t.can=n)))),t.nut.forEach(((i,c)=>{const a=tcLuoi(tcO("Nút "+(c+1)+": chữ",(()=>i.chu),(t=>i.chu=t),{max:60}),tcO("Liên kết",(()=>i.link),(t=>i.link=t),{max:300,goiY:"thi.html"}),tcChon("Kiểu nút",[["cam","Cam nổi bật"],["xanh","Xanh"],["vien","Chỉ viền"]],(()=>i.kieu),(t=>i.kieu=t)));a.classList.add("tc-the"),a.appendChild(QT.btn("🗑 Bỏ nút này","btn danger sm",(()=>{t.nut.splice(c,1),tcDoi(),n()}))),e.appendChild(a)})),t.nut.length<4&&e.appendChild(QT.btn("+ Thêm nút","btn alt sm",(()=>{t.nut.push({chu:"Nút mới",link:"#trang-chu",kieu:"xanh"}),tcDoi(),n()})))),"luoi"===t.loai&&(e.appendChild(tcLuoi(tcChon("Số cột (máy tính)",[[2,"2 cột"],[3,"3 cột"],[4,"4 cột"]],(()=>t.cot),(n=>t.cot=+n)),tcChon("Kiểu thẻ",[["mau","Thẻ màu (vàng, xanh, cam, lam)"],["trang","Thẻ trắng"]],(()=>t.kieu),(n=>t.kieu=n)))),e.appendChild(QT.el("p","hint","iPad tự về 2 cột, điện thoại 1 cột.")),t.the.forEach(((i,c)=>{const a=tcLuoi(tcO("Thẻ "+(c+1)+": nhãn",(()=>i.nhan),(t=>i.nhan=t),{max:30}),tcO("Tiêu đề",(()=>i.tieu_de),(t=>i.tieu_de=t),{max:80}),tcO("Mô tả",(()=>i.mo_ta),(t=>i.mo_ta=t),{max:300,rong:1,dai:2}),tcO("Liên kết (để trống nếu không cần)",(()=>i.link),(t=>i.link=t),{max:300}),tcAnhO("Ảnh trên thẻ (không bắt buộc)",(()=>i.anh),(t=>i.anh=t),n));a.classList.add("tc-the");const h=QT.el("div","row"),o=QT.btn("↑","btn alt sm",(()=>{[t.the[c-1],t.the[c]]=[t.the[c],t.the[c-1]],tcDoi(),n()}),"Đưa thẻ lên");o.disabled=!c;const u=QT.btn("↓","btn alt sm",(()=>{[t.the[c+1],t.the[c]]=[t.the[c],t.the[c+1]],tcDoi(),n()}),"Đưa thẻ xuống");u.disabled=c===t.the.length-1,h.append(o,u,QT.btn("⧉ Nhân bản thẻ","btn alt sm",(()=>{if(t.the.length>=12)return QT.toast("Tối đa 12 thẻ.");t.the.splice(c+1,0,TC.sao(i)),tcDoi(),n()})),QT.btn("🗑 Xóa thẻ","btn danger sm",(()=>{t.the.splice(c,1),tcDoi(),n()}))),a.appendChild(h),e.appendChild(a)})),t.the.length<12&&e.appendChild(QT.btn("+ Thêm thẻ","btn alt sm",(()=>{t.the.push({nhan:"",tieu_de:"Thẻ mới",mo_ta:"",link:"",anh:""}),tcDoi(),n()})))),e}function tcVeRieng(){const t=QT.$("#tcRieng");t&&(t.innerHTML="",tcCfg.khoi.filter((t=>t.loai)).forEach((n=>{const i=tcPhan(TC_ICON[n.loai]+" "+tcTenKhoi(n).replace(/^🧩 /,""),n.id);i.classList.add("tc-rieng");const c=()=>{[...i.children].forEach((t=>{"SUMMARY"!==t.tagName&&t.remove()}));const t=QT.el("div","row tc-knut2");t.append(QT.btn("⧉ Nhân bản","btn alt sm",(()=>tcNhanBan(n.id))),QT.btn("🗑 Xóa khối","btn danger sm",(()=>tcXoaKhoi(n.id)))),i.append(tcSuaKhoi(n,c),t)};c(),t.appendChild(i)})))}async function tcGhiCu(t,n){if(!t)return;const i=[{luc:n||(new Date).toISOString(),v:t},...tcCu].slice(0,5),{error:c}=await QT.sb.from("cau_hinh").upsert({k:"trang_chu_cu",v:i,cap_nhat:(new Date).toISOString()});c?QT.toast("Đã lưu trang chủ, nhưng chưa ghi được bản cũ: "+QT.viErr(c)):tcCu=i}function tcBanCu(){const t=QT.el("div");if(tcCu.length){t.appendChild(QT.el("p","hint","“Dùng lại” chỉ nạp bản cũ vào khung soạn. Thầy xem lại rồi bấm Lưu thì học sinh mới thấy."));const n=QT.el("ul","tc-keo");tcCu.forEach(((t,i)=>{const c=QT.el("li"),e=QT.el("span","tc-ten");e.append(QT.el("b","","Bản "+(i+1)),QT.el("span","hint","lưu lúc "+new Date(t.luc).toLocaleString("vi-VN"))),c.append(e,QT.btn("👁 Xem trước","btn alt sm",(()=>{try{localStorage.setItem(TCK,JSON.stringify(TC.gop(t.v)))}catch(t){}window.open("./?xem_truoc=1#trang-chu","tc_xem")})),QT.btn("↩ Dùng lại","btn sm",(async()=>{if(tcDirty){if(!await QT.dialog("Thay khung soạn bằng bản cũ?","Các thay đổi chưa lưu sẽ mất.",[{t:"Hủy",v:0,cls:"alt",esc:1},{t:"Dùng bản cũ",v:1}]))return}tcCfg=TC.gop(t.v),tcDoi(),veTC(),QT.toast("Đã nạp bản "+(i+1)+". Bấm Lưu để áp dụng.")}))),n.appendChild(c)})),t.appendChild(n)}else t.appendChild(QT.el("p","hint","Chưa có bản cũ. Mỗi lần thầy bấm Lưu, bản đang dùng trước đó được giữ lại ở đây (tối đa 5 bản)."));return tcPhan("🕘 Các bản lưu trước ("+tcCu.length+"/5)","ban-cu",t)}try{window.TROLY&&"function"==typeof window.TROLY.them&&window.TROLY.them([{t:"Sửa ô chức năng trên điện thoại",go:"tc",k:"o chuc nang dien thoai luoi bieu tuong man hinh dien thoai an o doi ten o sap xep o thu tu o app tren dien thoai",b:"Sửa trang chủ > mục “Ô chức năng trên điện thoại”: đổi tên ô, kéo ⠿ hoặc bấm ↑ ↓ để đổi thứ tự, bỏ tích “Hiện” để ẩn ô, rồi bấm Lưu. Chỉ đổi lưới ô vuông khi mở trang bằng điện thoại, máy tính giữ nguyên."},{t:"Thêm bài giảng hoặc trò chơi lên trang chủ",go:"",k:"them bai giang them tro choi dang bai len trang chu canva google drive youtube wordwall blooket lien ket bai hoc xoa bai giang",b:"1. Đăng nhập trang chủ bằng tài khoản giáo viên.\n2. Vào mục Bài giảng (menu Tin học hoặc Toán).\n3. Ở khung “Thêm bài giảng hoặc trò chơi” (chỉ thầy thấy): nhập tiêu đề, mô tả, loại, lớp, liên kết (Canva, Drive, YouTube, Wordwall, Blooket…).\n4. Bấm “Thêm vào trang”.\nMỗi bài có nút “Xóa” chỉ thầy thấy. Dữ liệu lưu ở bảng bai_hoc."},{t:"Luyện tập, công cụ, hoạt động, liên hệ ở trang chủ",go:"",k:"luyen tap trang chu bo cau hoi 5 cau cong cu doi he dem nhi phan thap luc phan pomodoro hoat dong cong dan so cuoc thi ai mos minecraft lien he hoi thay tin nhan",b:"• Luyện tập: các bộ 5 câu từ Biết đến Vận dụng, có điểm và lời giải, không cần đăng nhập.\n• Công cụ: Đổi hệ đếm (nhị phân, thập phân, thập lục phân) và Đồng hồ Pomodoro (học 25 phút, nghỉ 5 phút).\n• Hoạt động: Hành trình Công dân Số, Ôn luyện cuộc thi AI, Chứng chỉ MOS, CLB Lập trình Minecraft.\n• Liên hệ “Hỏi thầy”: học sinh soạn tin, bấm sao chép rồi tự gửi thầy qua email hoặc Zalo; trang không tự gửi thư."},{t:"Game Hành trình làm muối 3D",go:"",k:"game tro choi lam muoi hanh trinh lam muoi 3d lien hoan phim khoa hoc choi game xoa game du lieu game",b:"Game ở thư mục tro-choi/lam-muoi/ của trang web, ghi kết quả vào một dự án Supabase riêng (không chung với đề thi). Khi học sinh chơi xong, thầy nhắn để xóa game và dữ liệu của game."}])}catch(t){}
+/* Soạn trang chủ.
+   Module quản trị "trang-chu-qt" (tách từ quan-tri.html, đợt B 21/12/2026; mã gốc qt_tc.js).
+   Lỗi trong tệp này chỉ làm hỏng phần này; các tab khác vẫn chạy. */
+const QT = (window.HCTP = window.HCTP || {}).qt || (window.HCTP.qt = {});
+Object.defineProperties(QT, {
+  openTC: { get: () => openTC, configurable: true, enumerable: true },
+  tcDirty: { get: () => tcDirty, set: (v) => { tcDirty = v; }, configurable: true, enumerable: true },
+  tcRoi: { get: () => tcRoi, configurable: true, enumerable: true },
+});
+
+/* ---------- việc 13: soạn trang chủ (chỉ quản trị) ---------- */
+let tcCfg = null, tcLuu = null, tcLuuLuc = null, tcCu = [], tcDirty = false, tcHenXem = null;
+const tcMo = new Set(["bo-cuc"]);
+const TCK = "hctp-tc-xem";
+const TC_KHOI = { chay: "Dải chữ chạy", hero: "Khung chào (tiêu đề, nút, khung lệnh)", the: "4 thẻ Bài giảng, Luyện tập, Công cụ, Hoạt động", "lo-trinh": "Lộ trình theo lớp",
+  "tro-choi": "Vừa học vừa chơi (trò chơi)", "cach-hoc": "Cách học và bài Toán Bé Pi", "ve-thay": "Về thầy Phong" };
+async function openTC() {
+  QT.show("vTC"); QT.setNav("tc"); QT.msg(QT.$("#tcMsg"), "Đang tải...", true);
+  const { data, error } = await QT.sb.from("cau_hinh").select("v, cap_nhat").eq("k", "trang_chu").maybeSingle();
+  if (error) return QT.msg(QT.$("#tcMsg"), QT.viErr(error));
+  tcLuu = data?.v || null; tcLuuLuc = data?.cap_nhat || null; tcCfg = TC.gop(tcLuu); tcDirty = false;
+  const cu = await QT.sb.from("cau_hinh").select("v").eq("k", "trang_chu_cu").maybeSingle();
+  tcCu = Array.isArray(cu.data?.v) ? cu.data.v.filter((x) => x && x.v && x.luc).slice(0, 5) : [];
+  veTC();
+  if (typeof QT.bhGan === "function") QT.bhGan().catch(() => {});
+  QT.msg(QT.$("#tcMsg"), data ? "Bản đang dùng lưu lúc " + new Date(data.cap_nhat).toLocaleString("vi-VN") + "." : "Trang chủ đang dùng nội dung mặc định.", true);
+}
+function tcDoi() {
+  tcDirty = true; QT.$("#tcTrang").textContent = "Có thay đổi chưa lưu"; QT.$("#tcTrang").className = "pill o";
+  clearTimeout(tcHenXem); tcHenXem = setTimeout(() => { try { localStorage.setItem(TCK, JSON.stringify(tcCfg)); } catch (e) {} }, 300);
+}
+function tcO(label, get, set, o = {}) {
+  const f = QT.el("label", "tc-o" + (o.rong ? " rong" : "")), s = QT.el("span", "", label), i = QT.el(o.dai ? "textarea" : "input", "inp");
+  if (o.so) { i.type = "number"; i.min = o.min; i.max = o.max; } if (o.max && !o.so) i.maxLength = o.max; if (o.goiY) i.placeholder = o.goiY; if (o.dai) i.rows = o.dai;
+  i.value = get(); i.addEventListener("input", () => { set(i.value); tcDoi(); }); f.append(s, i);
+  if (o.ghi) f.appendChild(QT.el("small", "hint", o.ghi)); return f;
+}
+function tcHop(label, get, set) { const l = QT.el("label", "chk tc-chk"), c = QT.el("input"); c.type = "checkbox"; c.checked = get(); c.addEventListener("change", () => { set(c.checked); tcDoi(); }); l.append(c, document.createTextNode(" " + label)); return l; }
+function tcPhan(tieu, mo, ...con) {
+  const d = QT.el("details", "card tc-phan"), key = typeof mo === "string" ? mo : "";
+  d.open = key ? tcMo.has(key) : !!mo; if (key) { d.dataset.k = key; d.addEventListener("toggle", () => { d.open ? tcMo.add(key) : tcMo.delete(key); }); }
+  d.appendChild(QT.el("summary", "", tieu)); con.forEach((c) => c && d.appendChild(c)); return d;
+}
+function tcLuoi(...con) { const g = QT.el("div", "tc-luoi"); con.forEach((c) => g.appendChild(c)); return g; }
+/* danh sách kéo thả, kèm nút ↑ ↓ cho điện thoại và bàn phím */
+function tcKeo(ds, dong, lai) {
+  const ul = QT.el("ul", "tc-keo"); let tu = -1;
+  ds.forEach((x, i) => {
+    const li = QT.el("li"); li.draggable = true; li.dataset.i = i;
+    const cam = QT.el("span", "tc-cam", "⠿"); cam.title = "Kéo để đổi thứ tự"; cam.setAttribute("aria-hidden", "true");
+    const len = QT.btn("↑", "btn alt sm", () => doi(i, i - 1), "Đưa lên"), xuong = QT.btn("↓", "btn alt sm", () => doi(i, i + 1), "Đưa xuống");
+    len.disabled = i === 0; xuong.disabled = i === ds.length - 1;
+    li.append(cam, dong(x, i), len, xuong);
+    li.addEventListener("dragstart", (e) => { tu = i; li.classList.add("dang"); e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", String(i)); } catch (x) {} });
+    li.addEventListener("dragend", () => li.classList.remove("dang"));
+    li.addEventListener("dragover", (e) => { e.preventDefault(); li.classList.add("toi"); });
+    li.addEventListener("dragleave", () => li.classList.remove("toi"));
+    li.addEventListener("drop", (e) => { e.preventDefault(); li.classList.remove("toi"); if (tu >= 0) doi(tu, i); });
+    ul.appendChild(li);
+  });
+  function doi(a, b) { if (b < 0 || b >= ds.length || a === b) return; const [x] = ds.splice(a, 1); ds.splice(b, 0, x); tcDoi(); lai(); }
+  return ul;
+}
+const tcDong = (a) => a.join("\n"), tcTach = (t) => t.split("\n").map((x) => x.trim()).filter(Boolean);
+function veTC() {
+  const C = tcCfg, w = QT.$("#tcWrap"); w.innerHTML = "";
+  QT.$("#tcTrang").textContent = tcDirty ? "Có thay đổi chưa lưu" : "Đã lưu"; QT.$("#tcTrang").className = tcDirty ? "pill o" : "pill";
+  // khối
+  const hopKhoi = QT.el("div"); const veKhoi = () => { hopKhoi.innerHTML = ""; hopKhoi.appendChild(tcKeo(C.khoi, (k) => {
+    const s = QT.el("span", "tc-ten"); s.append(tcHop(tcTenKhoi(k), () => k.hien, (v) => (k.hien = v)));
+    if (k.loai) { const g = QT.el("span", "tc-knut");
+      g.append(QT.btn("✏️ Sửa", "btn alt sm", () => tcMoKhoi(k.id), "Sửa khối này"), QT.btn("⧉", "btn alt sm", () => tcNhanBan(k.id), "Nhân bản khối này"), QT.btn("🗑", "btn danger sm", () => tcXoaKhoi(k.id), "Xóa khối này"));
+      s.appendChild(g); }
+    return s; }, () => { veKhoi(); tcVeRieng(); })); };
+  veKhoi();
+  const them = QT.el("div", "row tc-them"); them.appendChild(QT.el("b", "", "➕ Thêm khối:"));
+  Object.keys(TC.LOAI).forEach((l) => them.appendChild(QT.btn(TC_ICON[l] + " " + TC.LOAI[l], "btn alt sm", () => tcThemKhoi(l))));
+  w.appendChild(tcPhan("Bố cục: thứ tự, ẩn hiện, thêm khối", "bo-cuc", QT.el("p", "hint", "Kéo ⠿ hoặc bấm ↑ ↓ để đổi thứ tự. Bỏ tích để ẩn khối. Khối có sẵn chỉ ẩn được; khối thầy tự thêm (🧩) thì sửa, nhân bản, xóa được."), hopKhoi, them));
+  const hopRieng = QT.el("div"); hopRieng.id = "tcRieng"; w.appendChild(hopRieng); tcVeRieng();
+  w.appendChild(tcBanCu());
+  // menu
+  const hopMenu = QT.el("div"); const veMenu = () => { hopMenu.innerHTML = ""; hopMenu.appendChild(tcKeo(C.menu, (m) => {
+    const s = QT.el("span", "tc-ten"), i = QT.el("input", "inp"); i.maxLength = 30; i.value = m.chu; i.setAttribute("aria-label", "Tên mục menu");
+    i.addEventListener("input", () => { m.chu = i.value; tcDoi(); }); s.appendChild(i);
+    if (m.id !== "trang-chu") s.appendChild(tcHop("Hiện", () => m.hien, (v) => (m.hien = v))); else s.appendChild(QT.el("small", "hint", "luôn hiện"));
+    return s; }, veMenu)); };
+  veMenu();
+  w.appendChild(tcPhan("Menu trên cùng", false, QT.el("p", "hint", "Đổi tên, đổi thứ tự, ẩn mục. Mục con của Tin học, Toán, Công cụ giữ nguyên."), hopMenu));
+  // Đợt M (thầy Phong 23/12 "tất cả các tính năng đều có đáp ứng thêm xóa sửa"): ô chức năng trên điện thoại
+  const hopDt = QT.el("div"); const veDt = () => { hopDt.innerHTML = ""; hopDt.appendChild(tcKeo(C.o_dt, (m) => {
+    const s = QT.el("span", "tc-ten"), i = QT.el("input", "inp"); i.maxLength = 24; i.value = m.chu; i.setAttribute("aria-label", "Tên ô chức năng");
+    i.addEventListener("input", () => { m.chu = i.value; tcDoi(); }); s.appendChild(i);
+    s.appendChild(tcHop("Hiện", () => m.hien, (v) => (m.hien = v)));
+    return s; }, veDt)); };
+  veDt();
+  w.appendChild(tcPhan("Ô chức năng trên điện thoại", false, QT.el("p", "hint", "Lưới ô vuông ở đầu trang chủ khi mở bằng điện thoại. Đổi tên, kéo đổi thứ tự, bỏ tích để ẩn ô. Máy tính không đổi. Ô Cài app, Bật thông báo, Quản trị vẫn tự ẩn khi không dùng được."), hopDt));
+  // Đợt Q 24/12: bộ luyện tập mẫu 5 câu (Biết → Hiểu → Vận dụng) ở mục Luyện tập, mặc định tắt
+  w.appendChild(tcPhan("Bộ luyện tập mẫu", false, QT.el("p", "hint", "Các bộ 5 câu có sẵn (Internet và mạng máy tính, Công dân số, Python cơ bản, Toán 10, 11, 12) ở mục Luyện tập trang chủ. Mặc định đang tắt; tích để hiện lại. Đề luyện tập thầy cô soạn không bị ảnh hưởng."), tcHop("Hiện các bộ luyện tập mẫu", () => !!C.bo_mau, (v) => (C.bo_mau = v))));
+  // màu nền
+  const mau = QT.el("input"); mau.type = "color"; mau.value = C.nen || "#dff1e7"; mau.disabled = !C.nen; mau.setAttribute("aria-label", "Màu nền trang chủ");
+  mau.addEventListener("input", () => { C.nen = mau.value; tcDoi(); });
+  const md = tcHop("Dùng nền mặc định (xanh bạc hà có chấm)", () => !C.nen, (v) => { C.nen = v ? "" : mau.value; mau.disabled = v; });
+  w.appendChild(tcPhan("Màu nền", false, QT.el("p", "hint", "Chỉ đổi ở giao diện sáng. Giao diện tối giữ nền tối cho dễ đọc."), tcLuoi(md, mau)));
+  // khung chào
+  const d = C.dau;
+  w.appendChild(tcPhan("Khung chào", false, tcLuoi(
+    tcO("Nhãn nhỏ phía trên", () => d.nhan, (v) => (d.nhan = v), { max: 80 }),
+    tcO("Tiêu đề", () => d.tieu_de, (v) => (d.tieu_de = v), { max: 60 }),
+    tcO("Phần tô màu của tiêu đề", () => d.nhan_manh, (v) => (d.nhan_manh = v), { max: 60 }),
+    tcO("Nút 1: chữ", () => d.nut1.chu, (v) => (d.nut1.chu = v), { max: 60 }), tcO("Nút 1: liên kết", () => d.nut1.link, (v) => (d.nut1.link = v), { max: 300, goiY: "#luyen-tap" }),
+    tcO("Nút 2: chữ", () => d.nut2.chu, (v) => (d.nut2.chu = v), { max: 60 }), tcO("Nút 2: liên kết", () => d.nut2.link, (v) => (d.nut2.link = v), { max: 300, goiY: "#bai-giang" })),
+    QT.el("p", "hint", "Liên kết: #bai-giang, #luyen-tap, #cong-cu, #hoat-dong, #lien-he, thi.html, thi.html?mon=toan, hoặc địa chỉ https://... Để trống chữ của nút thì nút ẩn.")));
+  // thẻ
+  w.appendChild(tcPhan("4 thẻ dưới khung chào", false, ...C.the.map((t, i) => { const g = tcLuoi(
+    tcO("Thẻ " + (i + 1) + ": nhãn", () => t.nhan, (v) => (t.nhan = v), { max: 30 }), tcO("Tiêu đề", () => t.tieu_de, (v) => (t.tieu_de = v), { max: 60 }),
+    tcO("Mô tả", () => t.mo_ta, (v) => (t.mo_ta = v), { max: 200, rong: 1 }), tcO("Liên kết", () => t.link, (v) => (t.link = v), { max: 300 }), tcHop("Hiện thẻ này", () => t.hien, (v) => (t.hien = v))); g.classList.add("tc-the"); return g; })));
+  // lộ trình
+  const L = C.lo_trinh;
+  w.appendChild(tcPhan("Lộ trình", false, tcLuoi(tcO("Nhãn", () => L.nhan, (v) => (L.nhan = v), { max: 40 }), tcO("Tiêu đề", () => L.tieu_de, (v) => (L.tieu_de = v), { max: 100 })),
+    tcLuoi(...L.cot.map((k, i) => { const b = QT.el("div"); b.append(tcO("Cột " + (i + 1) + ": tiêu đề", () => k.tieu_de, (v) => (k.tieu_de = v), { max: 40 }),
+      tcO("Các dòng (mỗi dòng một ý)", () => tcDong(k.dong), (v) => (k.dong = tcTach(v).slice(0, 12)), { dai: 6, ghi: "Viết **Toán:** để in đậm chữ Toán:" })); return b; }))));
+  // về thầy
+  const V = C.ve_thay;
+  w.appendChild(tcPhan("Về thầy", false, tcO("Tiêu đề", () => V.tieu_de, (v) => (V.tieu_de = v), { max: 80 }), tcO("Nội dung", () => V.noi_dung, (v) => (V.noi_dung = v), { max: 1000, dai: 4 })));
+  // chân trang
+  const F = C.chan;
+  w.appendChild(tcPhan("Chân trang", false,
+    tcLuoi(...F.cot.map((k, i) => { const b = QT.el("div"); b.append(tcO("Cột " + (i + 1) + ": tiêu đề", () => k.tieu_de, (v) => (k.tieu_de = v), { max: 40 }),
+      tcO("Liên kết, mỗi dòng: Chữ | liên kết", () => k.lien_ket.map((x) => x.chu + " | " + x.link).join("\n"), (v) => (k.lien_ket = tcTach(v).slice(0, 8).map((x) => { const j = x.indexOf("|"); return j < 0 ? { chu: x, link: "" } : { chu: x.slice(0, j).trim(), link: x.slice(j + 1).trim() }; })), { dai: 5 })); return b; })),
+    tcLuoi(tcO("Tiêu đề ô mã QR", () => F.qr_tieu_de, (v) => (F.qr_tieu_de = v), { max: 40 }), tcO("Dòng dưới mã QR", () => F.qr_chu, (v) => (F.qr_chu = v), { max: 120 }),
+      tcO("Tên ở dòng ©", () => F.ten, (v) => (F.ten = v), { max: 60 }), tcO("Facebook (https://...)", () => F.fb, (v) => (F.fb = v), { max: 300 }), tcO("Zalo (https://...)", () => F.zalo, (v) => (F.zalo = v), { max: 300 })),
+    QT.el("p", "hint", "Điều khoản và Quyền riêng tư dùng #dieu-khoan/dk-dieu-khoan và #dieu-khoan/dk-rieng-tu. Ảnh mã QR giữ nguyên.")));
+  // nội dung tự đổi
+  const X = C.xoay;
+  w.appendChild(tcPhan("Nội dung tự đổi theo giờ", false,
+    tcO("Đổi sau mỗi (giờ)", () => String(X.chu_ky_gio), (v) => (X.chu_ky_gio = +v), { so: 1, min: 1, max: 168, ghi: "Từ 1 đến 168 giờ. Mọi máy thấy cùng một bộ trong cùng khung giờ." }),
+    tcO("Câu giới thiệu (mỗi dòng một câu, mỗi khung giờ hiện một câu)", () => tcDong(X.gioi_thieu), (v) => (X.gioi_thieu = tcTach(v).slice(0, 24)), { dai: 6, rong: 1 }),
+    tcO("Dải chữ chạy (mỗi dòng một tin, các bộ cách nhau một dòng trống)", () => X.chu_chay.map(tcDong).join("\n\n"), (v) => (X.chu_chay = v.split(/\n\s*\n/).map(tcTach).filter((b) => b.length).slice(0, 24)), { dai: 10, rong: 1 }),
+    tcO("Đoạn code trong khung lệnh (các đoạn cách nhau một dòng ---)", () => X.code.join("\n---\n"), (v) => (X.code = v.split(/\n-{3,}\n/).map((x) => x.replace(/^\n+|\s+$/g, "")).filter(Boolean).slice(0, 24)), { dai: 12, rong: 1, ghi: "Dòng bắt đầu bằng # là chú thích, dòng >>> là kết quả. Bài Toán Bé Pi vẫn tự đổi như cũ." })));
+}
+function tcLoi(C) {
+  const loi = [], lk = (t, h) => { if (h && !TC.link(h)) loi.push(t + ": liên kết “" + h + "” chưa đúng"); };
+  lk("Nút 1", C.dau.nut1.link); lk("Nút 2", C.dau.nut2.link); C.the.forEach((t, i) => lk("Thẻ " + (i + 1), t.link));
+  C.chan.cot.forEach((k, i) => k.lien_ket.forEach((x) => { if (!x.chu) loi.push("Chân trang cột " + (i + 1) + ": thiếu chữ cho " + x.link); lk("Chân trang cột " + (i + 1), x.link || "(trống)"); }));
+  ["fb", "zalo"].forEach((k) => { if (C.chan[k] && !/^https?:\/\/[^\s"'<>]+$/i.test(C.chan[k])) loi.push((k === "fb" ? "Facebook" : "Zalo") + ": cần bắt đầu bằng https://"); });
+  if (!(C.xoay.chu_ky_gio >= 1 && C.xoay.chu_ky_gio <= 168)) loi.push("Số giờ đổi nội dung phải từ 1 đến 168.");
+  C.menu.forEach((m) => { if (!m.chu.trim()) loi.push("Có mục menu chưa có tên."); });
+  C.khoi.filter((k) => k.loai).forEach((k) => {
+    const t = tcTenKhoi(k);
+    if (k.loai === "luoi") { if (!k.the.length) loi.push(t + ": chưa có thẻ nào."); k.the.forEach((x, i) => { lk(t + ", thẻ " + (i + 1), x.link); if (x.anh && !TC.https(x.anh)) loi.push(t + ", thẻ " + (i + 1) + ": ảnh cần là địa chỉ https://"); }); }
+    if (k.loai === "anh") { if (!TC.https(k.anh)) loi.push(t + ": chưa có ảnh (tải ảnh lên hoặc dán địa chỉ https://)."); lk(t, k.link); }
+    if (k.loai === "youtube" && !TC.ytId(k.video)) loi.push(t + ": link YouTube chưa đúng.");
+    if (k.loai === "nut") { if (!k.nut.some((n) => n.chu.trim())) loi.push(t + ": chưa có nút nào."); k.nut.forEach((n, i) => { if (n.chu.trim()) lk(t + ", nút " + (i + 1), n.link || "(trống)"); }); }
+    if ((k.loai === "chu" || k.loai === "code") && !k.noi_dung.trim()) loi.push(t + ": chưa có nội dung.");
+  });
+  return loi;
+}
+QT.$("#tcLuu").addEventListener("click", async () => {
+  const loi = tcLoi(tcCfg); if (loi.length) { const u = QT.el("ul"); loi.slice(0, 8).forEach((x) => u.appendChild(QT.el("li", "", x))); return QT.dialog("Chưa lưu được", u, [{ t: "Sửa lại", v: 0, esc: 1 }]); }
+  const v = TC.gop(tcCfg), b = QT.$("#tcLuu"), luc = new Date().toISOString(); b.disabled = true;
+  const { data, error } = await QT.sb.from("cau_hinh").upsert({ k: "trang_chu", v, cap_nhat: luc }).select("k");
+  b.disabled = false;
+  if (error) return QT.toast(QT.viErr(error)); if (!data?.length) return QT.toast("Chỉ quản trị mới lưu được trang chủ.");
+  await tcGhiCu(tcLuu, tcLuuLuc);
+  tcLuu = v; tcLuuLuc = luc; tcCfg = TC.gop(v); tcDirty = false; tcMo.clear(); veTC(); // lưu xong: thu gọn các khối đang sửa, về đầu trang
+  try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
+  QT.toast("Đã lưu trang chủ. Em đã thu gọn các khối đang sửa. Học sinh tải lại trang là thấy bản mới.");
+  QT.msg(QT.$("#tcMsg"), "Bản đang dùng lưu lúc " + new Date().toLocaleString("vi-VN") + ".", true);
+});
+QT.$("#tcXem").addEventListener("click", () => {
+  try { localStorage.setItem(TCK, JSON.stringify(tcCfg)); } catch (e) { return QT.toast("Trình duyệt chặn bộ nhớ, chưa xem trước được."); }
+  window.open("./?xem_truoc=1#trang-chu", "tc_xem");
+});
+QT.$("#tcMacDinh").addEventListener("click", async () => {
+  const k = await QT.dialog("Khôi phục trang chủ mặc định?", "Mọi chữ, thứ tự khối, menu, màu nền và nội dung tự đổi thầy đã sửa sẽ về như lúc đầu. Học sinh tải lại trang là thấy.", [{ t: "Hủy", v: 0, cls: "alt", esc: 1 }, { t: "Khôi phục", v: 1, cls: "danger" }]);
+  if (!k) return;
+  if (tcLuu) { const { error } = await QT.sb.from("cau_hinh").delete().eq("k", "trang_chu"); if (error) return QT.toast(QT.viErr(error)); await tcGhiCu(tcLuu, tcLuuLuc); }
+  tcLuu = null; tcLuuLuc = null; tcCfg = TC.gop(null); tcDirty = false; veTC(); try { localStorage.setItem(TCK, JSON.stringify(tcCfg)); } catch (e) {}
+  QT.toast("Đã khôi phục trang chủ mặc định."); QT.msg(QT.$("#tcMsg"), "Trang chủ đang dùng nội dung mặc định.", true);
+});
+QT.$("#tcBo").addEventListener("click", async () => {
+  if (!tcDirty) return;
+  const k = await QT.dialog("Bỏ các thay đổi chưa lưu?", "Trang chủ quay lại bản đang dùng.", [{ t: "Không", v: 0, cls: "alt", esc: 1 }, { t: "Bỏ thay đổi", v: 1, cls: "danger" }]);
+  if (k) { tcCfg = TC.gop(tcLuu); tcDirty = false; veTC(); }
+});
+async function tcRoi() {
+  if (QT.$("#vTC").hidden || !tcDirty) return true;
+  const k = await QT.dialog("Rời trang soạn trang chủ?", "Thầy có thay đổi chưa lưu.", [{ t: "Ở lại", v: 0, cls: "alt", esc: 1 }, { t: "Bỏ thay đổi", v: 1, cls: "danger" }, { t: "Lưu rồi đi", v: 2 }]);
+  if (k === 2) { QT.$("#tcLuu").click(); await new Promise((r) => setTimeout(r, 900)); return !tcDirty; }
+  if (k === 1) { tcDirty = false; return true; } return false;
+}
+window.addEventListener("beforeunload", (e) => { if (!QT.$("#vTC").hidden && tcDirty) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ---------- việc 13 đợt 2: khối tự thêm, nhân bản, xóa, 5 bản lưu ---------- */
+const TC_ICON = { chu: "📝", luoi: "🔲", anh: "🖼️", youtube: "▶️", nut: "🔘", code: "💻" };
+function tcTenKhoi(k) { if (!k.loai) return TC_KHOI[k.id] || k.id; const t = (k.tieu_de || "").trim(); return "🧩 " + TC.LOAI[k.loai] + (t ? ": " + t : ""); }
+function tcKhoiMau(l) {
+  const b = { id: TC.idMoi(), loai: l, hien: true, tieu_de: "", mau: "", cach: "vua" };
+  if (l === "chu") Object.assign(b, { tieu_de: "Tiêu đề mới", noi_dung: "Viết nội dung ở đây. Dùng **chữ đậm**, *chữ nghiêng*, [liên kết](thi.html).\n\n- Gạch đầu dòng 1\n- Gạch đầu dòng 2", can: "trai" });
+  if (l === "luoi") Object.assign(b, { tieu_de: "Mục mới", cot: 3, kieu: "mau", the: [1, 2, 3].map((i) => ({ nhan: "Nhãn " + i, tieu_de: "Thẻ " + i, mo_ta: "Mô tả ngắn cho thẻ " + i + ".", link: "", anh: "" })) });
+  if (l === "anh") Object.assign(b, { anh: "", chu_thich: "", link: "", rong: 100, can: "giua" });
+  if (l === "youtube") Object.assign(b, { tieu_de: "Video bài học", video: "", chu_thich: "" });
+  if (l === "nut") Object.assign(b, { nut: [{ chu: "Vào thi trắc nghiệm", link: "thi.html", kieu: "cam" }, { chu: "Xem bài giảng", link: "#bai-giang", kieu: "vien" }], can: "giua" });
+  if (l === "code") Object.assign(b, { tieu_de: "Thử đoạn code", ngon_ngu: "Python", noi_dung: "# Chào các em\nprint(\"Xin chào\")\n>>> Xin chào\n>>>" });
+  return b;
+}
+function tcSoRieng() { return tcCfg.khoi.filter((k) => k.loai).length; }
+function tcThemKhoi(l) {
+  if (tcSoRieng() >= TC.MAX_KHOI) return QT.toast("Tối đa " + TC.MAX_KHOI + " khối tự thêm.");
+  const k = tcKhoiMau(l); tcCfg.khoi.push(k); tcMo.add(k.id); tcDoi(); veTC(); tcCuon(k.id);
+  QT.toast("Đã thêm khối ở cuối trang. Kéo ⠿ hoặc bấm ↑ để đưa lên.");
+}
+function tcNhanBan(id) {
+  if (tcSoRieng() >= TC.MAX_KHOI) return QT.toast("Tối đa " + TC.MAX_KHOI + " khối tự thêm.");
+  const i = tcCfg.khoi.findIndex((k) => k.id === id); if (i < 0) return;
+  const k = TC.sao(tcCfg.khoi[i]); k.id = TC.idMoi(); if (k.tieu_de) k.tieu_de = (k.tieu_de + " (bản sao)").slice(0, 120);
+  tcCfg.khoi.splice(i + 1, 0, k); tcMo.add(k.id); tcDoi(); veTC(); tcCuon(k.id); QT.toast("Đã nhân bản, bản sao nằm ngay dưới.");
+}
+async function tcXoaKhoi(id) {
+  const k = tcCfg.khoi.find((x) => x.id === id); if (!k) return;
+  const ok = await QT.dialog("Xóa khối này?", tcTenKhoi(k) + "\nKhối mất khỏi trang chủ khi thầy bấm Lưu. Lỡ tay thì bấm Bỏ thay đổi, hoặc dùng lại một bản lưu trước.", [{ t: "Hủy", v: 0, cls: "alt", esc: 1 }, { t: "Xóa khối", v: 1, cls: "danger" }]);
+  if (!ok) return; tcCfg.khoi = tcCfg.khoi.filter((x) => x.id !== id); tcMo.delete(id); tcDoi(); veTC();
+}
+function tcMoKhoi(id) { tcMo.add(id); const d = document.querySelector('#tcRieng details[data-k="' + id + '"]'); if (d) d.open = true; tcCuon(id); }
+function tcCuon(id) { setTimeout(() => { const d = document.querySelector('#tcRieng details[data-k="' + id + '"]'); if (d) { d.scrollIntoView({ behavior: "smooth", block: "start" }); const f = d.querySelector("input,textarea,select"); if (f) f.focus({ preventScroll: true }); } }, 60); }
+function tcChon(label, ds, get, set) {
+  const f = QT.el("label", "tc-o"), sel = QT.el("select", "inp"); f.append(QT.el("span", "", label), sel);
+  ds.forEach(([v, t]) => { const o = QT.el("option", "", t); o.value = String(v); sel.appendChild(o); }); sel.value = String(get());
+  sel.addEventListener("change", () => { set(sel.value); tcDoi(); }); return f;
+}
+function tcMau(k) {
+  const f = QT.el("div", "tc-o"), hang = QT.el("div", "row"), m = QT.el("input"); m.type = "color"; m.value = k.mau || "#fff3c4"; m.disabled = !k.mau; m.setAttribute("aria-label", "Màu nền khối");
+  m.addEventListener("input", () => { k.mau = m.value; tcDoi(); });
+  hang.append(tcHop("Không tô nền", () => !k.mau, (v) => { k.mau = v ? "" : m.value; m.disabled = v; }), m);
+  f.append(QT.el("span", "", "Màu nền khối"), hang, QT.el("small", "hint", "Màu chữ tự chọn trắng hoặc đen cho dễ đọc.")); return f;
+}
+async function tcTaiAnh(file) {
+  const r = await QT.nenHinh(file), duong = "trang-chu/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + r.ext;
+  const up = await QT.sb.storage.from(QT.BUCKET).upload(duong, r.blob, { contentType: r.blob.type || "image/" + r.ext, upsert: false });
+  if (up.error) throw up.error;
+  return QT.sb.storage.from(QT.BUCKET).getPublicUrl(duong).data.publicUrl;
+}
+function tcAnhO(label, get, set, lai) {
+  const f = QT.el("div", "tc-o rong"), hang = QT.el("div", "row tc-anh-o"), i = QT.el("input", "inp"); i.placeholder = "https://... hoặc bấm Tải ảnh lên"; i.value = get(); i.maxLength = 500;
+  i.addEventListener("input", () => { set(i.value.trim()); tcDoi(); });
+  const nut = QT.el("label", "btn alt sm", "📤 Tải ảnh lên"), inp = QT.el("input"); inp.type = "file"; inp.accept = "image/*"; inp.hidden = true; nut.appendChild(inp);
+  inp.addEventListener("change", async () => { const fi = inp.files[0]; inp.value = ""; if (!fi) return; QT.toast("Đang nén và tải ảnh lên...");
+    try { const u = await tcTaiAnh(fi); set(u); i.value = u; tcDoi(); QT.toast("Đã tải ảnh lên."); if (lai) lai(); } catch (e) { QT.dialog("Chưa tải được ảnh", QT.viErr(e), [{ t: "Đã hiểu", v: 1 }]); } });
+  hang.append(i, nut); f.append(QT.el("span", "", label), hang);
+  if (get() && TC.https(get())) { const im = QT.el("img", "tc-anh-xem"); im.src = get(); im.alt = ""; f.appendChild(im); }
+  return f;
+}
+function tcSuaKhoi(k, lai) {
+  const can = [["trai", "Trái"], ["giua", "Giữa"], ["phai", "Phải"]];
+  const chung = tcLuoi(tcO("Tiêu đề khối (để trống thì không hiện)", () => k.tieu_de, (v) => (k.tieu_de = v), { max: 120 }),
+    tcChon("Khoảng cách phía trên", [["nho", "Nhỏ"], ["vua", "Vừa"], ["lon", "Lớn"]], () => k.cach, (v) => (k.cach = v)), tcMau(k));
+  const box = QT.el("div"); box.appendChild(chung);
+  if (k.loai === "chu") box.append(tcO("Nội dung", () => k.noi_dung, (v) => (k.noi_dung = v), { dai: 8, rong: 1, max: 4000, ghi: "**đậm**, *nghiêng*, [chữ](liên kết). Dòng bắt đầu bằng “- ” là gạch đầu dòng. Dòng trống để tách đoạn." }),
+    tcLuoi(tcChon("Căn chữ", can, () => k.can, (v) => (k.can = v))));
+  if (k.loai === "code") box.append(tcLuoi(tcO("Tên ngôn ngữ (hiện ở góc khung)", () => k.ngon_ngu, (v) => (k.ngon_ngu = v), { max: 20 })),
+    tcO("Đoạn code", () => k.noi_dung, (v) => (k.noi_dung = v), { dai: 10, rong: 1, max: 4000, ghi: "Dòng bắt đầu bằng # là chú thích, dòng >>> là kết quả chạy." }));
+  if (k.loai === "youtube") { const o = tcO("Link video YouTube", () => k.video, (v) => (k.video = v), { max: 300, goiY: "https://www.youtube.com/watch?v=...", ghi: "Dán link xem video, link youtu.be hoặc link Shorts đều được." });
+    box.append(o, tcO("Chú thích dưới video", () => k.chu_thich, (v) => (k.chu_thich = v), { max: 200 })); }
+  if (k.loai === "anh") box.append(tcAnhO("Ảnh", () => k.anh, (v) => (k.anh = v), lai),
+    tcLuoi(tcO("Chú thích dưới ảnh", () => k.chu_thich, (v) => (k.chu_thich = v), { max: 200 }), tcO("Bấm vào ảnh thì mở (để trống nếu không cần)", () => k.link, (v) => (k.link = v), { max: 300 }),
+      tcChon("Độ rộng ảnh", [[100, "Hết bề ngang"], [75, "3/4"], [50, "Một nửa"], [33, "1/3"]], () => k.rong, (v) => (k.rong = +v)), tcChon("Vị trí", can, () => k.can, (v) => (k.can = v))));
+  if (k.loai === "nut") {
+    box.appendChild(tcLuoi(tcChon("Căn hàng nút", can, () => k.can, (v) => (k.can = v))));
+    k.nut.forEach((n, i) => { const g = tcLuoi(tcO("Nút " + (i + 1) + ": chữ", () => n.chu, (v) => (n.chu = v), { max: 60 }), tcO("Liên kết", () => n.link, (v) => (n.link = v), { max: 300, goiY: "thi.html" }),
+      tcChon("Kiểu nút", [["cam", "Cam nổi bật"], ["xanh", "Xanh"], ["vien", "Chỉ viền"]], () => n.kieu, (v) => (n.kieu = v)));
+      g.classList.add("tc-the"); g.appendChild(QT.btn("🗑 Bỏ nút này", "btn danger sm", () => { k.nut.splice(i, 1); tcDoi(); lai(); })); box.appendChild(g); });
+    if (k.nut.length < 4) box.appendChild(QT.btn("+ Thêm nút", "btn alt sm", () => { k.nut.push({ chu: "Nút mới", link: "#trang-chu", kieu: "xanh" }); tcDoi(); lai(); }));
+  }
+  if (k.loai === "luoi") {
+    box.appendChild(tcLuoi(tcChon("Số cột (máy tính)", [[2, "2 cột"], [3, "3 cột"], [4, "4 cột"]], () => k.cot, (v) => (k.cot = +v)),
+      tcChon("Kiểu thẻ", [["mau", "Thẻ màu (vàng, xanh, cam, lam)"], ["trang", "Thẻ trắng"]], () => k.kieu, (v) => (k.kieu = v))));
+    box.appendChild(QT.el("p", "hint", "iPad tự về 2 cột, điện thoại 1 cột."));
+    k.the.forEach((t, i) => { const g = tcLuoi(tcO("Thẻ " + (i + 1) + ": nhãn", () => t.nhan, (v) => (t.nhan = v), { max: 30 }), tcO("Tiêu đề", () => t.tieu_de, (v) => (t.tieu_de = v), { max: 80 }),
+      tcO("Mô tả", () => t.mo_ta, (v) => (t.mo_ta = v), { max: 300, rong: 1, dai: 2 }), tcO("Liên kết (để trống nếu không cần)", () => t.link, (v) => (t.link = v), { max: 300 }),
+      tcAnhO("Ảnh trên thẻ (không bắt buộc)", () => t.anh, (v) => (t.anh = v), lai));
+      g.classList.add("tc-the"); const h = QT.el("div", "row");
+      const len = QT.btn("↑", "btn alt sm", () => { [k.the[i - 1], k.the[i]] = [k.the[i], k.the[i - 1]]; tcDoi(); lai(); }, "Đưa thẻ lên"); len.disabled = !i;
+      const xu = QT.btn("↓", "btn alt sm", () => { [k.the[i + 1], k.the[i]] = [k.the[i], k.the[i + 1]]; tcDoi(); lai(); }, "Đưa thẻ xuống"); xu.disabled = i === k.the.length - 1;
+      h.append(len, xu, QT.btn("⧉ Nhân bản thẻ", "btn alt sm", () => { if (k.the.length >= 12) return QT.toast("Tối đa 12 thẻ."); k.the.splice(i + 1, 0, TC.sao(t)); tcDoi(); lai(); }), QT.btn("🗑 Xóa thẻ", "btn danger sm", () => { k.the.splice(i, 1); tcDoi(); lai(); }));
+      g.appendChild(h); box.appendChild(g); });
+    if (k.the.length < 12) box.appendChild(QT.btn("+ Thêm thẻ", "btn alt sm", () => { k.the.push({ nhan: "", tieu_de: "Thẻ mới", mo_ta: "", link: "", anh: "" }); tcDoi(); lai(); }));
+  }
+  return box;
+}
+function tcVeRieng() {
+  const hop = QT.$("#tcRieng"); if (!hop) return; hop.innerHTML = "";
+  tcCfg.khoi.filter((k) => k.loai).forEach((k) => {
+    const d = tcPhan(TC_ICON[k.loai] + " " + tcTenKhoi(k).replace(/^🧩 /, ""), k.id); d.classList.add("tc-rieng");
+    const ve = () => { [...d.children].forEach((c) => { if (c.tagName !== "SUMMARY") c.remove(); });
+      const nut = QT.el("div", "row tc-knut2"); nut.append(QT.btn("⧉ Nhân bản", "btn alt sm", () => tcNhanBan(k.id)), QT.btn("🗑 Xóa khối", "btn danger sm", () => tcXoaKhoi(k.id)));
+      d.append(tcSuaKhoi(k, ve), nut); };
+    ve(); hop.appendChild(d);
+  });
+}
+async function tcGhiCu(v, luc) {
+  if (!v) return;
+  const ds = [{ luc: luc || new Date().toISOString(), v }, ...tcCu].slice(0, 5);
+  const { error } = await QT.sb.from("cau_hinh").upsert({ k: "trang_chu_cu", v: ds, cap_nhat: new Date().toISOString() });
+  if (error) QT.toast("Đã lưu trang chủ, nhưng chưa ghi được bản cũ: " + QT.viErr(error)); else tcCu = ds;
+}
+function tcBanCu() {
+  const box = QT.el("div");
+  if (!tcCu.length) box.appendChild(QT.el("p", "hint", "Chưa có bản cũ. Mỗi lần thầy bấm Lưu, bản đang dùng trước đó được giữ lại ở đây (tối đa 5 bản)."));
+  else { box.appendChild(QT.el("p", "hint", "“Dùng lại” chỉ nạp bản cũ vào khung soạn. Thầy xem lại rồi bấm Lưu thì học sinh mới thấy."));
+    const ul = QT.el("ul", "tc-keo");
+    tcCu.forEach((x, i) => { const li = QT.el("li"), t = QT.el("span", "tc-ten"); t.append(QT.el("b", "", "Bản " + (i + 1)), QT.el("span", "hint", "lưu lúc " + new Date(x.luc).toLocaleString("vi-VN")));
+      li.append(t, QT.btn("👁 Xem trước", "btn alt sm", () => { try { localStorage.setItem(TCK, JSON.stringify(TC.gop(x.v))); } catch (e) {} window.open("./?xem_truoc=1#trang-chu", "tc_xem"); }),
+        QT.btn("↩ Dùng lại", "btn sm", async () => {
+          if (tcDirty) { const k = await QT.dialog("Thay khung soạn bằng bản cũ?", "Các thay đổi chưa lưu sẽ mất.", [{ t: "Hủy", v: 0, cls: "alt", esc: 1 }, { t: "Dùng bản cũ", v: 1 }]); if (!k) return; }
+          tcCfg = TC.gop(x.v); tcDoi(); veTC(); QT.toast("Đã nạp bản " + (i + 1) + ". Bấm Lưu để áp dụng.");
+        }));
+      ul.appendChild(li); });
+    box.appendChild(ul); }
+  return tcPhan("🕘 Các bản lưu trước (" + tcCu.length + "/5)", "ban-cu", box);
+}
+/* Trợ lý trang quản trị: mục hỏi đáp của phần này (chuyển từ core/tro-ly.js, đợt C 21/12/2026).
+   Sửa chức năng phần này thì sửa luôn mục hỏi đáp ở đây để Trợ lý trả lời đúng. */
+try { if (window.TROLY && typeof window.TROLY.them === "function") window.TROLY.them([
+  { t: "Sửa ô chức năng trên điện thoại", go: "tc",
+    k: "o chuc nang dien thoai luoi bieu tuong man hinh dien thoai an o doi ten o sap xep o thu tu o app tren dien thoai",
+    b: "Sửa trang chủ > mục “Ô chức năng trên điện thoại”: đổi tên ô, kéo ⠿ hoặc bấm ↑ ↓ để đổi thứ tự, bỏ tích “Hiện” để ẩn ô, rồi bấm Lưu. Chỉ đổi lưới ô vuông khi mở trang bằng điện thoại, máy tính giữ nguyên." },
+    { t: "Thêm bài giảng hoặc trò chơi lên trang chủ", go: "",
+      k: "them bai giang them tro choi dang bai len trang chu canva google drive youtube wordwall blooket lien ket bai hoc xoa bai giang",
+      b: "1. Đăng nhập trang chủ bằng tài khoản giáo viên.\n2. Vào mục Bài giảng (menu Tin học hoặc Toán).\n3. Ở khung “Thêm bài giảng hoặc trò chơi” (chỉ thầy thấy): nhập tiêu đề, mô tả, loại, lớp, liên kết (Canva, Drive, YouTube, Wordwall, Blooket…).\n4. Bấm “Thêm vào trang”.\nMỗi bài có nút “Xóa” chỉ thầy thấy. Dữ liệu lưu ở bảng bai_hoc." },
+    { t: "Luyện tập, công cụ, hoạt động, liên hệ ở trang chủ", go: "",
+      k: "luyen tap trang chu bo cau hoi 5 cau cong cu doi he dem nhi phan thap luc phan pomodoro hoat dong cong dan so cuoc thi ai mos minecraft lien he hoi thay tin nhan",
+      b: "• Luyện tập: các bộ 5 câu từ Biết đến Vận dụng, có điểm và lời giải, không cần đăng nhập.\n• Công cụ: Đổi hệ đếm (nhị phân, thập phân, thập lục phân) và Đồng hồ Pomodoro (học 25 phút, nghỉ 5 phút).\n• Hoạt động: Hành trình Công dân Số, Ôn luyện cuộc thi AI, Chứng chỉ MOS, CLB Lập trình Minecraft.\n• Liên hệ “Hỏi thầy”: học sinh soạn tin, bấm sao chép rồi tự gửi thầy qua email hoặc Zalo; trang không tự gửi thư." },
+    { t: "Game Hành trình làm muối 3D", go: "",
+      k: "game tro choi lam muoi hanh trinh lam muoi 3d lien hoan phim khoa hoc choi game xoa game du lieu game",
+      b: "Game ở thư mục tro-choi/lam-muoi/ của trang web, ghi kết quả vào một dự án Supabase riêng (không chung với đề thi). Khi học sinh chơi xong, thầy nhắn để xóa game và dữ liệu của game." }
+]); } catch (e) {}
