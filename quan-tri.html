@@ -16,7 +16,7 @@
 <link rel="modulepreload" href="thu-vien/supabase-2.121.0.js">
 <link rel="modulepreload" href="core/hctp.js?v=20261224p">
 <link rel="modulepreload" href="core/qt-nap.js?v=20261224p">
-<link rel="modulepreload" href="core/qt-khung.js?v=20261224u">
+<link rel="modulepreload" href="core/qt-khung.js?v=20261225v">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"></noscript>
@@ -35,6 +35,7 @@
 <script>try{var g=localStorage.getItem('hctp-gd')||localStorage.getItem('hctp-gd-mac-dinh'),T={"bien-xanh":"light","hoang-hon":"light","dem-neon":"dark","so-tay":"light","hoa-dao":"light","toi-gian":"light","ca-phe":"dark","keo-ngot":"light","kinh-mo":"dark"};if(T[g]){document.documentElement.setAttribute('data-gd',g);document.documentElement.setAttribute('data-theme',T[g])}}catch(e){}</script>
 <link rel="stylesheet" href="core/giao-dien-10.css?v=20261224gd">
 <script src="core/giao-dien-10.js?v=20261224gd" defer></script>
+<link rel="stylesheet" href="core/qt-dot-v.css?v=20261225v">
 </head>
 <body>
 <header class="top"><div class="top-in">
@@ -48,7 +49,7 @@
   <span class="who" id="who" hidden></span>
 </div></header>
 
-<script>(function(){var e=document.getElementById("dongHo");if(!e)return;var g=e.querySelector(".dh-gio"),gs=e.querySelector(".dh-giay"),n=e.querySelector(".dh-ngay"),T=["CN","T2","T3","T4","T5","T6","T7"];function p(x){return(x<10?"0":"")+x}function ve(){var d=new Date();g.textContent=p(d.getHours())+":"+p(d.getMinutes());gs.textContent=":"+p(d.getSeconds());n.textContent=T[d.getDay()]+", "+p(d.getDate())+"/"+p(d.getMonth()+1);e.title="Hôm nay: "+["Chủ nhật","Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy"][d.getDay()]+", "+p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear()}ve();setInterval(ve,1000)})();</script>
+<script>(function(){var e=document.getElementById("dongHo");if(!e)return;var g=e.querySelector(".dh-gio"),gs=e.querySelector(".dh-giay"),n=e.querySelector(".dh-ngay"),T=["CN","T2","T3","T4","T5","T6","T7"];function p(x){return(x<10?"0":"")+x}function ve(){var d=new Date(Date.now()+(window.__lechGio||0));g.textContent=p(d.getHours())+":"+p(d.getMinutes());gs.textContent=":"+p(d.getSeconds());n.textContent=T[d.getDay()]+", "+p(d.getDate())+"/"+p(d.getMonth()+1);e.title="Hôm nay: "+["Chủ nhật","Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy"][d.getDay()]+", "+p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear()}ve();setInterval(ve,1000)})();</script>
 <!-- Cổng đăng nhập: thẻ bo góc giữa màn hình -->
 <section id="gate" hidden>
   <div class="card gate">

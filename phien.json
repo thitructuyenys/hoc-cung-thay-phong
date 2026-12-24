@@ -1,5 +1,5 @@
 {
- "ban": "20261224u",
+ "ban": "20261225v",
  "ghi_chu": "Số phiên bản từng tệp module. Sửa một module: tải tệp đó + tệp này (đổi số). 'tat': tắt khẩn cấp module lỗi. 'quan_tri': các phần của trang quản trị, nạp theo thứ tự.",
  "module": {
   "dich-vu": {
@@ -67,13 +67,13 @@
    "id": "qt-khung",
    "ten": "Khung quản trị: đăng nhập, danh sách đề, điều hướng tab, hộp thoại",
    "tep": "core/qt-khung.js",
-   "v": "20261224u"
+   "v": "20261225v"
   },
   {
    "id": "thi-soan-de",
    "ten": "Soạn đề: trình soạn, nhập Word/Excel, mã phòng",
    "tep": "mod/thi/qt-soan-de.js",
-   "v": "20261224u"
+   "v": "20261225v"
   },
   {
    "id": "chat-qt",
@@ -85,7 +85,7 @@
    "id": "thi-quan-ly",
    "ten": "Ngân hàng câu hỏi, giám sát, chấm, thống kê, học sinh, dung lượng",
    "tep": "mod/thi/qt-quan-ly.js",
-   "v": "20261224u"
+   "v": "20261225v"
   },
   {
    "id": "thi-thu-muc",
@@ -139,7 +139,7 @@
    "id": "lop-hoc",
    "ten": "Lớp học và tài khoản học sinh",
    "tep": "mod/lop-hoc/qt.js",
-   "v": "20261224u"
+   "v": "20261225v"
   },
   {
    "id": "hs-tro-giup",
@@ -182,6 +182,12 @@
    "ten": "Tự đăng xuất khi để yên, báo có bản cập nhật",
    "tep": "core/phien-dung.js",
    "v": "20261224p"
+  },
+  {
+   "id": "bang-qt",
+   "ten": "Bảng dữ liệu: bấm tiêu đề sắp xếp, kéo co giãn cột",
+   "tep": "core/qt-bang.js",
+   "v": "20261225v"
   }
  ]
 }
