@@ -1,0 +1,63 @@
+name: Sắp xếp tệp đợt V
+# Chạy một lần (đợt V 25/12/2026): đổi tên 10 tệp vừa tải lên vào đúng chỗ (kiểm mã từng tệp), đẩy lên;
+# rồi làm gọn mã JS đã đổi bằng terser 5.36.0, kiểm mã trước và sau, đẩy lần 2. Rồi tự xóa tệp này.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sap-xep-dot-v.yml']
+permissions:
+  contents: write
+concurrency:
+  group: sap-xep-dot-v
+  cancel-in-progress: false
+jobs:
+  sapxep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Đổi tên tệp
+        run: |
+          set -euo pipefail
+          chuyen() {
+            test -f "$1" || { echo "Thiếu $1"; exit 1; }
+            h=$(git hash-object "$1"); case "$h" in "$3"*) ;; *) echo "Sai mã $1 -> $2 ($h)"; exit 1;; esac
+            mkdir -p "$(dirname "$2")"
+            git mv -f "$1" "$2"
+          }
+          chuyen upload-111ca19265f57774.js core/qt-khung.js 3793f170
+          chuyen upload-60b0db73b9b0ea39.js core/qt-bang.js 64d086a5
+          chuyen upload-3e1b2849b35d8589.css core/qt-dot-v.css 82580ac6
+          chuyen upload-47d4758aba351d62.js mod/lop-hoc/qt.js 6f76a2fb
+          chuyen upload-8b397690c7de666b.js mod/thi/qt-quan-ly.js 2dc9b605
+          chuyen upload-e698ff2df17c2086.js mod/thi/qt-soan-de.js d206b6e0
+          chuyen upload-6f19e9b112334c61.js mod/thi/thi.js 18be9fe1
+          chuyen upload-e39c73e89cb0964a.json phien.json 6c9132a6
+          chuyen upload-e2f75b7212517205.html quan-tri.html 3359a3d0
+          chuyen upload-ce1a8d34d4f5b6ac.html thi.html 027926eb
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Đợt V: bảng sắp xếp, co giãn cột, cộng giờ trắc nghiệm, giờ máy chủ, gọn menu (10 tệp)"
+          git push
+      - name: Làm gọn mã JS
+        run: |
+          set -euo pipefail
+          npm install -g terser@5.36.0 >/dev/null 2>&1
+          terser --version
+          gon() {
+            h=$(git hash-object "$1"); case "$h" in "$3"*) ;; *) echo "Bỏ qua $1: mã gốc khác ($h)"; return 0;; esac
+            if [ "$2" = "1" ]; then terser "$1" -c -m --module --comments false -o "$1.gon"; else terser "$1" -c -m --comments false -o "$1.gon"; fi
+            h2=$(git hash-object "$1.gon"); case "$h2" in "$4"*) mv -f "$1.gon" "$1"; git add "$1";; *) echo "Sai mã sau khi gọn $1 ($h2)"; exit 1;; esac
+          }
+          gon core/qt-khung.js 1 3793f170 79e75cf7
+          gon core/qt-bang.js 0 64d086a5 5ad067f7
+          gon mod/lop-hoc/qt.js 0 6f76a2fb 572b290a
+          gon mod/thi/qt-quan-ly.js 0 2dc9b605 65e86a04
+          gon mod/thi/qt-soan-de.js 0 d206b6e0 13dfb651
+          gon mod/thi/thi.js 1 18be9fe1 fba49aec
+          git rm -q .github/workflows/sap-xep-dot-v.yml
+          git commit -q -m "Đợt V: làm gọn mã JS"
+          git push
