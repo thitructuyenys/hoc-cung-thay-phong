@@ -16,7 +16,7 @@
 <link rel="modulepreload" href="thu-vien/supabase-2.121.0.js">
 <link rel="modulepreload" href="core/hctp.js?v=20261224p">
 <link rel="modulepreload" href="core/qt-nap.js?v=20261224p">
-<link rel="modulepreload" href="core/qt-khung.js?v=20261224p">
+<link rel="modulepreload" href="core/qt-khung.js?v=20261224r">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"></noscript>
@@ -31,6 +31,7 @@
 <link rel="stylesheet" href="mod/thong-bao/qt.css?v=20261221c">
 <link rel="stylesheet" href="mod/trang-chu/qt-bo-hinh.css?v=20261222h">
 <link rel="stylesheet" href="core/qt-led-sang.css?v=20261223l">
+<link rel="stylesheet" href="core/qt-o-ro.css?v=20261224r">
 </head>
 <body>
 <header class="top"><div class="top-in">
@@ -159,23 +160,23 @@ else if(g){g.hidden=false;}}catch(e){}})();</script>
           <div class="field w4"><label for="fMoTa">Mô tả / hướng dẫn (không bắt buộc)</label><input class="inp" id="fMoTa" maxlength="500"></div>
           <div class="field"><label for="fMon">Môn</label><select class="inp" id="fMon"><option value="tin_hoc">Tin học</option><option value="toan">Toán</option></select></div>
           <div class="field"><label for="fKhoi">Lớp</label><select class="inp" id="fKhoi"><option value="10">Lớp 10</option><option value="11">Lớp 11</option><option value="12">Lớp 12</option><option value="chung">Mọi lớp</option></select></div>
-          <div class="field"><label for="fPhut">Thời gian làm bài (phút)</label><input class="inp" id="fPhut" type="number" min="1" max="180" value="45"></div>
+          <div class="field"><label for="fPhut">Thời gian làm bài (phút)</label><input class="inp o-ngan" id="fPhut" type="number" min="1" max="180" value="45"></div>
+          <div class="field"><label>Tổng điểm</label><div class="inp" id="fTong" style="font-weight:700" aria-live="polite">10</div></div>
           <div class="field w4" id="wHaiPhan" hidden><label>Chia giờ 2 phần (đề có cả tự luận)</label>
             <div class="row" style="flex-wrap:wrap;gap:10px;align-items:center">
               <label class="chk" for="fPhutTN" style="gap:6px">Trắc nghiệm <input class="inp" id="fPhutTN" type="number" min="1" max="180" step="1" inputmode="numeric" placeholder="phút" style="width:90px"> phút</label>
               <label class="chk" for="fPhutTL" style="gap:6px">Tự luận <input class="inp" id="fPhutTL" type="number" min="1" max="180" step="1" inputmode="numeric" placeholder="phút" style="width:90px"> phút</label>
             </div>
             <span class="hint" id="fHaiPhanGoiY" style="display:block;margin-top:4px">Điền cả 2 ô: học sinh làm phần trắc nghiệm trước, hết giờ phần này thì tự nộp và khóa lại, rồi mới mở phần tự luận. Làm tự luận được rời trang để chụp ảnh bài, không tính lỗi. Để trống cả 2 ô: như cũ.</span></div>
-          <div class="field"><label>Tổng điểm</label><div class="inp" id="fTong" style="font-weight:700" aria-live="polite">10</div></div>
-          <div class="field w2"><label for="fMoTu">Mở đề từ (bỏ trống = mở ngay)</label><input class="inp" id="fMoTu" type="datetime-local"></div>
-          <div class="field w2"><label for="fDongLuc">Đóng đề lúc (bỏ trống = không đóng)</label><input class="inp" id="fDongLuc" type="datetime-local"></div>
-          <div class="field w2"><label for="fRoi">Số lần rời trang cho phép trước khi tự nộp</label>
-            <input class="inp" id="fRoi" type="number" min="0" max="50" step="1" inputmode="numeric" value="3" placeholder="Để trống: không giới hạn" aria-describedby="fRoiGoiY"><span class="hint" id="fRoiGoiY" style="display:block;margin-top:4px">Mặc định 3 lần. Gõ 0 thì rời trang là nộp ngay; để trống thì không giới hạn, chỉ ghi lại.</span></div>
-          <div class="field w2"><label for="fNopSau">Được nộp sau bao nhiêu phút (để trống = nộp lúc nào cũng được)</label>
-            <input class="inp" id="fNopSau" type="number" min="1" max="600" step="1" inputmode="numeric" placeholder="Ví dụ: 30" aria-describedby="fNopSauGoiY"><span class="hint" id="fNopSauGoiY" style="display:block;margin-top:4px">Nút Nộp bài khóa và đếm ngược tới lúc được nộp. Hết giờ làm bài thì bài vẫn tự nộp.</span></div>
-          <div class="field w2" style="align-content:end;gap:8px">
+          <div class="field"><label for="fMoTu">Mở đề từ</label><input class="inp" id="fMoTu" type="datetime-local" aria-describedby="fMoTuGoiY"><span class="hint" id="fMoTuGoiY">Bỏ trống: mở ngay.</span></div>
+          <div class="field"><label for="fDongLuc">Đóng đề lúc</label><input class="inp" id="fDongLuc" type="datetime-local" aria-describedby="fDongLucGoiY"><span class="hint" id="fDongLucGoiY">Bỏ trống: không đóng.</span></div>
+          <div class="field w2 f-chk">
             <label class="chk"><input type="checkbox" id="fCongKhai" checked> Hiện đề cho học sinh</label>
           </div>
+          <div class="field w2"><label for="fRoi">Số lần rời trang cho phép trước khi tự nộp</label>
+            <input class="inp o-ngan" id="fRoi" type="number" min="0" max="50" step="1" inputmode="numeric" value="3" placeholder="Để trống: không giới hạn" aria-describedby="fRoiGoiY"><span class="hint" id="fRoiGoiY" style="display:block;margin-top:4px">Mặc định 3 lần. Gõ 0 thì rời trang là nộp ngay; để trống thì không giới hạn, chỉ ghi lại.</span></div>
+          <div class="field w2"><label for="fNopSau">Được nộp sau bao nhiêu phút</label>
+            <input class="inp o-ngan" id="fNopSau" type="number" min="1" max="600" step="1" inputmode="numeric" placeholder="Ví dụ: 30" aria-describedby="fNopSauGoiY"><span class="hint" id="fNopSauGoiY" style="display:block;margin-top:4px">Bỏ trống: nộp lúc nào cũng được. Nút Nộp bài khóa và đếm ngược tới lúc được nộp. Hết giờ làm bài thì bài vẫn tự nộp.</span></div>
         </div>
       </div>
 
