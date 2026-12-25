@@ -1,0 +1,36 @@
+name: Sắp xếp tệp đợt Y
+# Chạy một lần (vá đăng nhập 25/12/2026): đổi tên 5 tệp vừa tải lên vào đúng chỗ (kiểm mã từng tệp), đẩy lên, rồi tự xóa tệp này.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sap-xep-dot-y.yml']
+permissions:
+  contents: write
+concurrency:
+  group: sap-xep-dot-y
+  cancel-in-progress: false
+jobs:
+  sapxep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Đổi tên tệp
+        run: |
+          set -euo pipefail
+          chuyen() {
+            test -f "$1" || { echo "Thiếu $1"; exit 1; }
+            h=$(git hash-object "$1"); case "$h" in "$3"*) ;; *) echo "Sai mã $1 -> $2 ($h)"; exit 1;; esac
+            mkdir -p "$(dirname "$2")"
+            git mv -f "$1" "$2"
+          }
+          chuyen upload-7db97a8043c89dd1.js core/dang-nhap-an-toan.js 847c88db
+          chuyen upload-09cbb7504615039a.html index.html 84f7a545
+          chuyen upload-db9656eaa48950a4.html thi.html 4752df9a
+          chuyen upload-53f991154e58ecb8.html quan-tri.html d3742822
+          chuyen upload-b0eb1f2b24f302a1.json phien.json fa123d7c
+          git rm -q .github/workflows/sap-xep-dot-y.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Vá đăng nhập: chờ tăng dần khi máy chủ bận, khóa nút, không đăng xuất khi làm mới phiên lỗi (5 tệp)"
+          git push
