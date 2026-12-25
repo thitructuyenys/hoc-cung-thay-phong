@@ -398,6 +398,38 @@ a.the-tro{color:var(--ink);text-decoration:none}
 .h-luu-so .h-luu-lop{display:flex;align-items:center;gap:8px}
 .h-luu-so .h-luu-lop select{min-width:130px}
 .h-luu-so .goi-y{flex-basis:100%;margin:0}
+
+/* 25/12: mã phòng trên thanh trên, ngân hàng theo khối, phòng đang mở, tên đội */
+.hk-td.co-ma{display:flex;align-items:center;justify-content:center;gap:4px 12px;flex-wrap:wrap;white-space:normal}
+.hk-td .hk-ten{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.hk-td .hk-ma{display:inline-flex;align-items:center;gap:6px;padding:.12em .7em;border-radius:999px;background:var(--brand);color:#fff;font-size:clamp(.85rem,1.5vw,1.15rem);font-weight:700;white-space:nowrap}
+.hk-td .hk-ma b{font-size:1.25em;letter-spacing:.12em;font-family:ui-monospace,Consolas,monospace}
+@media (max-width:560px){.hk-td.co-ma{flex-direction:column;gap:2px}.hk-td .hk-ten{font-size:.92rem;max-width:100%}.hk-td .hk-ma{font-size:.8rem}}
+.o-nhap.loi{border-color:var(--bad);box-shadow:0 0 0 2px color-mix(in srgb,var(--bad) 25%,transparent)}
+.nh-ghi{margin:0 0 6px}
+.nh-khoi{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.nh-khoi button{min-height:40px;padding:.3em 1em;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:700;color:inherit}
+.nh-khoi button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.nh-cay{display:flex;flex-direction:column;gap:8px;max-height:min(420px,55vh);overflow:auto;padding-right:2px}
+.nh-cay button{color:inherit}
+.nh-ca,.nh-cd-dau{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:.6em .8em;min-height:44px;width:100%;font-weight:700}
+.nh-ca{border-style:dashed}
+.nh-cd{display:flex;flex-direction:column;gap:6px}
+.nh-cd-dau small,.nh-ca small{color:var(--muted);white-space:nowrap;font-weight:600}
+.nh-bai{display:flex;flex-wrap:wrap;gap:6px;padding-left:12px}
+.nh-bai button{font-size:.88rem;padding:.35em .75em;border-radius:8px;border:1px solid var(--line);background:var(--surface);min-height:38px;text-align:left}
+.nh-bai button small{color:var(--muted);margin-left:4px}
+.nh-cay button.on{border-color:var(--brand);background:var(--soft)}
+.nh-cay button:disabled{opacity:.5;cursor:not-allowed}
+.tc-sanh{width:100%;margin-top:10px;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.tc-sanh h3{margin:0;font-size:1.05rem;text-align:center}
+.tc-sanh-ds{display:flex;flex-direction:column;gap:8px;max-height:44vh;overflow:auto}
+.tc-sanh-p{display:grid;grid-template-columns:1fr auto;grid-template-areas:"ten ma" "ghi ma";align-items:center;gap:2px 10px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:.6em .8em;min-height:56px;color:inherit}
+.tc-sanh-p.on{border-color:var(--brand);background:var(--soft)}
+.tc-sanh-ten{grid-area:ten;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tc-sanh-ma{grid-area:ma;font-family:ui-monospace,Consolas,monospace;font-weight:800;font-size:1.25rem;letter-spacing:.1em;background:var(--brand);color:#fff;border-radius:8px;padding:.15em .5em}
+.tc-sanh-p small{grid-area:ghi;color:var(--muted)}
+.tc-ten-doi{width:100%;display:flex;flex-direction:column;gap:8px}
 </style>
 
 </head>
@@ -427,6 +459,31 @@ HCTP.chuCai = ["A", "B", "C", "D", "E", "F"];
 HCTP.mauDoi = ["#e8590c", "#1c7ed6", "#2b8a3e", "#ae3ec9", "#f08c00", "#0c8599"];
 HCTP.tenDoiMacDinh = ["Đội Thông", "Đội Mai Anh Đào", "Đội Dã Quỳ", "Đội Hồng", "Đội Cẩm Tú Cầu", "Đội Lavender"];
 HCTP.escape = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/* Lọc từ tục tĩu, nhạy cảm trong tên người chơi và tên đội (Phong 25/12).
+   HCTP.locTu(s) → null nếu được, chuỗi báo lỗi nếu có từ không phù hợp. So cả có dấu và không dấu,
+   bỏ dấu chấm, khoảng trắng chèn giữa (l.ồ.n), số thay chữ (l0n). Từ ngắn dễ trùng (đụ, ngu, cl…) chỉ bắt khi đứng riêng. */
+(() => {
+  const thay = { 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t", "@": "a", $: "s" };
+  const boDau = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+  const TU_CO_DAU = ["ngu", "đĩ", "đụ", "đù", "lồn", "buồi", "cặc", "đéo", "địt", "cứt", "phò", "điếm", "ỉa", "đái", "đếch", "mẹ mày", "bố mày", "má mày", "óc chó", "chó má", "chó chết", "đồ chó", "con chó", "mả mẹ", "súc vật", "khốn nạn", "mất dạy", "con đĩ", "tổ cha", "thằng ngu", "con ngu", "đồ ngu", "ngu như", "đần độn", "chết mẹ", "chết cha"];
+  const TU_KHONG_DAU = ["dm", "dmm", "dcm", "dkm", "dcmm", "dmvl", "vl", "vcl", "vkl", "vcc", "cl", "clgt", "cc", "cmm", "cmnr", "djt", "dit", "loz", "lon", "buoi", "cac", "deo", "fuck", "fck", "fuk", "shit", "bitch", "dick", "pussy", "sex", "porn", "nigga", "nigger", "cave", "phoi", "dume", "duma", "occho"];
+  const LIEN = ["ditme", "ditmay", "ditbo", "ditcon", "dumame", "dumemay", "dmvl", "dcmm", "clgt", "vailon", "vaicut", "vailoz", "occho", "sucvat", "khonnan", "matday", "fuck", "shit", "bitch", "pussy", "porn", "nigg", "buồi", "cặc", "địt", "đéo", "lồn"];
+  const RIENG_KD = new Set(["lon", "buoi", "cac", "deo", "dit", "phoi", "cave"]); // không dấu chỉ bắt khi viết KHÔNG dấu hẳn (lớn, buổi, các, đeo… vẫn được)
+  HCTP.locTu = (s) => {
+    let t = String(s || "").toLowerCase().normalize("NFC").replace(/[013457@$]/g, (c) => thay[c] || c);
+    const tu = t.split(/[^\p{L}]+/u).filter(Boolean);
+    const cau = " " + tu.join(" ") + " ";
+    const lien = tu.join("");
+    const kd = tu.map(boDau), lienKd = boDau(lien);
+    const sai = TU_CO_DAU.some((w) => cau.includes(" " + w + " ")) ||
+      TU_KHONG_DAU.some((w) => kd.some((x, i) => x === w && (!RIENG_KD.has(w) || tu[i] === w))) ||
+      LIEN.some((w) => (/[^a-z]/.test(w) ? lien.replace(/lồng/g, "").includes(w) : lienKd.includes(w)));
+    return sai ? "Tên có từ không phù hợp, em đặt tên khác nhé." : null;
+  };
+  /* tên an toàn: rỗng hoặc có từ xấu thì dùng tên mặc định */
+  HCTP.tenSach = (s, macDinh, max = 24) => { const t = String(s || "").replace(/\s+/g, " ").trim().slice(0, max); return t && !HCTP.locTu(t) ? t : macDinh; };
+})();
 HCTP.giamChuyenDong = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* HTML an toàn cho nội dung câu hỏi (giữ định dạng cơ bản, $...$ để KaTeX vẽ) */
@@ -728,9 +785,24 @@ HCTP.batChuDeNganHang = async (x, bat) => {
 /* Câu của một chủ đề. Câu chưa có đáp án (HS/khách tự luyện) thành câu "chờ chấm": {cho:true, dung:-1, _r: dòng gốc};
    chỉ trò có kiemMayChu dùng được, chấm từng câu sau khi trả lời bằng HCTP.kiemCau. */
 const DAP_TAM = { tn: "A", ds: "DDDD" };
-HCTP.cauHoiNganHang = async ({ mon, khoi, chu_de }) => {
+/* Cây khối → chủ đề → bài của ngân hàng (Phong 25/12: HS khối nào thấy khối đó, kèm các chủ đề của khối).
+   Thử tro_choi_bai_khoi (thấy cả chủ đề chưa mở, chỉ tên + số câu), rồi tro_choi_bai, rồi tro_choi_chu_de.
+   Mỗi dòng: {mon, khoi, chu_de, bai, n (số câu dùng được), bat, tong, cuaToi, coBai} */
+HCTP.baiNganHang = async (mon) => {
   const sb = await HCTP.sb();
-  const { data, error } = await sb.rpc("tro_choi_lay_cau", { p_mon: mon, p_khoi: khoi || "", p_chu_de: chu_de || "", p_so: 200 });
+  const doi = (r, coBai) => ({ mon: r.mon, khoi: r.khoi || "", chu_de: r.chu_de || "", bai: coBai ? r.bai || "" : "", n: Number(r.cua_toi ? r.so_cau : r.so_bat) || 0, bat: Number(r.so_bat) || 0, tong: Number(r.so_cau) || 0, cuaToi: !!r.cua_toi, coBai });
+  for (const ham of ["tro_choi_bai_khoi", "tro_choi_bai"]) {
+    const { data, error } = await sb.rpc(ham, { p_mon: mon || null });
+    if (!error) return (data || []).map((r) => doi(r, true));
+    if (!/function|does not exist|schema cache|PGRST202/i.test(String(error.message || error.code || ""))) throw error;
+  }
+  return (await HCTP.chuDeNganHang(mon)).map((r) => ({ ...r, bai: "", coBai: false }));
+};
+HCTP.cauHoiNganHang = async ({ mon, khoi, chu_de, bai, coBai }) => {
+  const sb = await HCTP.sb();
+  const { data, error } = coBai
+    ? await sb.rpc("tro_choi_lay_cau_bai", { p_mon: mon, p_khoi: khoi ?? null, p_chu_de: chu_de ?? null, p_bai: bai ?? null, p_so: 200 })
+    : await sb.rpc("tro_choi_lay_cau", { p_mon: mon, p_khoi: khoi || "", p_chu_de: chu_de || "", p_so: 200 });
   if (error) throw error;
   const out = [];
   (data || []).forEach((r) => {
@@ -899,7 +971,7 @@ HCTP.moPhong = async (opts = {}) => {
   const coMat = (n) => { boLo.set(n.id, 0); if (!n.online) { n.online = true; phat("nguoi", n); } };
   kenhLen.on("broadcast", { event: "vao" }, ({ payload: p }) => {
     if (!p || !p.id) return;
-    const ten = String(p.ten || "Bạn").slice(0, 24);
+    const ten = HCTP.tenSach(p.ten, "Bạn " + (nguoiChoi.size + 1));
     let doi = p.doi;
     if (!trangThai.tuDoi) doi = null;
     else if (!trangThai.doi.some((d) => d.id === doi)) { // tự chia đội ít người nhất
@@ -925,6 +997,16 @@ HCTP.moPhong = async (opts = {}) => {
     }
     if (traLoi || daNhanCau.has(p.id)) nhan(p.id); // gửi lại (mất xác nhận) vẫn được báo đã nhận
   });
+  /* HS đặt tên đội của mình (chỉ lúc chờ, khi trò có đội); máy chiếu lọc từ xấu rồi báo cả lớp */
+  kenhLen.on("broadcast", { event: "ten_doi" }, ({ payload: p }) => {
+    const n = p && nguoiChoi.get(p.id); if (!n || trangThai.giai_doan !== "cho") return;
+    const d = trangThai.doi.find((x) => x.id === n.doi); if (!d || p.doi !== d.id) return;
+    const ten = String(p.ten || "").replace(/\s+/g, " ").trim().slice(0, 24);
+    if (!ten || HCTP.locTu(ten) || ten === d.ten) return;
+    trangThai.doi = trangThai.doi.map((x) => (x.id === d.id ? { ...x, ten } : x));
+    phat("ten_doi", { doi: d.id, ten, boi: n.ten });
+    gui("trang_thai", trangThai);
+  });
   kenhLen.on("broadcast", { event: "roi" }, ({ payload: p }) => {
     const n = p && nguoiChoi.get(p.id); if (n && n.online) { n.online = false; phat("nguoi", n); }
   });
@@ -933,13 +1015,30 @@ HCTP.moPhong = async (opts = {}) => {
     k.subscribe((st) => { if (st === "SUBSCRIBED") { clearTimeout(hen); ok(); } else if (st === "CHANNEL_ERROR" || st === "TIMED_OUT") { clearTimeout(hen); loi(new Error("Lỗi kênh: " + st)); } });
   });
   await Promise.all([vaoKenh(kenh), vaoKenh(kenhLen)]);
+  /* Rao phòng ở kênh sảnh: màn "Vào phòng" của điện thoại thấy tên trò + mã để bấm vào (Phong 25/12).
+     Mỗi 20 giây một tin, và trả lời ngay (tối đa 1 lần/3 giây) khi có máy mới mở màn Vào phòng. */
+  let kenhSanh = null, henRao = null, lucRao = 0;
+  const rao = () => {
+    if (daDong || !kenhSanh || trangThai.giai_doan === "dong") return;
+    lucRao = Date.now();
+    kenhSanh.send({ type: "broadcast", event: "phong", payload: { ma, ten_tro: trangThai.ten_tro || "", giai_doan: trangThai.giai_doan, so: [...nguoiChoi.values()].filter((x) => x.online).length } }).catch(() => {});
+  };
+  try {
+    kenhSanh = sb.channel("hctp-sanh", { config: { broadcast: { self: false, ack: false } } });
+    let henHoi = null;
+    kenhSanh.on("broadcast", { event: "hoi" }, () => { const con = 3000 - (Date.now() - lucRao); if (con <= 0) rao(); else if (!henHoi) henHoi = setTimeout(() => { henHoi = null; rao(); }, con); });
+    kenhSanh.subscribe((st) => { if (st === "SUBSCRIBED") rao(); });
+    henRao = setInterval(rao, 20000);
+  } catch (e) { kenhSanh = null; }
   const phong = {
     ma, link: HCTP.linkPhong(ma), nguoiChoi,
     on(ev, f) { (ngheTheo[ev] = ngheTheo[ev] || []).push(f); return phong; },
     gui,
     /* gửi trạng thái; nếu đang chờ gửi "chao" thì gộp luôn vào (bớt một lượt gửi cho cả lớp lúc bấm Bắt đầu) */
     capNhat(tt) {
+      const cuGD = trangThai.giai_doan, cuTen = trangThai.ten_tro;
       trangThai = { ...trangThai, ...tt };
+      if (trangThai.giai_doan !== cuGD || trangThai.ten_tro !== cuTen) setTimeout(rao, 50);
       if (choChao.size) { clearTimeout(henChao); henChao = null; const ds = [...choChao].map((id) => ({ id, doi: nguoiChoi.get(id)?.doi ?? null })); choChao.clear(); gui("trang_thai", { ...trangThai, _chao: ds }); }
       else gui("trang_thai", trangThai);
     },
@@ -978,7 +1077,11 @@ HCTP.moPhong = async (opts = {}) => {
     /* kết thúc ván: xepHang (đội/cá nhân) + them.canhan [{id,ten,diem,dung,tong}] để điện thoại hiện điểm riêng.
        Lưu vào trạng thái để điện thoại tải lại trang vẫn thấy kết quả. */
     ketThuc(xepHang, them = {}) { guiDong(); const het = { xep_hang: xepHang || [], canhan: Array.isArray(them && them.canhan) ? them.canhan : null }; trangThai.giai_doan = "het"; trangThai.het = het; gui("het", het); },
-    async dong() { daDong = true; clearTimeout(henChao); clearTimeout(henDong); clearTimeout(henNhan); try { await sb.removeChannel(kenh); } catch (e) {} try { await sb.removeChannel(kenhLen); } catch (e) {} },
+    async dong() {
+      clearInterval(henRao);
+      if (kenhSanh) { try { await kenhSanh.send({ type: "broadcast", event: "dong", payload: { ma } }); } catch (e) {} try { await sb.removeChannel(kenhSanh); } catch (e) {} }
+      daDong = true; clearTimeout(henChao); clearTimeout(henDong); clearTimeout(henNhan); try { await sb.removeChannel(kenh); } catch (e) {} try { await sb.removeChannel(kenhLen); } catch (e) {}
+    },
   };
   return phong;
 };
@@ -1070,8 +1173,29 @@ HCTP.vaoPhong = async (ma, ten, doi) => {
       guiTL();
     },
     doiDoi(d) { doi = d; gui("vao", { id, ten, doi, chonDoi: true }); },
+    datTenDoi(d, tenDoi) { return gui("ten_doi", { id, doi: d, ten: String(tenDoi || "").slice(0, 24) }); },
     async roi() { removeEventListener("pagehide", roiTrang); roiTrang(); clearInterval(henVao); if (choXN) clearTimeout(choXN.h); try { await sb.removeChannel(kenh); } catch (e) {} try { await sb.removeChannel(kenhLen); } catch (e) {} },
   };
+};
+
+/* Màn "Vào phòng": nghe các phòng đang mở. cb(ds) với ds = [{ma, ten_tro, so, giai_doan}], mới nhất trước.
+   Phòng im 50 giây (máy chiếu tắt) thì bỏ khỏi danh sách. Trả về hàm tắt. */
+HCTP.ngheSanh = async (cb) => {
+  const sb = await HCTP.sbGame();
+  const ds = new Map(); let tat = false;
+  const bao = () => { if (tat) return; const now = Date.now(); [...ds].forEach(([k, v]) => { if (now - v.luc > 50000) ds.delete(k); }); cb([...ds.values()].sort((a, b) => b.dau - a.dau)); };
+  const k = sb.channel("hctp-sanh", { config: { broadcast: { self: false, ack: false } } });
+  k.on("broadcast", { event: "phong" }, ({ payload: p }) => {
+    if (!p || !/^[A-Z0-9]{5}$/.test(String(p.ma || ""))) return;
+    const cu = ds.get(p.ma);
+    ds.set(p.ma, { ma: p.ma, ten_tro: String(p.ten_tro || "Trò chơi").slice(0, 60), so: Math.max(0, +p.so || 0), giai_doan: String(p.giai_doan || ""), luc: Date.now(), dau: cu ? cu.dau : Date.now() });
+    bao();
+  });
+  k.on("broadcast", { event: "dong" }, ({ payload: p }) => { if (p && ds.delete(p.ma)) bao(); });
+  const hoi = () => { if (!tat) k.send({ type: "broadcast", event: "hoi", payload: {} }).catch(() => {}); };
+  k.subscribe((st) => { if (st === "SUBSCRIBED") { hoi(); setTimeout(() => { if (!ds.size) hoi(); }, 4500); } });
+  const h = setInterval(bao, 10000);
+  return () => { tat = true; clearInterval(h); try { sb.removeChannel(k); } catch (e) {} };
 };
 
 /* ---------- Khung chung cho trò chơi ----------
@@ -13679,7 +13803,8 @@ try {
       tren.innerHTML = p ? `<span>Phòng ${esc(ma)}${trangThaiKetNoi ? ` · <em class="tc-mang">${esc(trangThaiKetNoi)}</em>` : ""}</span><span class="tc-ai"><span class="tc-ten">${esc(ten)}</span>${d ? `<span class="tc-doi" style="background:${esc(d.mau)}">${esc(d.ten)}</span>` : ""}</span>`
         : `<a class="tc-ve" href="../">← Học cùng Thầy Phong</a><span></span>`;
     };
-    const man = (html, cls = "") => { dungGio(); than.className = "tc-than " + cls; than.innerHTML = html; return than; };
+    let tatSanh = null, nhapTenDoi = null;
+    const man = (html, cls = "") => { dungGio(); if (tatSanh) { const t = tatSanh; tatSanh = null; Promise.resolve(t).then((f) => f && f()).catch(() => {}); } than.className = "tc-than " + cls; than.innerHTML = html; return than; };
     const khoaTL = (so) => ma + ":" + (van ?? 0) + ":" + so;
 
     /* ---------- màn nhập mã + tên ---------- */
@@ -13690,7 +13815,8 @@ try {
         <label class="truong">Tên của em<input class="o-nhap tc-o-ten" name="ten" maxlength="24" autocomplete="name" placeholder="Ví dụ: Minh Anh 10A1"></label>
         ${loi ? `<p class="tb-cau loi">${esc(loi)}</p>` : ""}
         <button class="nut to" data-k="vao" data-bam>Vào phòng</button>
-        <p class="giua tc-nho tc-dn"></p>`, "nhap");
+        <p class="giua tc-nho tc-dn"></p>
+        <section class="tc-sanh" aria-live="polite"><h3>Phòng đang mở</h3><div class="tc-sanh-ds"><p class="giua tc-nho">Đang tìm phòng…</p></div></section>`, "nhap");
       const oMa = than.querySelector("[name=ma]"), oTen = than.querySelector("[name=ten]");
       oMa.value = ma;
       let daGo = false;
@@ -13707,6 +13833,7 @@ try {
         const m = oMa.value.trim(), t = oTen.value.trim().replace(/\s+/g, " ");
         if (m.length !== 5) { H.bao("Mã phòng có 5 ký tự"); oMa.focus(); return; }
         if (!t) { H.bao("Em nhập tên nhé"); oTen.focus(); return; }
+        const loiTen = H.locTu(t); if (loiTen) { H.bao(loiTen, 4000); oTen.focus(); return; }
         ma = m; ten = t.slice(0, 24);
         try { localStorage.setItem("hctp-ten-choi", ten); } catch (e) {}
         ketNoi();
@@ -13714,6 +13841,22 @@ try {
       than.querySelector("[data-k=vao]").onclick = vao;
       [oMa, oTen].forEach((o) => o.addEventListener("keydown", (e) => { if (e.key === "Enter") vao(); }));
       (ma ? oTen : oMa).focus({ preventScroll: true });
+      /* danh sách phòng đang mở: tên trò + mã, bấm là điền mã (Phong 25/12) */
+      const dsS = than.querySelector(".tc-sanh-ds");
+      const veSanh = (ds) => {
+        if (!dsS.isConnected) return;
+        if (!ds.length) { dsS.innerHTML = `<p class="giua tc-nho">Chưa thấy phòng nào. Em nhập mã trên màn hình chiếu.</p>`; return; }
+        dsS.innerHTML = "";
+        ds.slice(0, 12).forEach((r) => {
+          const b = el("button", "tc-sanh-p" + (r.ma === oMa.value ? " on" : ""), `<span class="tc-sanh-ten">${esc(r.ten_tro)}</span><span class="tc-sanh-ma">${esc(r.ma)}</span><small>${r.so} bạn${r.giai_doan === "choi" ? " · đang chơi" : r.giai_doan === "het" ? " · vừa xong ván" : " · đang chờ"}</small>`);
+          b.type = "button";
+          b.onclick = () => { oMa.value = r.ma; dsS.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); if (oTen.value.trim()) vao(); else { H.bao("Em nhập tên rồi bấm Vào phòng"); oTen.focus(); } };
+          dsS.appendChild(b);
+        });
+      };
+      const tatP = H.ngheSanh(veSanh).catch(() => { if (dsS.isConnected) dsS.innerHTML = `<p class="giua tc-nho">Không tải được danh sách phòng. Em nhập mã trên màn hình chiếu.</p>`; return null; });
+      tatSanh = tatP;
+      setTimeout(() => { if (dsS.isConnected && /Đang tìm/.test(dsS.textContent)) veSanh([]); }, 5000);
     };
 
     /* ---------- kết nối ---------- */
@@ -13781,10 +13924,27 @@ try {
     const veCho = (loiNhan) => {
       cau = null;
       const chonDoi = tt && tt.tuDoi && (tt.doi || []).length && tt.giai_doan === "cho";
+      const datTen = !loiNhan && tt && (tt.doi || []).length && tt.giai_doan === "cho" && tt.doi.some((x) => x.id === doiCuaToi);
       man(`<h2>${esc(loiNhan || "Chờ thầy cô bắt đầu")}</h2><div class="tc-xoay"></div>
         <p class="giua">Em là <b>${esc(ten)}</b>${tt && tt.ten_tro ? ` · ${esc(tt.ten_tro)}` : ""}</p>
         ${chonDoi ? `<p class="giua tc-nho">Chọn đội của em:</p><div class="tc-chon-doi"></div>` : ""}
+        ${datTen ? `<form class="tc-ten-doi"><label class="truong">Đặt tên cho đội của em<input class="o-nhap" name="td" maxlength="24" autocomplete="off" placeholder="Tên đội mới"></label><button class="nut" type="submit">Lưu tên đội</button></form>` : ""}
         <button class="nut phu" data-k="roi">Rời phòng</button>`, "cho");
+      if (datTen) {
+        const f = than.querySelector(".tc-ten-doi"), o = f.querySelector("input");
+        const dCua = tt.doi.find((x) => x.id === doiCuaToi);
+        o.value = nhapTenDoi != null ? nhapTenDoi : ""; o.placeholder = dCua ? dCua.ten : "Tên đội mới";
+        o.oninput = () => { nhapTenDoi = o.value; };
+        f.onsubmit = async (e) => {
+          e.preventDefault();
+          const t = o.value.replace(/\s+/g, " ").trim();
+          if (!t) { o.focus(); return; }
+          const loi = H.locTu(t); if (loi) { H.bao(loi, 4000); o.focus(); return; }
+          if (!p) return;
+          const ok = await p.datTenDoi(doiCuaToi, t);
+          nhapTenDoi = null; H.bao(ok === false ? "Chưa gửi được, em thử lại" : "Đã gửi tên đội, chờ máy chiếu cập nhật"); rung(20);
+        };
+      }
       if (chonDoi) {
         const box = than.querySelector(".tc-chon-doi");
         tt.doi.forEach((d) => {
@@ -14147,8 +14307,12 @@ try {
         const conDung = () => l === luot && vung.isConnected;
         if (k === "kho") {
           try {
-            const bos = S.khoMon[S.mon] || (S.khoMon[S.mon] = await H.kho.dsBo(S.mon));
+            const bosTat = S.khoMon[S.mon] || (S.khoMon[S.mon] = await H.kho.dsBo(S.mon));
             if (!conDung()) return;
+            /* HS đăng nhập: bộ câu của khối mình và bộ không ghi khối */
+            const ndK = S.nd || (await H.hoSo().catch(() => null));
+            const khoiHS = ndK && ndK.hs ? ((String(ndK.lop).match(/^\s*(\d{1,2})/) || [])[1] || "") : "";
+            const bos = khoiHS ? bosTat.filter((b) => !b.khoi || String(b.khoi) === khoiHS) : bosTat;
             vung.innerHTML = "";
             if (!bos.length) { vung.innerHTML = `<p class="goi-y">Kho game môn ${esc(tenMon(S.mon))} chưa có bộ câu hỏi.${nd && nd.gv ? ' Thêm câu ở <a href="#/kho">Kho câu hỏi</a>.' : ""}</p>`; return; }
             vung.appendChild(dsNut(bos, (b) => "kho:" + b.khoa, (b) => `<span>${esc(b.bo)}${b.chu_de ? " · " + esc(b.chu_de) : ""}</span><small>${b.khoi ? "Khối " + b.khoi + " · " : ""}${b.so} câu${b.nguoi_tao ? " · " + esc(b.nguoi_tao) : ""}</small>`, async (b) => ({ nhan: "Kho game: " + b.bo, cau: await H.kho.cauCuaBo(b) })));
@@ -14169,14 +14333,78 @@ try {
             if (ds.length) vung.appendChild(dsNut(ds, (d) => "de:" + d.id, (d) => `<span>${esc(d.tieu_de || "Đề " + d.id)}</span><small>${d.khoi ? "Khối " + esc(d.khoi) : ""}</small>`, async (d) => ({ nhan: "Đề: " + (d.tieu_de || d.id), cau: await H.hanGio(H.cauHoiCuaDe(d)) })));
           } catch (e) { if (conDung()) loiTai(e); }
         } else if (k === "nh") {
+          /* Ngân hàng theo khối → chủ đề → bài. HS đăng nhập: chỉ khối của em (và khối Chung), đủ các chủ đề của khối;
+             chủ đề thầy cô chưa mở cho tự luyện vẫn hiện tên nhưng mờ (Phong 25/12). */
           try {
-            const ds = (await H.hanGio(H.chuDeNganHang(S.mon))).filter((x) => x.mon === S.mon && x.n > 0);
-            if (!conDung()) return;
+            const nd = S.nd || (await H.hoSo().catch(() => null)); // hồ sơ có thể về sau khi vẽ thiết lập
             const gv = !!(nd && nd.gv);
-            vung.innerHTML = ds.length ? "" : `<p class="goi-y">${gv ? `Ngân hàng chưa có câu môn ${esc(tenMon(S.mon))}.` : `Thầy cô chưa mở chủ đề nào của môn ${esc(tenMon(S.mon))} cho trò chơi.`}</p>`;
-            if (ds.length) vung.appendChild(dsNut(ds, (x) => "nh:" + x.mon + "|" + x.khoi + "|" + x.chu_de, (x) => `<span>${esc(x.chu_de || "Không chủ đề")}</span><small>${x.khoi ? "Khối " + esc(x.khoi) + " · " : ""}${x.n} câu${gv && x.cuaToi ? (x.bat ? ` · HS tự luyện được ${x.bat}` : " · chỉ dùng trên lớp") : ""}</small>`, async (x) => ({ nhan: "Ngân hàng: " + (x.chu_de || "không chủ đề"), cau: await H.hanGio(H.cauHoiNganHang(x)) })));
+            const tat = (await H.hanGio(H.baiNganHang(S.mon))).filter((x) => x.mon === S.mon);
+            if (!conDung()) return;
+            const tenKhoi = (k2) => (/^\d+$/.test(k2) ? "Lớp " + k2 : k2 === "chung" ? "Chung" : k2 ? k2 : "Khác");
+            const thuTu = (k2) => (/^\d+$/.test(k2) ? +k2 : k2 === "chung" ? 50 : 99);
+            const khoiHS = nd && nd.hs ? ((String(nd.lop).match(/^\s*(\d{1,2})/) || [])[1] || "") : "";
+            let cacKhoi = [...new Set(tat.map((x) => x.khoi))].sort((a, b) => thuTu(a) - thuTu(b));
+            if (khoiHS) cacKhoi = cacKhoi.filter((k2) => k2 === khoiHS || k2 === "chung" || k2 === "");
+            if (khoiHS && !cacKhoi.includes(khoiHS)) cacKhoi.unshift(khoiHS);
+            if (!cacKhoi.length) { vung.innerHTML = `<p class="goi-y">${gv ? `Ngân hàng chưa có câu môn ${esc(tenMon(S.mon))}.` : `Thầy cô chưa mở chủ đề nào của môn ${esc(tenMon(S.mon))} cho trò chơi.`}</p>`; return; }
+            if (!cacKhoi.includes(c.nhKhoi)) c.nhKhoi = khoiHS || cacKhoi[0];
+            vung.innerHTML = "";
+            if (khoiHS) vung.appendChild(el("p", "goi-y nh-ghi", `Em học lớp ${esc(nd.lop)}: ngân hàng hiện câu khối ${esc(khoiHS)}.`));
+            const hang = el("div", "nh-khoi"); hang.setAttribute("role", "tablist");
+            const cay = el("div", "nh-cay");
+            vung.append(hang, cay);
+            const chon = (b, khoa, nhan, tai) => {
+              vung.querySelectorAll(".nh-cay button.on").forEach((x) => x.classList.remove("on")); b.classList.add("on");
+              tbCau.className = "tb-cau"; tbCau.textContent = "Đang tải câu hỏi…"; nutBD.disabled = true;
+              const l2 = ++luot;
+              tai().then((cau) => { if (l2 !== luot) return; chonNguon(khoa, nhan, cau); })
+                .catch((e) => { if (l2 !== luot) return; b.classList.remove("on"); kiemTra(); tbCau.className = "tb-cau loi"; tbCau.textContent = "Không tải được câu hỏi: " + (e.message || e); });
+            };
+            const veCay = () => {
+              hang.querySelectorAll("button").forEach((b) => { b.classList.toggle("on", b.dataset.k === c.nhKhoi); b.setAttribute("aria-selected", b.dataset.k === c.nhKhoi); });
+              cay.innerHTML = "";
+              const dong = tat.filter((x) => x.khoi === c.nhKhoi);
+              const coBai = dong.some((x) => x.coBai);
+              const tong = dong.reduce((a, x) => a + x.n, 0);
+              if (!dong.length) { cay.appendChild(el("p", "goi-y", `Khối ${esc(c.nhKhoi)} chưa có câu môn ${esc(tenMon(S.mon))}.`)); return; }
+              if (coBai && tong > 0) {
+                const k2 = "nh:" + S.mon + "|" + c.nhKhoi + "|*|*";
+                const b = el("button", "nh-ca" + (c.chon && c.chon.khoa === k2 ? " on" : ""), `<span>🎲 Ngẫu nhiên cả ${esc(tenKhoi(c.nhKhoi).toLowerCase())}</span><small>${tong} câu</small>`);
+                b.onclick = () => chon(b, k2, "Ngân hàng: cả " + tenKhoi(c.nhKhoi).toLowerCase(), () => H.hanGio(H.cauHoiNganHang({ mon: S.mon, khoi: c.nhKhoi, chu_de: null, bai: null, coBai: true })));
+                cay.appendChild(b);
+              }
+              const nhom = new Map();
+              dong.forEach((x) => { if (!nhom.has(x.chu_de)) nhom.set(x.chu_de, []); nhom.get(x.chu_de).push(x); });
+              [...nhom].forEach(([cd, ds2]) => {
+                const n = ds2.reduce((a, x) => a + x.n, 0), tg = ds2.reduce((a, x) => a + x.tong, 0);
+                const hop2 = el("div", "nh-cd" + (n ? "" : " mo-chua"));
+                const k2 = "nh:" + S.mon + "|" + c.nhKhoi + "|" + cd + "|*";
+                const b = el("button", "nh-cd-dau" + (c.chon && c.chon.khoa === k2 ? " on" : ""), `<span>${esc(cd || "Chưa có chủ đề")}</span><small>${n ? n + " câu" : gv ? tg + " câu · chưa mở cho HS" : "Thầy cô chưa mở"}</small>`);
+                b.disabled = !n;
+                b.onclick = () => chon(b, k2, "Ngân hàng: " + (cd || "chưa có chủ đề"), () => H.hanGio(H.cauHoiNganHang({ mon: S.mon, khoi: c.nhKhoi, chu_de: cd, bai: null, coBai: ds2[0].coBai })));
+                hop2.appendChild(b);
+                const cacBai = ds2.filter((x) => x.bai);
+                if (cacBai.length) {
+                  const bx = el("div", "nh-bai");
+                  cacBai.forEach((x) => {
+                    const k3 = "nh:" + S.mon + "|" + c.nhKhoi + "|" + cd + "|" + x.bai;
+                    const bb = el("button", c.chon && c.chon.khoa === k3 ? "on" : "", `${esc(x.bai)}${x.n ? ` <small>${x.n}</small>` : ""}`);
+                    bb.disabled = !x.n;
+                    bb.onclick = () => chon(bb, k3, "Ngân hàng: " + x.bai, () => H.hanGio(H.cauHoiNganHang({ mon: S.mon, khoi: c.nhKhoi, chu_de: cd, bai: x.bai, coBai: true })));
+                    bx.appendChild(bb);
+                  });
+                  hop2.appendChild(bx);
+                }
+                cay.appendChild(hop2);
+              });
+              if (!gv && !tong) cay.appendChild(el("p", "goi-y", "Các chủ đề trên thầy cô chưa mở cho tự luyện. Em nhờ thầy cô mở, hoặc dùng Kho game, Dán nhanh, Bộ mẫu."));
+            };
+            cacKhoi.forEach((k2) => { const b = el("button", "", esc(tenKhoi(k2))); b.dataset.k = k2; b.setAttribute("role", "tab"); b.onclick = () => { c.nhKhoi = k2; veCay(); }; hang.appendChild(b); });
+            veCay();
             /* GV: bật/tắt cho học sinh, khách tự luyện chủ đề của mình */
-            const cuaToi = ds.filter((x) => x.cuaToi);
+            const gopCd = new Map();
+            tat.filter((x) => x.cuaToi).forEach((x) => { const kk = x.khoi + "|" + x.chu_de; const g = gopCd.get(kk) || { mon: x.mon, khoi: x.khoi, chu_de: x.chu_de, bat: 0, tong: 0 }; g.bat += x.bat; g.tong += x.tong; gopCd.set(kk, g); });
+            const cuaToi = [...gopCd.values()];
             if (gv && cuaToi.length) {
               const bt = el("details", "nh-bat");
               bt.innerHTML = `<summary>Cho học sinh tự luyện bằng chủ đề nào?</summary><p class="goi-y">Mặc định câu ngân hàng chỉ dùng khi thầy cô chiếu trên lớp. Bật chủ đề để học sinh và khách tự chơi ở nhà: máy các em không nhận đáp án, máy chủ chấm từng câu sau khi các em trả lời (hiện dùng được với trò ${esc(H.tro.filter((t) => t.kiemMayChu).map((t) => t.ten).join(", ") || "chấm từng câu")}). Đừng bật chủ đề có câu dùng cho đề kiểm tra.</p><div class="nh-ds"></div>`;
@@ -14286,7 +14514,7 @@ try {
         for (let i = 0; i < c.soDoi; i++) {
           const o = el("label", "doi-o"); o.innerHTML = `<i style="background:${H.mauDoi[i]}"></i><input class="o-nhap" maxlength="24" aria-label="Tên đội ${i + 1}">`;
           const inp = o.querySelector("input"); inp.value = c.tenDoi[i] || H.tenDoiMacDinh[i] || "Đội " + (i + 1);
-          inp.oninput = () => { c.tenDoi[i] = inp.value; };
+          inp.oninput = () => { const loi = H.locTu(inp.value); inp.classList.toggle("loi", !!loi); inp.title = loi || ""; c.tenDoi[i] = loi ? "" : inp.value; };
           box.appendChild(o);
         }
       };
@@ -14354,7 +14582,15 @@ try {
   const moKhung = (tro, thoat) => {
     app.innerHTML = "";
     const k = el("div"); app.appendChild(k);
-    return H.khungTro(k, { tieuDe: tro.ten, thoat });
+    const v = H.khungTro(k, { tieuDe: tro.ten, thoat });
+    if (dang && dang.phong && dang.tro === tro) ganMaPhong(tro, dang.phong.ma);
+    return v;
+  };
+  /* thanh trên: tên trò + mã phòng luôn hiện để bạn đến sau thấy và vào (Phong 25/12) */
+  const ganMaPhong = (tro, ma) => {
+    const td = app.querySelector(".hk-tren .hk-td"); if (!td || !ma) return;
+    td.classList.add("co-ma");
+    td.innerHTML = `<span class="hk-ten">${esc(tro.ten)}</span><span class="hk-ma" title="Mã phòng: học sinh vào trang trò chơi, bấm Vào phòng và nhập mã này">Mã phòng <b>${esc(ma)}</b></span>`;
   };
   const veThietLapLai = (tro) => { dungChoi(); if (tuyen().a === "tro" && tuyen().b === tro.id) veThietLap(tro); else location.hash = "#/tro/" + encodeURIComponent(tro.id); };
 
@@ -14384,12 +14620,20 @@ try {
         }
         if (!conDung()) { phong.dong(); return; }
         dang.phong = phong;
+        ganMaPhong(tro, phong.ma);
       } else {
         // dùng lại phòng cũ: cập nhật đội (số đội/tên có thể đã đổi)
       }
       phong.capNhat({ giai_doan: "cho", het: null, van_id: null, tro: tro.id, mon: S.mon, ten_tro: tro.ten, doi: cb.doi, tuDoi: tro.dienThoai === "doi" });
       phong.nguoiChoi.forEach((n) => { if (cb.doi.length && !cb.doi.some((d) => d.id === n.doi)) phong.doiDoi(n.id, cb.doi[0].id); });
       const pv = bocPhong(phong); dang.pv = pv;
+      /* HS đổi tên đội ở điện thoại (máy chiếu đã lọc từ xấu): ghi vào ván này và thiết lập */
+      pv.on("ten_doi", (d) => {
+        const i = cb.doi.findIndex((x) => x.id === d.doi); if (i < 0) return;
+        cb.doi[i].ten = d.ten; if (Array.isArray(c.tenDoi)) c.tenDoi[i] = d.ten;
+        H.bao(`${d.boi} đổi tên đội thành “${d.ten}”`);
+        veCot();
+      });
       vung.innerHTML = "";
       const w = el("div", "cho" + (cb.doi.length ? " co-doi" : ""));
       w.appendChild(H.oPhong(pv, { doi: cb.doi }));

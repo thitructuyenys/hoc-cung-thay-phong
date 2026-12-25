@@ -1,12 +1,12 @@
 {
- "ban": "20261225z",
+ "ban": "20261225y2",
  "ghi_chu": "Số phiên bản từng tệp module. Sửa một module: tải tệp đó + tệp này (đổi số). 'tat': tắt khẩn cấp module lỗi. 'quan_tri': các phần của trang quản trị, nạp theo thứ tự.",
  "module": {
   "dich-vu": {
    "ten": "Nén ảnh, người online",
    "tep": {
     "nen_anh.js": "18",
-    "online.js": "20261221c",
+    "online.js": "20261225y2",
     "core/online-cham.js": "20261222g"
    }
   },
@@ -20,7 +20,7 @@
    "ten": "Nhắn tin",
    "tep": {
     "chat18_core.js": "20261225w",
-    "idx_chat.js": "20261225w"
+    "idx_chat.js": "20261225y2"
    }
   },
   "tro-giup": {
@@ -38,15 +38,15 @@
   "phien-dung": {
    "ten": "Tự đăng xuất khi để yên, báo có bản cập nhật",
    "tep": {
-    "core/phien-dung.js": "20261224p"
+    "core/phien-dung.js": "20261225y2"
    }
   },
   "app-dt": {
    "ten": "Điện thoại kiểu app: lưới chức năng, thanh dưới, nhân vật trợ giúp; báo tin nhắn mới; báo đề đang chờ làm",
    "tep": {
-    "core/bao-tin.js": "20261223j",
+    "core/bao-tin.js": "20261225y2",
     "mod/trang-chu/app-dt.js": "20261223m",
-    "core/de-cho.js": "20261223m"
+    "core/de-cho.js": "20261225y2"
    }
   }
  },
@@ -67,7 +67,7 @@
    "id": "qt-khung",
    "ten": "Khung quản trị: đăng nhập, danh sách đề, điều hướng tab, hộp thoại",
    "tep": "core/qt-khung.js",
-   "v": "20261225x"
+   "v": "20261225y2"
   },
   {
    "id": "thi-soan-de",
@@ -85,7 +85,7 @@
    "id": "thi-quan-ly",
    "ten": "Ngân hàng câu hỏi, giám sát, chấm, thống kê, học sinh, dung lượng",
    "tep": "mod/thi/qt-quan-ly.js",
-   "v": "20261225x"
+   "v": "20261225y2"
   },
   {
    "id": "thi-thu-muc",
@@ -109,7 +109,7 @@
    "id": "phan-quyen",
    "ten": "Phân quyền: quyền theo vai trò, quyền riêng, số phút tự đăng xuất",
    "tep": "mod/he-thong/qt-phan-quyen.js",
-   "v": "20261225x"
+   "v": "20261225y2"
   },
   {
    "id": "mon-hoc",
@@ -145,7 +145,7 @@
    "id": "hs-tro-giup",
    "ten": "HS trợ giúp: cấp quyền, soạn đề luyện tập, ngân hàng",
    "tep": "mod/lop-hoc/tro-giup.js",
-   "v": "20261224s"
+   "v": "20261225y2"
   },
   {
    "id": "dung-luong",
@@ -181,13 +181,19 @@
    "id": "phien-dung",
    "ten": "Tự đăng xuất khi để yên, báo có bản cập nhật",
    "tep": "core/phien-dung.js",
-   "v": "20261224p"
+   "v": "20261225y2"
   },
   {
    "id": "bang-qt",
    "ten": "Bảng dữ liệu: bấm tiêu đề sắp xếp, kéo co giãn cột",
    "tep": "core/qt-bang.js",
    "v": "20261225v"
+  },
+  {
+   "id": "cu-chi-qt",
+   "ten": "Menu chuột phải ở mọi mục, cử chỉ điện thoại (nhấn giữ, vuốt, kéo làm mới)",
+   "tep": "core/qt-cu-chi.js",
+   "v": "20261225y2"
   }
  ]
 }
