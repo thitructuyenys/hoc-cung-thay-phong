@@ -15,9 +15,9 @@
 <title>Quản trị đề thi · Học cùng thầy Phong</title><link rel="icon" type="image/svg+xml" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"%3E%3Crect x="2.25" y="2.25" width="59.5" height="59.5" rx="15" fill="%23f0f8f2" stroke="%23e9801a" stroke-width="2.5"/%3E%3Cpath d="M10 26Q21 22 31 27.5V52Q21 46.5 10 50Z" fill="%230f5a3c"/%3E%3Cpath d="M54 26Q43 22 33 27.5V52Q43 46.5 54 50Z" fill="%231a7a52"/%3E%3Cpath d="M14.5 32Q21 30.2 27 33M14.5 37.5Q21 35.7 27 38.5M37 33Q43 30.2 49.5 32M37 38.5Q43 35.7 49.5 37.5" stroke="%238cbea5" stroke-width="1.8" fill="none" stroke-linecap="round"/%3E%3Cpath d="M22 9.5L30 15 22 20.5" fill="none" stroke="%23e9801a" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/%3E%3Crect x="33" y="17.2" width="10" height="3.8" rx="1.9" fill="%23e9801a"/%3E%3C/svg%3E'>
 <link rel="preconnect" href="https://qoigfrlxvkekimkkzydk.supabase.co" crossorigin>
 <link rel="modulepreload" href="thu-vien/supabase-2.121.0.js">
-<link rel="modulepreload" href="core/hctp.js?v=20261225y2">
+<link rel="modulepreload" href="core/hctp.js?v=20261225z">
 <link rel="modulepreload" href="core/qt-nap.js?v=20261224p">
-<link rel="modulepreload" href="core/qt-khung.js?v=20261225y2">
+<link rel="modulepreload" href="core/qt-khung.js?v=20261225z">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"></noscript>
@@ -306,9 +306,10 @@ else if(g){g.hidden=false;}}catch(e){}})();</script>
           <select class="inp" id="lDe" style="width:auto;max-width:320px" aria-label="Chọn đề"></select>
           <select class="inp" id="lLop" style="width:auto" aria-label="Lọc lớp"><option value="">Mọi lớp</option></select>
           <span class="pill m" id="lConn">Đang kết nối...</span>
+          <button class="btn alt" id="lDP" type="button" hidden title="Bài học sinh nộp qua đường dự phòng khi máy chủ chính bận. Bấm để đưa ngay vào Sổ điểm.">⏳ Bài dự phòng</button>
         </div>
       </div>
-      <p class="hint" style="margin-bottom:10px">Cập nhật trực tiếp khi học sinh trả lời, rời trang hoặc nộp bài. Máy em nào im lặng quá 90 giây (mất mạng, tắt máy) hiện chấm đỏ; khi có mạng lại bài làm được nối tiếp. Học sinh bấm "Hỏi giáo viên" khi gặp trục trặc, tin nhắn hiện ở nút 💬.</p>
+      <p class="hint" style="margin-bottom:10px">Tự tải lại 15 giây một lần. Đã nộp ghi kèm giờ nộp; còn hạn mà chưa nộp là "Đang làm bài". Máy em nào chưa nộp mà im lặng quá 5 phút (mất mạng, tắt máy) hiện "Mất tín hiệu"; khi có mạng lại bài làm được nối tiếp. Học sinh bấm "Hỏi giáo viên" khi gặp trục trặc, tin nhắn hiện ở nút 💬.</p>
       <div class="kpis" id="lKpi"></div>
       <div class="tblwrap"><table>
         <thead><tr><th>#</th><th>Họ và tên</th><th>Lớp</th><th>Trạng thái</th><th class="num">Đã làm</th><th class="num">Rời trang</th><th>Còn lại</th><th>Tín hiệu cuối</th><th></th></tr></thead>
@@ -493,9 +494,9 @@ else if(g){g.hidden=false;}}catch(e){}})();</script>
 <div id="printArea"></div>
 <!-- Đợt B: mã quản trị nằm ở các tệp riêng; core/qt-nap.js nạp từng phần (tab), phần lỗi không làm hỏng phần khác -->
 <script src="thu-vien/parser.js?v=20261222i" defer></script>
-<script src="thu-vien/hien-thi.js?v=20261221b" defer></script>
+<script src="thu-vien/hien-thi.js?v=20261225z" defer></script>
 <script src="thu-vien/xh.js?v=20261221b" defer></script>
-<script src="core/tro-ly.js?v=20261222h" defer></script>
+<script src="core/tro-ly.js?v=20261225z" defer></script>
 <script src="core/qt-led.js?v=20261222i" defer></script>
 <script src="mod/trang-chu/tc-chung.js?v=20261224q" defer></script>
 <script src="nen_anh.js?v=18" defer></script>
