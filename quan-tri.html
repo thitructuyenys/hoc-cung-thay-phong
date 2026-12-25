@@ -16,7 +16,7 @@
 <link rel="modulepreload" href="thu-vien/supabase-2.121.0.js">
 <link rel="modulepreload" href="core/hctp.js?v=20261224p">
 <link rel="modulepreload" href="core/qt-nap.js?v=20261224p">
-<link rel="modulepreload" href="core/qt-khung.js?v=20261225v">
+<link rel="modulepreload" href="core/qt-khung.js?v=20261225x">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"></noscript>
@@ -36,6 +36,8 @@
 <link rel="stylesheet" href="core/giao-dien-10.css?v=20261224gd">
 <script src="core/giao-dien-10.js?v=20261224gd" defer></script>
 <link rel="stylesheet" href="core/qt-dot-v.css?v=20261225v">
+<link rel="stylesheet" href="core/qt-dot-x.css?v=20261225x">
+<script src="core/qt-thanh-ben.js?v=20261225x" defer></script>
 </head>
 <body>
 <header class="top"><div class="top-in">
@@ -134,7 +136,7 @@ else if(g){g.hidden=false;}}catch(e){}})();</script>
         <div class="row">
           <input class="inp" id="qSearch" type="search" placeholder="Tìm đề..." style="width:200px" aria-label="Tìm đề">
           <select class="inp" id="qMon" style="width:auto" aria-label="Lọc môn"><option value="">Mọi môn</option><option value="tin_hoc">Tin học</option><option value="toan">Toán</option></select>
-          <a class="btn alt" href="#hs" id="btnToHS" title="Lớp học → Danh sách học sinh">👥 Nhập danh sách lớp</a>
+          <!-- đợt X: bỏ lối tắt “Nhập danh sách lớp” ở trang Đề thi; nhập danh sách ở Lớp học -->
           <button class="btn orange" type="button" id="btnNew">+ Tạo đề mới</button>
         </div>
       </div>
