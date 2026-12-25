@@ -1,0 +1,46 @@
+name: Sắp xếp tệp đợt Z
+# Chạy một lần (đợt Z 25/12/2026): đưa 2 tệp tên tạm + 14 tệp trong gói zip về đúng chỗ (kiểm mã từng tệp), đẩy lên, rồi tự xóa tệp này.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sap-xep-dot-z.yml']
+permissions:
+  contents: write
+concurrency:
+  group: sap-xep-dot-z
+  cancel-in-progress: false
+jobs:
+  sapxep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Đổi tên tệp
+        run: |
+          set -euo pipefail
+          kiem() { h=$(git hash-object "$1"); case "$h" in "$2"*) ;; *) echo "Sai mã $1 ($h)"; exit 1;; esac; }
+          chuyen() { test -f "$1" || { echo "Thiếu $1"; exit 1; }; kiem "$1" "$3"; mkdir -p "$(dirname "$2")"; git mv -f "$1" "$2"; }
+          chuyen upload-01f4848892befc3c.js core/hctp.js a02d5b1d
+          chuyen upload-e0134bc7ac6d169b.js mod/thi/thi.js bb700a23
+          test -f upload-c6f308c3b064e435.zip || { echo 'Thiếu gói zip'; exit 1; }
+          mkdir -p /tmp/z && unzip -q upload-c6f308c3b064e435.zip -d /tmp/z
+          kiem /tmp/z/mod/trang-chu/ket-noi.js ce0275af; mkdir -p "$(dirname mod/trang-chu/ket-noi.js)"; cp -f /tmp/z/mod/trang-chu/ket-noi.js mod/trang-chu/ket-noi.js; git add mod/trang-chu/ket-noi.js
+          kiem /tmp/z/core/qt-khung.js 66ba5b07; mkdir -p "$(dirname core/qt-khung.js)"; cp -f /tmp/z/core/qt-khung.js core/qt-khung.js; git add core/qt-khung.js
+          kiem /tmp/z/mod/thi/qt-quan-ly.js 29fb8aaf; mkdir -p "$(dirname mod/thi/qt-quan-ly.js)"; cp -f /tmp/z/mod/thi/qt-quan-ly.js mod/thi/qt-quan-ly.js; git add mod/thi/qt-quan-ly.js
+          kiem /tmp/z/mod/he-thong/qt-phan-quyen.js 0350288c; mkdir -p "$(dirname mod/he-thong/qt-phan-quyen.js)"; cp -f /tmp/z/mod/he-thong/qt-phan-quyen.js mod/he-thong/qt-phan-quyen.js; git add mod/he-thong/qt-phan-quyen.js
+          kiem /tmp/z/mod/he-thong/qt-nguoi-dung.js b70254af; mkdir -p "$(dirname mod/he-thong/qt-nguoi-dung.js)"; cp -f /tmp/z/mod/he-thong/qt-nguoi-dung.js mod/he-thong/qt-nguoi-dung.js; git add mod/he-thong/qt-nguoi-dung.js
+          kiem /tmp/z/core/tro-ly.js 6a8aa10c; mkdir -p "$(dirname core/tro-ly.js)"; cp -f /tmp/z/core/tro-ly.js core/tro-ly.js; git add core/tro-ly.js
+          kiem /tmp/z/core/ho-so.js bc04e5b7; mkdir -p "$(dirname core/ho-so.js)"; cp -f /tmp/z/core/ho-so.js core/ho-so.js; git add core/ho-so.js
+          kiem /tmp/z/idx_faq18.js cb2aa1c7; mkdir -p "$(dirname idx_faq18.js)"; cp -f /tmp/z/idx_faq18.js idx_faq18.js; git add idx_faq18.js
+          kiem /tmp/z/core/de-cho.js 0b870c5c; mkdir -p "$(dirname core/de-cho.js)"; cp -f /tmp/z/core/de-cho.js core/de-cho.js; git add core/de-cho.js
+          kiem /tmp/z/core/giao-dien.css 8c0a6000; mkdir -p "$(dirname core/giao-dien.css)"; cp -f /tmp/z/core/giao-dien.css core/giao-dien.css; git add core/giao-dien.css
+          kiem /tmp/z/index.html 584c5ed9; mkdir -p "$(dirname index.html)"; cp -f /tmp/z/index.html index.html; git add index.html
+          kiem /tmp/z/thi.html e5a90020; mkdir -p "$(dirname thi.html)"; cp -f /tmp/z/thi.html thi.html; git add thi.html
+          kiem /tmp/z/quan-tri.html 69fc4759; mkdir -p "$(dirname quan-tri.html)"; cp -f /tmp/z/quan-tri.html quan-tri.html; git add quan-tri.html
+          kiem /tmp/z/phien.json a6893022; mkdir -p "$(dirname phien.json)"; cp -f /tmp/z/phien.json phien.json; git add phien.json
+          git rm -q upload-c6f308c3b064e435.zip
+          git rm -q .github/workflows/sap-xep-dot-z.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Đợt Z: nhớ tạm truy vấn trang chủ, nộp bài dự phòng (phần trang), Bé Bit, hiện tên, chấm bài từ nhãn chờ chấm, chuyển lớp, sửa Giám sát (16 tệp)"
+          git push
