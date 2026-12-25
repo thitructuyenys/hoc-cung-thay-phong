@@ -1548,6 +1548,22 @@ Mặt Trăng tự phát ra ánh sáng.
 HCTP.boMauTheoMon = (mon) => (mon === "tin_hoc" ? HCTP.boMau() : mon === "toan" ? HCTP.boMauToan() : HCTP.boMauChung());
 
 </script>
+<script>
+/* đợt AA 25/12/2026: quyền trò chơi của học sinh (Quản trị → Phân quyền → cột Học sinh). Máy chủ chặn phần lấy câu hỏi khi tự mở trò; trang chặn vào phòng. */
+(function () {
+  var H = window.HCTP; if (!H) return; var cho = null;
+  function lay() { if (cho) return cho; cho = (async function () { try { var n = await H.nguoiDung(); if (!n || n.gv) return null; var sb = await H.sb(); var r = await sb.rpc("quyen_ho_so"); return r && !r.error && r.data ? r.data : null; } catch (e) { return null; } })(); return cho; }
+  function chan(t) { try { H.bao(t, 5000); } catch (e) {} var e = new Error(t); e.quyen = 1; return e; }
+  var vao = H.vaoPhong, mo = H.moPhong;
+  if (typeof vao === "function") H.vaoPhong = async function () { var q = await lay(); if (q && q.hs_tro_choi === false) throw chan("Thầy cô đang tắt trò chơi cho tài khoản của em."); return vao.apply(this, arguments); };
+  if (typeof mo === "function") H.moPhong = async function () { var q = await lay(); if (q && (q.hs_tro_choi === false || q.hs_tao_phong === false)) throw chan(q.hs_tro_choi === false ? "Thầy cô đang tắt trò chơi cho tài khoản của em." : "Thầy cô đang tắt chức năng tự mở trò chơi, tạo phòng cho tài khoản của em. Em vào phòng bạn tạo bằng mã phòng nhé."); return mo.apply(this, arguments); };
+  lay().then(function (q) { if (!q || q.hs_tro_choi !== false) return;
+    var d = document.createElement("div"); d.setAttribute("role", "alert");
+    d.style.cssText = "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,20,14,.82)";
+    d.innerHTML = '<div style="max-width:440px;background:#fff;color:#14261c;border-radius:18px;padding:22px 22px 18px;text-align:center;font:600 16px/1.5 system-ui,sans-serif">Thầy cô đang tắt trò chơi cho tài khoản của em. Em nhắn thầy cô nếu cần nhé.<br><a href="../" style="display:inline-block;margin-top:14px;padding:10px 18px;border-radius:12px;background:#0f5a3c;color:#fff;text-decoration:none">Về trang chủ</a></div>';
+    document.body.appendChild(d); });
+})();
+</script>
 <script>/* src/ba-chieu.js */
 /* ===== Khung 3D dùng chung cho trò chơi (HCTP.ba) =====
    three.js (MIT) lưu kèm trang ở vendor/three.module.min.js, nạp khi cần, không gọi CDN.
