@@ -1,5 +1,5 @@
 {
- "ban": "20261225v",
+ "ban": "20261225w",
  "ghi_chu": "Số phiên bản từng tệp module. Sửa một module: tải tệp đó + tệp này (đổi số). 'tat': tắt khẩn cấp module lỗi. 'quan_tri': các phần của trang quản trị, nạp theo thứ tự.",
  "module": {
   "dich-vu": {
@@ -19,8 +19,8 @@
   "chat": {
    "ten": "Nhắn tin",
    "tep": {
-    "chat18_core.js": "20261223m",
-    "idx_chat.js": "20261223l"
+    "chat18_core.js": "20261225w",
+    "idx_chat.js": "20261225w"
    }
   },
   "tro-giup": {
@@ -79,7 +79,7 @@
    "id": "chat-qt",
    "ten": "Tin nhắn của giáo viên",
    "tep": "mod/chat/qt.js",
-   "v": "20261224u"
+   "v": "20261225w"
   },
   {
    "id": "thi-quan-ly",
