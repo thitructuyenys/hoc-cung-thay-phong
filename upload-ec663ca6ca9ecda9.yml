@@ -1,0 +1,40 @@
+name: Sắp xếp tệp đợt AA
+# Chạy một lần (đợt AA 25/12/2026): đưa 11 tệp trong gói zip về đúng chỗ (kiểm mã từng tệp), đẩy lên, rồi tự xóa tệp này.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sap-xep-dot-aa.yml']
+permissions:
+  contents: write
+concurrency:
+  group: sap-xep-dot-aa
+  cancel-in-progress: false
+jobs:
+  sapxep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Đổi tên tệp
+        run: |
+          set -euo pipefail
+          kiem() { h=$(git hash-object "$1"); case "$h" in "$2"*) ;; *) echo "Sai mã $1 ($h)"; exit 1;; esac; }
+          test -f upload-806288bdafb834ac.zip || { echo 'Thiếu gói zip'; exit 1; }
+          mkdir -p /tmp/z && unzip -q upload-806288bdafb834ac.zip -d /tmp/z
+          kiem /tmp/z/core/quyen-hs.js 2619df72; mkdir -p "$(dirname core/quyen-hs.js)"; cp -f /tmp/z/core/quyen-hs.js core/quyen-hs.js; git add core/quyen-hs.js
+          kiem /tmp/z/idx_chat.js 47a67884; mkdir -p "$(dirname idx_chat.js)"; cp -f /tmp/z/idx_chat.js idx_chat.js; git add idx_chat.js
+          kiem /tmp/z/idx_faq18.js 4497cc69; mkdir -p "$(dirname idx_faq18.js)"; cp -f /tmp/z/idx_faq18.js idx_faq18.js; git add idx_faq18.js
+          kiem /tmp/z/index.html a17bb2f6; mkdir -p "$(dirname index.html)"; cp -f /tmp/z/index.html index.html; git add index.html
+          kiem /tmp/z/mod/he-thong/qt-nguoi-dung.js 7655f8e3; mkdir -p "$(dirname mod/he-thong/qt-nguoi-dung.js)"; cp -f /tmp/z/mod/he-thong/qt-nguoi-dung.js mod/he-thong/qt-nguoi-dung.js; git add mod/he-thong/qt-nguoi-dung.js
+          kiem /tmp/z/mod/he-thong/qt-phan-quyen.js a74e1b18; mkdir -p "$(dirname mod/he-thong/qt-phan-quyen.js)"; cp -f /tmp/z/mod/he-thong/qt-phan-quyen.js mod/he-thong/qt-phan-quyen.js; git add mod/he-thong/qt-phan-quyen.js
+          kiem /tmp/z/mod/lop-hoc/qt.js a048c009; mkdir -p "$(dirname mod/lop-hoc/qt.js)"; cp -f /tmp/z/mod/lop-hoc/qt.js mod/lop-hoc/qt.js; git add mod/lop-hoc/qt.js
+          kiem /tmp/z/mod/thi/qt-quan-ly.js 600d06e1; mkdir -p "$(dirname mod/thi/qt-quan-ly.js)"; cp -f /tmp/z/mod/thi/qt-quan-ly.js mod/thi/qt-quan-ly.js; git add mod/thi/qt-quan-ly.js
+          kiem /tmp/z/phien.json bd05253a; mkdir -p "$(dirname phien.json)"; cp -f /tmp/z/phien.json phien.json; git add phien.json
+          kiem /tmp/z/quan-tri.html f3fee95e; mkdir -p "$(dirname quan-tri.html)"; cp -f /tmp/z/quan-tri.html quan-tri.html; git add quan-tri.html
+          kiem /tmp/z/tro-choi/index.html 2a73d9d2; mkdir -p "$(dirname tro-choi/index.html)"; cp -f /tmp/z/tro-choi/index.html tro-choi/index.html; git add tro-choi/index.html
+          git rm -q upload-806288bdafb834ac.zip
+          git rm -q .github/workflows/sap-xep-dot-aa.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Đợt AA: Phân quyền có cột Học sinh và vai trò tự thêm, Thùng rác người dùng, tự gắn mã định danh (11 tệp)"
+          git push
