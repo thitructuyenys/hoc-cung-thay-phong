@@ -1,0 +1,87 @@
+/* đợt X 25/12/2026 — thầy Phong: "tất cả giao diện các chức năng như vậy chưa hợp lý chữ còn bị chèn lên nhau trong khi không gian
+   trong bảng biểu còn rất rộng, không sử dụng 2 scrollbar chỉ sử dụng 1 thôi sửa lại hết"; "phần giám sát danh sách học sinh thể hiện hết
+   chứ bị thu nhỏ khó nhìn quá, sử dụng 1 scroll bar cho dễ nhìn". Nạp sau qt-dot-v.css; chỉ đổi giao diện. */
+
+/* 1 thanh cuộn: khung bảng không tự cuộn dọc nữa, cả trang cuộn một thanh (máy tính, máy tính bảng, điện thoại) */
+.main .tblwrap,.main .tblwrap.bang-rong,.main .tblwrap:has(>table.ptbl),.main .tblwrap:has(>table #sQ),.sd-lt .tblwrap{max-height:none!important;overflow-y:visible!important}
+/* bảng rộng hơn khung thì chỉ cuộn ngang trong khung (không có thanh dọc thứ hai) */
+.main .tblwrap{overflow-x:auto}
+
+@media (min-width:761px){
+  /* tiêu đề cột một dòng, không gãy chữ */
+  .main table thead th{white-space:nowrap!important;letter-spacing:.01em}
+  .main table thead th.num{text-align:right}
+  /* nút thao tác trong ô luôn một hàng (đợt V cho xuống dòng làm dòng cao gấp ba) */
+  .main table td .row:has(>.btn),.main table td .row:has(>button),.main table td .acts{flex-wrap:nowrap!important;white-space:nowrap}
+  .main table td:has(>.acts),.main table td:has(>.row>.btn){width:1%;white-space:nowrap}
+  /* chữ trong ô xuống dòng theo từ, không cắt giữa chữ, không đè ô bên cạnh */
+  .main table td{overflow-wrap:normal;word-break:normal}
+  .main table td .mini,.main table td small{overflow-wrap:break-word}
+  .main table td.num,.main table td.nw{white-space:nowrap}
+  /* Giám sát phòng thi: chữ cỡ thường, đủ rộng, không thu nhỏ */
+  .main .tblwrap>table:has(#lBody){font-size:.95rem!important;min-width:0!important}
+  .main .tblwrap>table:has(#lBody) td:nth-child(3){white-space:nowrap}
+  .main .tblwrap>table:has(#lBody) td,.main .tblwrap>table:has(#lBody) th{padding:9px 10px}
+}
+
+/* Bảng điểm: các em chưa làm */
+.main tr.g-chua td{color:var(--muted)}
+.main tr.g-chua-dau td{background:color-mix(in srgb,var(--brand) 7%,var(--surface));font-weight:700;color:var(--brand)!important}
+
+/* "sao có 2 thẻ người dùng": tài khoản quản trị chỉ có một nút Người dùng (Người dùng & phân quyền);
+   nút "Người dùng" thứ hai là bản của giáo viên/HS trợ giúp (Tài khoản học sinh), bị hiện lại khi thanh bên vẽ lại */
+body.la-qt .side button[data-v="tkhs"],body.la-qt a.hd-the[href="#tkhs"]{display:none!important}
+
+/* Ngân hàng: cây chủ đề không có thanh cuộn riêng; Sổ điểm: một thanh cuộn của trang */
+@media (min-width:761px){.nh-cay{max-height:none!important;overflow:visible!important}}
+.sd-wrap{max-height:none!important}
+
+/* "nên cho màu và sắp lại chữ nằm giữa ô cũng như không gian trong bảng biểu cho phép thay đổi kéo ra co vào cho dễ" */
+.main table thead th{background:color-mix(in srgb,var(--brand) 20%,var(--surface))!important;color:color-mix(in srgb,var(--brand) 85%,var(--ink))!important;
+  text-align:center!important;vertical-align:middle!important;border-bottom:2px solid color-mix(in srgb,var(--brand) 55%,var(--line))!important;padding-top:11px!important;padding-bottom:11px!important}
+.main table thead th:not(:last-child){border-right:1px solid color-mix(in srgb,var(--brand) 18%,var(--line))}
+.main table tbody td{vertical-align:middle}
+/* tay cầm kéo cột: luôn thấy, rộng dễ bấm; kéo ra co vào, bấm đúp để về như cũ */
+th .bg-keo{width:12px!important;right:-6px!important;cursor:col-resize}
+th .bg-keo::before{opacity:.6!important;width:3px!important;left:4px!important;top:18%!important;bottom:18%!important;background:color-mix(in srgb,var(--brand) 55%,transparent)!important}
+th:hover .bg-keo::before,th .bg-keo:hover::before,th .bg-keo.dang::before{opacity:1!important;background:var(--brand)!important;top:6%!important;bottom:6%!important}
+
+/* "cho màu ở các nút chức năng này chứ để vậy khó nhìn quá": mỗi nút thanh bên một màu riêng */
+.side button{--mau:#0f766e}
+.side button[data-v="home"]{--mau:#0d9488}.side button[data-v="list"]{--mau:#2563eb}.side button[data-v="bank"]{--mau:#7c3aed}
+.side button[data-v="live"]{--mau:#dc2626}.side button[data-v="tin"]{--mau:#0891b2}.side button[data-v="grade"]{--mau:#ea580c}
+.side button[data-v="stats"]{--mau:#4f46e5}.side button[data-v="hs"]{--mau:#16a34a}.side button[data-v="tb"]{--mau:#d97706}
+.side button[data-v="users"],.side button[data-v="tkhs"]{--mau:#0369a1}.side button[data-v="pq"]{--mau:#9333ea}.side button[data-v="tc"]{--mau:#db2777}
+.side button[data-v="dl"]{--mau:#475569}.side button[data-v="saoluu"]{--mau:#059669}.side button[data-v="tgtin"]{--mau:#0e7490}.side button[data-v="sd"]{--mau:#ca8a04}
+.side button{background:color-mix(in srgb,var(--mau) 10%,var(--surface))!important;border:1.5px solid color-mix(in srgb,var(--mau) 28%,transparent)!important;color:color-mix(in srgb,var(--mau) 80%,var(--ink))!important}
+.side button svg{color:var(--mau)!important;stroke:var(--mau)}
+.side button span{color:inherit!important;font-weight:700}
+.side button:hover{background:color-mix(in srgb,var(--mau) 18%,var(--surface))!important;border-color:color-mix(in srgb,var(--mau) 55%,transparent)!important}
+.side button[aria-current="page"]{background:var(--mau)!important;border-color:var(--mau)!important;color:#fff!important}
+.side button[aria-current="page"] svg{color:#fff!important;stroke:#fff}
+:root[data-theme="dark"] .side button:not([aria-current="page"]){background:color-mix(in srgb,var(--mau) 16%,var(--surface))!important;color:color-mix(in srgb,var(--mau) 45%,#fff)!important}
+:root[data-theme="dark"] .side button:not([aria-current="page"]) svg{color:color-mix(in srgb,var(--mau) 60%,#fff)!important;stroke:color-mix(in srgb,var(--mau) 60%,#fff)}
+
+/* "dung lượng, sao lưu đẩy hết vào tổng quan": Dung lượng, Sao lưu, Thống kê chỉ còn là thẻ trong Tổng quan */
+.side button[data-v="dl"],.side button[data-v="saoluu"],.side button[data-v="stats"]{display:none!important}
+
+/* máy tính bảng (761–1100px): tiêu đề được xuống dòng theo từ, chữ nhỏ hơn chút, bớt cột phụ để bảng vừa khung */
+@media (min-width:761px) and (max-width:1100px){
+  .main table thead th{white-space:normal!important;font-size:.74rem!important;padding:8px 6px!important}
+  .main table{font-size:.86rem}
+  .main table td{padding:7px 6px!important}
+  .main table:has(#deBody) :is(th,td):nth-child(4),.main table:has(#deBody) :is(th,td):nth-child(5){display:none}
+  #ndBody td:last-child .row>.btn:not(.more){display:none!important}
+  .main table:has(#ndBody) :is(th,td):nth-child(3){max-width:150px;overflow-wrap:anywhere}
+}
+@media (min-width:1101px){#ndBody .btn.more.chi-hep{display:none}}
+@media (min-width:761px) and (max-width:1100px){
+  .main table td.nw{white-space:normal}
+  .main table:has(#lBody) :is(th,td):nth-child(2),.main table:has(#lBody) :is(th,td):nth-child(9){display:none}
+}
+/* điện thoại: bảng Đề thi và Giám sát bớt cột phụ cho đỡ phải kéo ngang */
+@media (max-width:760px){
+  .main table:has(#deBody) :is(th,td):nth-child(3),.main table:has(#deBody) :is(th,td):nth-child(4),.main table:has(#deBody) :is(th,td):nth-child(5),.main table:has(#deBody) :is(th,td):nth-child(6){display:none}
+  .main table:has(#lBody) :is(th,td):nth-child(2),.main table:has(#lBody) :is(th,td):nth-child(9){display:none}
+}
+@media (min-width:761px) and (max-width:1100px){.main table thead th.bg-sx{padding-right:18px!important}}
