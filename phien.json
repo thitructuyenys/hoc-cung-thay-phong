@@ -1,5 +1,5 @@
 {
-  "ban": "20261226ac",
+  "ban": "20261226ae",
   "ghi_chu": "Số phiên bản từng tệp module. Sửa một module: tải tệp đó + tệp này (đổi số). 'tat': tắt khẩn cấp module lỗi. 'quan_tri': các phần của trang quản trị, nạp theo thứ tự.",
   "module": {
     "dich-vu": {
@@ -45,7 +45,7 @@
       "ten": "Điện thoại kiểu app: lưới chức năng, thanh dưới, nhân vật trợ giúp; báo tin nhắn mới; báo đề đang chờ làm",
       "tep": {
         "core/bao-tin.js": "20261225y2",
-        "mod/trang-chu/app-dt.js": "20261223m",
+        "mod/trang-chu/app-dt.js": "20261226ae",
         "core/de-cho.js": "20261225z"
       }
     }
@@ -67,7 +67,7 @@
       "id": "qt-khung",
       "ten": "Khung quản trị: đăng nhập, danh sách đề, điều hướng tab, hộp thoại",
       "tep": "core/qt-khung.js",
-      "v": "20261226ab"
+      "v": "20261226ae"
     },
     {
       "id": "thi-soan-de",
@@ -85,7 +85,7 @@
       "id": "thi-quan-ly",
       "ten": "Ngân hàng câu hỏi, giám sát, chấm, thống kê, học sinh, dung lượng",
       "tep": "mod/thi/qt-quan-ly.js",
-      "v": "20261226ac"
+      "v": "20261226ae"
     },
     {
       "id": "thi-thu-muc",
@@ -103,13 +103,13 @@
       "id": "nguoi-dung",
       "ten": "Người dùng và phân quyền",
       "tep": "mod/he-thong/qt-nguoi-dung.js",
-      "v": "20261226ac"
+      "v": "20261226ae"
     },
     {
       "id": "phan-quyen",
       "ten": "Phân quyền: quyền theo vai trò, quyền riêng, số phút tự đăng xuất",
       "tep": "mod/he-thong/qt-phan-quyen.js",
-      "v": "20261226ac"
+      "v": "20261226ae"
     },
     {
       "id": "mon-hoc",
@@ -139,7 +139,7 @@
       "id": "lop-hoc",
       "ten": "Lớp học và tài khoản học sinh",
       "tep": "mod/lop-hoc/qt.js",
-      "v": "20261226ac"
+      "v": "20261226ae"
     },
     {
       "id": "hs-tro-giup",
@@ -151,7 +151,7 @@
       "id": "dung-luong",
       "ten": "Dung lượng và lưu trữ",
       "tep": "mod/he-thong/qt-dung-luong.js",
-      "v": "20261221c"
+      "v": "20261226ae"
     },
     {
       "id": "sao-luu",
@@ -163,19 +163,19 @@
       "id": "thong-bao-qt",
       "ten": "Thông báo và bài đăng",
       "tep": "mod/thong-bao/qt.js",
-      "v": "20261221d"
+      "v": "20261226ae"
     },
     {
       "id": "dem-luot-qt",
       "ten": "Bộ đếm lượt ghé",
       "tep": "mod/trang-chu/qt-dem-luot.js",
-      "v": "20261221c"
+      "v": "20261226ae"
     },
     {
       "id": "bo-hinh-qt",
       "ten": "Hình thẻ trò chơi trang chủ",
       "tep": "mod/trang-chu/qt-bo-hinh.js",
-      "v": "20261222h"
+      "v": "20261226ae"
     },
     {
       "id": "phien-dung",

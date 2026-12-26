@@ -59,3 +59,16 @@ html tbody tr.led-on{background-image:linear-gradient(90deg,rgba(var(--vang-led)
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 1.5px rgba(var(--led),1),0 0 24px rgba(var(--led),.9),0 0 60px rgba(59,130,246,.5)!important}
 }
 @media (prefers-reduced-motion:reduce){.hd-the:hover::before,.hd-the:focus-visible::before{animation:none}}
+
+/* đợt AB2c 26/12 (thầy Phong 25/12 17:52 "Thiết kế lại led cho ứng dụng trên điện thoại"): điện thoại, app không có rê chuột nên
+   bỏ quầng sáng theo chuột và bóng to (nặng máy, nhòe chữ); thay bằng viền LED mảnh: thẻ đang chạm có đèn chạy quanh viền, nút đang mở có vạch sáng. */
+@media (max-width:760px),(hover:none) and (pointer:coarse){
+  html .led-on{background-image:var(--bong-sang)!important;box-shadow:0 0 0 1.5px rgba(var(--vang-led),.85)!important}
+  html tbody tr.led-on{background-image:none!important;box-shadow:inset 3px 0 0 rgba(var(--vang-led),.9)!important}
+  .hd-the:hover::before{opacity:0;animation:none}
+  .hd-the:active::before{opacity:1;animation:ledChay 1.6s linear infinite}
+  .side button[aria-current="page"]{box-shadow:inset 0 -3px 0 rgba(var(--vang-led),1),0 0 10px rgba(var(--vang-led),.45)!important}
+  :root[data-theme="dark"] .side button[aria-current="page"]{box-shadow:inset 0 -3px 0 rgba(var(--led),1),0 0 12px rgba(var(--led),.55)!important}
+  :root[data-theme="dark"] .hd-the:hover,:root[data-theme="dark"] .hd-the:focus-visible{box-shadow:0 0 0 1.5px rgba(var(--led),.9),0 0 12px rgba(var(--led),.45)!important}
+}
+@media (prefers-reduced-motion:reduce){.hd-the:active::before{animation:none}}
