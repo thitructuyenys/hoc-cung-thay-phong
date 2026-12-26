@@ -1,0 +1,45 @@
+name: Sắp xếp tệp đợt AB2b
+# Chạy một lần (đợt AB2b 26/12/2026): đưa 16 tệp trong gói zip về đúng chỗ (kiểm mã từng tệp), đẩy lên, rồi tự xóa tệp này.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sap-xep-dot-ab2b.yml']
+permissions:
+  contents: write
+concurrency:
+  group: sap-xep-dot-ab2b
+  cancel-in-progress: false
+jobs:
+  sapxep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Đổi tên tệp
+        run: |
+          set -euo pipefail
+          kiem() { h=$(git hash-object "$1"); case "$h" in "$2"*) ;; *) echo "Sai mã $1 ($h)"; exit 1;; esac; }
+          test -f upload-101e9bbd7dceb4d7.zip || { echo 'Thiếu gói zip'; exit 1; }
+          mkdir -p /tmp/z && unzip -q upload-101e9bbd7dceb4d7.zip -d /tmp/z
+          kiem /tmp/z/quan-tri.html 4154f90d; mkdir -p "$(dirname quan-tri.html)"; cp -f /tmp/z/quan-tri.html quan-tri.html; git add quan-tri.html
+          kiem /tmp/z/index.html 47a4c7b6; mkdir -p "$(dirname index.html)"; cp -f /tmp/z/index.html index.html; git add index.html
+          kiem /tmp/z/phien.json 12ed6710; mkdir -p "$(dirname phien.json)"; cp -f /tmp/z/phien.json phien.json; git add phien.json
+          kiem /tmp/z/mod/he-thong/qt-dung-luong.js c9483677; mkdir -p "$(dirname mod/he-thong/qt-dung-luong.js)"; cp -f /tmp/z/mod/he-thong/qt-dung-luong.js mod/he-thong/qt-dung-luong.js; git add mod/he-thong/qt-dung-luong.js
+          kiem /tmp/z/mod/he-thong/qt-nguoi-dung.js 4c0a3123; mkdir -p "$(dirname mod/he-thong/qt-nguoi-dung.js)"; cp -f /tmp/z/mod/he-thong/qt-nguoi-dung.js mod/he-thong/qt-nguoi-dung.js; git add mod/he-thong/qt-nguoi-dung.js
+          kiem /tmp/z/mod/he-thong/qt-phan-quyen.js 2a04482b; mkdir -p "$(dirname mod/he-thong/qt-phan-quyen.js)"; cp -f /tmp/z/mod/he-thong/qt-phan-quyen.js mod/he-thong/qt-phan-quyen.js; git add mod/he-thong/qt-phan-quyen.js
+          kiem /tmp/z/mod/lop-hoc/qt.js 124d74b9; mkdir -p "$(dirname mod/lop-hoc/qt.js)"; cp -f /tmp/z/mod/lop-hoc/qt.js mod/lop-hoc/qt.js; git add mod/lop-hoc/qt.js
+          kiem /tmp/z/mod/thong-bao/qt.js c114d47e; mkdir -p "$(dirname mod/thong-bao/qt.js)"; cp -f /tmp/z/mod/thong-bao/qt.js mod/thong-bao/qt.js; git add mod/thong-bao/qt.js
+          kiem /tmp/z/mod/thi/qt-quan-ly.js 3197e7b3; mkdir -p "$(dirname mod/thi/qt-quan-ly.js)"; cp -f /tmp/z/mod/thi/qt-quan-ly.js mod/thi/qt-quan-ly.js; git add mod/thi/qt-quan-ly.js
+          kiem /tmp/z/mod/trang-chu/qt-bo-hinh.js 018b76ff; mkdir -p "$(dirname mod/trang-chu/qt-bo-hinh.js)"; cp -f /tmp/z/mod/trang-chu/qt-bo-hinh.js mod/trang-chu/qt-bo-hinh.js; git add mod/trang-chu/qt-bo-hinh.js
+          kiem /tmp/z/mod/trang-chu/app-dt.js f8d9c4db; mkdir -p "$(dirname mod/trang-chu/app-dt.js)"; cp -f /tmp/z/mod/trang-chu/app-dt.js mod/trang-chu/app-dt.js; git add mod/trang-chu/app-dt.js
+          kiem /tmp/z/mod/trang-chu/qt-dem-luot.js 0b6e88b3; mkdir -p "$(dirname mod/trang-chu/qt-dem-luot.js)"; cp -f /tmp/z/mod/trang-chu/qt-dem-luot.js mod/trang-chu/qt-dem-luot.js; git add mod/trang-chu/qt-dem-luot.js
+          kiem /tmp/z/core/qt-led-sang.css ab926538; mkdir -p "$(dirname core/qt-led-sang.css)"; cp -f /tmp/z/core/qt-led-sang.css core/qt-led-sang.css; git add core/qt-led-sang.css
+          kiem /tmp/z/core/qt-khung.js 081798d7; mkdir -p "$(dirname core/qt-khung.js)"; cp -f /tmp/z/core/qt-khung.js core/qt-khung.js; git add core/qt-khung.js
+          kiem /tmp/z/core/quyen-hs.js ce904daa; mkdir -p "$(dirname core/quyen-hs.js)"; cp -f /tmp/z/core/quyen-hs.js core/quyen-hs.js; git add core/quyen-hs.js
+          kiem /tmp/z/core/qt-thanh-ben.js 234b639e; mkdir -p "$(dirname core/qt-thanh-ben.js)"; cp -f /tmp/z/core/qt-thanh-ben.js core/qt-thanh-ben.js; git add core/qt-thanh-ben.js
+          git rm -q upload-101e9bbd7dceb4d7.zip
+          git rm -q .github/workflows/sap-xep-dot-ab2b.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Đợt AB2b: Phân quyền tích mọi ô, mở 9 quyền quản trị, quyền riêng, LED điện thoại (16 tệp)"
+          git push
