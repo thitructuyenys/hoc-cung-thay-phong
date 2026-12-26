@@ -1,0 +1,46 @@
+name: Sắp xếp tệp đợt AB1
+# Chạy một lần (đợt AB1 26/12/2026): đưa 17 tệp trong gói zip về đúng chỗ (kiểm mã từng tệp), đẩy lên, rồi tự xóa tệp này.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sap-xep-dot-ab1.yml']
+permissions:
+  contents: write
+concurrency:
+  group: sap-xep-dot-ab1
+  cancel-in-progress: false
+jobs:
+  sapxep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Đổi tên tệp
+        run: |
+          set -euo pipefail
+          kiem() { h=$(git hash-object "$1"); case "$h" in "$2"*) ;; *) echo "Sai mã $1 ($h)"; exit 1;; esac; }
+          test -f upload-6fc8b2518202eade.zip || { echo 'Thiếu gói zip'; exit 1; }
+          mkdir -p /tmp/z && unzip -q upload-6fc8b2518202eade.zip -d /tmp/z
+          kiem /tmp/z/thi.html 2f64ce5b; mkdir -p "$(dirname thi.html)"; cp -f /tmp/z/thi.html thi.html; git add thi.html
+          kiem /tmp/z/quan-tri.html 36ebdc8a; mkdir -p "$(dirname quan-tri.html)"; cp -f /tmp/z/quan-tri.html quan-tri.html; git add quan-tri.html
+          kiem /tmp/z/index.html 415f2b8f; mkdir -p "$(dirname index.html)"; cp -f /tmp/z/index.html index.html; git add index.html
+          kiem /tmp/z/phien.json c88598d6; mkdir -p "$(dirname phien.json)"; cp -f /tmp/z/phien.json phien.json; git add phien.json
+          kiem /tmp/z/idx_pwa.js 1c01ad80; mkdir -p "$(dirname idx_pwa.js)"; cp -f /tmp/z/idx_pwa.js idx_pwa.js; git add idx_pwa.js
+          kiem /tmp/z/idx_faq18.js bb83c243; mkdir -p "$(dirname idx_faq18.js)"; cp -f /tmp/z/idx_faq18.js idx_faq18.js; git add idx_faq18.js
+          kiem /tmp/z/mod/he-thong/qt-nguoi-dung.js 1ed6e3a2; mkdir -p "$(dirname mod/he-thong/qt-nguoi-dung.js)"; cp -f /tmp/z/mod/he-thong/qt-nguoi-dung.js mod/he-thong/qt-nguoi-dung.js; git add mod/he-thong/qt-nguoi-dung.js
+          kiem /tmp/z/mod/thi/thi.js 59b34e84; mkdir -p "$(dirname mod/thi/thi.js)"; cp -f /tmp/z/mod/thi/thi.js mod/thi/thi.js; git add mod/thi/thi.js
+          kiem /tmp/z/mod/thi/qt-quan-ly.js b8fa8096; mkdir -p "$(dirname mod/thi/qt-quan-ly.js)"; cp -f /tmp/z/mod/thi/qt-quan-ly.js mod/thi/qt-quan-ly.js; git add mod/thi/qt-quan-ly.js
+          kiem /tmp/z/mod/trang-chu/ket-noi.js b19f421d; mkdir -p "$(dirname mod/trang-chu/ket-noi.js)"; cp -f /tmp/z/mod/trang-chu/ket-noi.js mod/trang-chu/ket-noi.js; git add mod/trang-chu/ket-noi.js
+          kiem /tmp/z/core/qt-khung.js efcda29c; mkdir -p "$(dirname core/qt-khung.js)"; cp -f /tmp/z/core/qt-khung.js core/qt-khung.js; git add core/qt-khung.js
+          kiem /tmp/z/core/dang-nhap-an-toan.js f36eab79; mkdir -p "$(dirname core/dang-nhap-an-toan.js)"; cp -f /tmp/z/core/dang-nhap-an-toan.js core/dang-nhap-an-toan.js; git add core/dang-nhap-an-toan.js
+          kiem /tmp/z/core/phien-dung.js dc0103ba; mkdir -p "$(dirname core/phien-dung.js)"; cp -f /tmp/z/core/phien-dung.js core/phien-dung.js; git add core/phien-dung.js
+          kiem /tmp/z/core/qt-dot-v.css e9068a12; mkdir -p "$(dirname core/qt-dot-v.css)"; cp -f /tmp/z/core/qt-dot-v.css core/qt-dot-v.css; git add core/qt-dot-v.css
+          kiem /tmp/z/chat18_core.js 8da6eacb; mkdir -p "$(dirname chat18_core.js)"; cp -f /tmp/z/chat18_core.js chat18_core.js; git add chat18_core.js
+          kiem /tmp/z/idx_chat.js 242165dd; mkdir -p "$(dirname idx_chat.js)"; cp -f /tmp/z/idx_chat.js idx_chat.js; git add idx_chat.js
+          kiem /tmp/z/mod/chat/chat.css 07e14463; mkdir -p "$(dirname mod/chat/chat.css)"; cp -f /tmp/z/mod/chat/chat.css mod/chat/chat.css; git add mod/chat/chat.css
+          git rm -q upload-6fc8b2518202eade.zip
+          git rm -q .github/workflows/sap-xep-dot-ab1.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Đợt AB1: đăng nhập báo rõ, quản trị điện thoại, giữ đăng nhập trên điện thoại, nhắn tin điện thoại (17 tệp)"
+          git push
