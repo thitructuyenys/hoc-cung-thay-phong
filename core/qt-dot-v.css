@@ -68,3 +68,11 @@ table.bg-keo-dang,table.bg-keo-dang *{cursor:col-resize!important;user-select:no
   th.bg-sx:not([aria-sort="ascending"]):not([aria-sort="descending"])::after{display:none}
   th.bg-sx::after{right:2px;font-size:.6rem}
 }
+/* đợt AB 26/12 (thầy Phong 25/12 17:43, ảnh iPhone "Phần quản trị bị lỗi"): khi phần nội dung chưa tải xong (máy chậm) lưới .shell kéo giãn hàng thanh menu
+   thành các cột rất cao chiếm hết màn. Điện thoại: hàng menu luôn gọn theo nội dung, phần nội dung nhận chỗ còn lại; đang tải thì hiện chữ chờ. */
+@media (max-width:760px){
+  .shell{grid-template-rows:auto minmax(0,1fr)!important;align-content:start!important}
+  .side{align-self:start!important;align-items:center!important;height:auto!important;max-height:none!important}
+  .side button{height:auto!important;max-height:84px!important;align-self:center!important}
+  .main:empty::before,.main:not(:has(> :not([hidden])))::before{content:"Đang tải…";display:block;padding:28px 16px;text-align:center;color:var(--muted,#64748b);font-weight:600}
+}

@@ -199,3 +199,14 @@
 
 /* Đợt J: ô tìm thầy cô */
 .c18s-tim{display:block;width:calc(100% - 16px);margin:8px;box-sizing:border-box;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 12px;font:inherit;font-size:16px}.c18-th[hidden]{display:none!important}
+
+/* ===== 26/12 (thầy Phong 17:25 25/12 "nhắn tin trên đt không đc"): trên điện thoại thanh dưới (#appThanh, z 60) và Bé Bit (#appLV, z 61)
+   đè lên ô nhập + nút gửi của khung nhắn tin (z 57), bấm vào ô nhập lại trúng nút thanh dưới. Khi có thanh dưới: khung nhắn tin phủ cả
+   màn như app thật, nằm trên thanh dưới; ẩn Bé Bit lúc đang mở; bàn phím mở thì khung co theo phần màn còn thấy (chat18_core.js đặt --c18-vvh). ===== */
+body.co-app-thanh .c18-sheet{z-index:62;left:6px;right:6px;width:auto;top:calc(6px + var(--c18-vvt,0px) + env(safe-area-inset-top,0px));bottom:auto;
+  height:calc(var(--c18-vvh,100vh) - 12px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));border-radius:18px;transform-origin:bottom center}
+@supports (height:100dvh){body.co-app-thanh .c18-sheet{height:calc(var(--c18-vvh,100dvh) - 12px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}}
+body.co-app-thanh:has(.c18-sheet:not([hidden])) #appLV,body.co-app-thanh:has(.c18-sheet:not([hidden])) .lv-loi{display:none!important}
+body.co-app-thanh .c18-sheet .c18-form{padding-bottom:max(6px,env(safe-area-inset-bottom,0px))}
+body.co-app-thanh .c18-sheet textarea{font-size:16px}
+body:has(.c18-sheet:not([hidden])) .goi-y-ios{display:none!important}
