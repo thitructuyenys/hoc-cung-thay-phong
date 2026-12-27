@@ -430,6 +430,10 @@ a.the-tro{color:var(--ink);text-decoration:none}
 .tc-sanh-ma{grid-area:ma;font-family:ui-monospace,Consolas,monospace;font-weight:800;font-size:1.25rem;letter-spacing:.1em;background:var(--brand);color:#fff;border-radius:8px;padding:.15em .5em}
 .tc-sanh-p small{grid-area:ghi;color:var(--muted)}
 .tc-ten-doi{width:100%;display:flex;flex-direction:column;gap:8px}
+.dt-nhom{margin:10px 0 6px;font-size:1rem;display:flex;align-items:center;gap:8px}
+.dt-nhom small{background:var(--soft);color:var(--muted);border-radius:999px;padding:0 .6em;font-size:.8rem}
+@media (max-width:560px){.ds-de button{flex-direction:column;align-items:flex-start;gap:2px}.ds-de small{white-space:normal}}
+.dt-mon-khac{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 10px;border:1px dashed var(--line);border-radius:12px;background:var(--soft);margin-bottom:6px;font-weight:600}
 </style>
 
 </head>
@@ -804,14 +808,39 @@ HCTP.cauHoiNganHang = async ({ mon, khoi, chu_de, bai, coBai }) => {
     ? await sb.rpc("tro_choi_lay_cau_bai", { p_mon: mon, p_khoi: khoi ?? null, p_chu_de: chu_de ?? null, p_bai: bai ?? null, p_so: 200 })
     : await sb.rpc("tro_choi_lay_cau", { p_mon: mon, p_khoi: khoi || "", p_chu_de: chu_de || "", p_so: 200 });
   if (error) throw error;
+  return doiCauMayChu(data, "n:", "nh");
+};
+/* dòng từ máy chủ → câu trò chơi. Có đáp án (GV): câu thường. Không có (HS, khách): câu "chờ chấm", máy chủ chấm từng câu. */
+const doiCauMayChu = (rows, tienTo, nguon) => {
   const out = [];
-  (data || []).forEach((r) => {
+  (rows || []).forEach((r) => {
     const loai = r.loai || "tn";
-    if (r.co_dap_an) { out.push(...HCTP.chuanHoa([r], () => loai, "n:")); return; }
-    if (loai === "tln") return; // trả lời ngắn cần GV chấm: không dùng khi tự luyện
-    HCTP.chuanHoa([{ ...r, dap_an: DAP_TAM[loai] || "A" }], () => loai, "n:").forEach((q) => out.push({ ...q, cho: true, dung: -1, dap_an_text: "", _r: r }));
+    if (r.co_dap_an) { out.push(...HCTP.chuanHoa([r], () => loai, tienTo)); return; }
+    if (loai === "tln") return; // trả lời ngắn cần chấm tay: không dùng khi tự luyện
+    HCTP.chuanHoa([{ ...r, dap_an: DAP_TAM[loai] || "A" }], () => loai, tienTo).forEach((q) => out.push({ ...q, cho: true, dung: -1, dap_an_text: "", _r: r, _nguon: nguon }));
   });
   return out;
+};
+/* Đề luyện thi, đề thi cho trò chơi (Phong 25/12; quyền tc_de_luyen, tc_de_thi trong Phân quyền; sql/tro_choi_de_2612.sql).
+   quyenDe() → {luyen, thi, gv, chuaCo}. chuaCo = máy chủ chưa có hàm (thẻ chưa chạy). */
+const thieuHam = (e) => /function|does not exist|schema cache|PGRST202/i.test(String((e && (e.message || e.code)) || ""));
+HCTP.quyenDe = async () => {
+  const sb = await HCTP.sb();
+  const { data, error } = await sb.rpc("tro_choi_quyen_de");
+  if (error) { if (thieuHam(error)) return { luyen: false, thi: false, gv: false, chuaCo: true }; throw error; }
+  return { luyen: !!(data && data.luyen), thi: !!(data && data.thi), gv: !!(data && data.gv), chuaCo: false };
+};
+HCTP.dsDeTroChoi = async (mon) => {
+  const sb = await HCTP.sb();
+  const { data, error } = await sb.rpc("tro_choi_ds_de", { p_mon: mon || null });
+  if (error) throw error;
+  return (data || []).map((d) => ({ id: d.id, tieu_de: d.tieu_de || "Đề " + d.id, mon: d.mon, khoi: d.khoi || "", loai: d.loai, so: Number(d.so_cau) || 0, mo_tu: d.mo_tu, dong_luc: d.dong_luc, coDapAn: !!d.co_dap_an }));
+};
+HCTP.cauHoiDeTroChoi = async (de) => {
+  const sb = await HCTP.sb();
+  const { data, error } = await sb.rpc("tro_choi_lay_cau_de", { p_de: de.id });
+  if (error) throw error;
+  return doiCauMayChu(data, "d" + de.id + ":", "de");
 };
 /* Chấm một câu (trò gọi sau khi người chơi chọn; chon = chỉ số phương án đang hiện, -1 = hết giờ).
    Câu thường: so với cau.dung. Câu ngân hàng tự luyện (cau.cho): hỏi máy chủ tro_choi_kiem_cau,
@@ -823,7 +852,7 @@ HCTP.kiemCau = async (cau, chon) => {
   let tham;
   if (cau.loai === "tf") { const y = +String(cau.id).split("-").pop(); tham = { p_id: r.id, p_tra_loi: chon === 0 ? "Đ" : chon === 1 ? "S" : "", p_y: y }; }
   else { const g = chon >= 0 ? (cau.goc ? cau.goc[chon] : chon) : -1; tham = { p_id: r.id, p_tra_loi: g >= 0 ? "ABCD"[g] : "", p_y: null }; }
-  const { data, error } = await HCTP.hanGio(sb.rpc("tro_choi_kiem_cau", tham));
+  const { data, error } = await HCTP.hanGio(sb.rpc(cau._nguon === "de" ? "tro_choi_kiem_cau_de" : "tro_choi_kiem_cau", tham));
   if (error) throw error;
   const kq = data || {}; const da = String(kq.dap_an || "").toUpperCase().replace("Đ", "D");
   if (cau.loai === "tf") cau.dung = da === "D" ? 0 : da === "S" ? 1 : -1;
@@ -14275,7 +14304,7 @@ try {
         const n = cauDung(tro, c).length;
         tbCau.className = "tb-cau" + (n ? "" : " loi");
         const chiCho = c.chon && c.chon.cau.length && !n && c.chon.cau.every((q) => q.cho) && !tro.kiemMayChu;
-        tbCau.textContent = chiCho ? `Câu ngân hàng khi tự luyện được máy chủ chấm từng câu; trò này chưa hỗ trợ. Em chọn trò ${H.tro.filter((t) => t.kiemMayChu).map((t) => "“" + t.ten + "”").join(", ") || "khác"}, hoặc dùng Kho game, Bộ mẫu.` : !c.chon ? "Chưa chọn câu hỏi." : n ? `Đang dùng: ${c.chon.nhan} · ${n} câu dùng được cho trò này` + (n < c.chon.cau.length ? ` (bỏ ${c.chon.cau.length - n} câu không hợp loại)` : "") : `“${c.chon.nhan}” không có câu nào hợp với trò này (trò dùng: ${loaiCua(tro).map((l) => ({ mc: "trắc nghiệm A–D", tf: "đúng/sai", ngan: "trả lời ngắn" }[l] || l)).join(", ")}).`;
+        tbCau.textContent = chiCho ? `Câu ngân hàng, đề luyện, đề thi khi tự luyện được máy chủ chấm từng câu (máy em không nhận đáp án); trò này chưa hỗ trợ. Em chọn trò ${H.tro.filter((t) => t.kiemMayChu).map((t) => "“" + t.ten + "”").join(", ") || "khác"}, hoặc dùng Kho game, Bộ mẫu.` : !c.chon ? "Chưa chọn câu hỏi." : n ? `Đang dùng: ${c.chon.nhan} · ${n} câu dùng được cho trò này` + (n < c.chon.cau.length ? ` (bỏ ${c.chon.cau.length - n} câu không hợp loại)` : "") : `“${c.chon.nhan}” không có câu nào hợp với trò này (trò dùng: ${loaiCua(tro).map((l) => ({ mc: "trắc nghiệm A–D", tf: "đúng/sai", ngan: "trả lời ngắn" }[l] || l)).join(", ")}).`;
         if (!n) ok = false;
       }
       if (tro.canTen && tbTen) { const n = dsTen(c).length; tbTen.textContent = n ? n + " tên" : "Chưa có tên học sinh."; tbTen.className = "tb-cau" + (n ? "" : " loi"); if (!n) ok = false; }
@@ -14289,9 +14318,15 @@ try {
       const monThat = laMonThat(S.mon);
       const nd = S.nd;
       const tabs = [];
+      /* HS, khách: "Đề luyện, đề thi" đứng đầu để vào game là thấy đề luyện thầy cô đưa lên (Phong 26/12 18:43) */
+      const laGV = !!(nd && nd.gv);
+      if (monThat && !laGV) tabs.push(["dt", "Đề luyện, đề thi"]);
       if (monThat && H.kho && H.kho.coBang !== false) tabs.push(["kho", "Kho game môn " + tenMon(S.mon)]);
-      if (monThat) tabs.push(["de", "Đề của tôi"], ["nh", "Ngân hàng"]);
+      if (monThat && laGV) tabs.push(["dt", "Đề luyện, đề thi"]);
+      if (monThat) tabs.push(["nh", "Ngân hàng"]);
       tabs.push(["dan", "Dán nhanh"], ["mau", "Bộ mẫu"]);
+      if (S.nguonSau && tabs.some((t) => t[0] === S.nguonSau)) c.nguon = S.nguonSau;
+      S.nguonSau = null;
       if (!c.nguon || !tabs.some((t) => t[0] === c.nguon)) c.nguon = tabs[0][0];
       hop.innerHTML = `<h4>Câu hỏi</h4><div class="tab" role="tablist">${tabs.map(([k, n]) => `<button role="tab" data-t="${k}">${esc(n)}</button>`).join("")}</div><div class="tl-nguon"></div><p class="tl-ghi goi-y" hidden></p><div class="tb-cau"></div>`;
       cac.appendChild(hop);
@@ -14314,7 +14349,7 @@ try {
         });
         return box;
       };
-      const canGV = () => { vung.innerHTML = `<p class="goi-y">Cần đăng nhập tài khoản giáo viên ở <a href="../">trang chính</a> để dùng mục này. Học sinh và khách dùng Kho game, Ngân hàng (chủ đề thầy cô đã mở), Dán nhanh hoặc Bộ mẫu.</p>`; };
+      const canGV = () => { vung.innerHTML = `<p class="goi-y">Cần đăng nhập tài khoản giáo viên ở <a href="../">trang chính</a> để dùng mục này. Học sinh và khách dùng Đề luyện, đề thi, Kho game, Ngân hàng (chủ đề thầy cô đã mở), Dán nhanh hoặc Bộ mẫu.</p>`; };
       const loiTai = (e) => { vung.innerHTML = ""; vung.appendChild(el("p", "tb-cau loi", "Không tải được (" + (e.message || e) + "). Thầy cô có thể dùng Dán nhanh hoặc Bộ mẫu.")); };
       const veTab = async () => {
         hop.querySelectorAll(".tab button").forEach((b) => { b.classList.toggle("on", b.dataset.t === c.nguon); b.setAttribute("aria-selected", b.dataset.t === c.nguon); });
@@ -14340,13 +14375,54 @@ try {
               veTab();
             } else loiTai(e);
           }
-        } else if (k === "de") {
-          if (!(nd && nd.gv)) return canGV();
+        } else if (k === "dt") {
+          /* Đề luyện thi, đề thi (Phong 25/12): theo 2 quyền trong Phân quyền. HS, khách không nhận đáp án; máy chủ chấm từng câu.
+             HS, khách chỉ thấy đề luyện đã mở và đề thi ĐÃ ĐÓNG của khối/lớp mình; đề đang thi không bao giờ hiện. */
           try {
-            const ds = (await H.hanGio(H.dsDe())).filter((d) => d.mon === S.mon);
+            const q = await H.hanGio(H.quyenDe());
             if (!conDung()) return;
-            vung.innerHTML = ds.length ? "" : `<p class="goi-y">Chưa có đề nào của môn ${esc(tenMon(S.mon))}.</p>`;
-            if (ds.length) vung.appendChild(dsNut(ds, (d) => "de:" + d.id, (d) => `<span>${esc(d.tieu_de || "Đề " + d.id)}</span><small>${d.khoi ? "Khối " + esc(d.khoi) : ""}</small>`, async (d) => ({ nhan: "Đề: " + (d.tieu_de || d.id), cau: await H.hanGio(H.cauHoiCuaDe(d)) })));
+            const ndD = S.nd || (await H.hoSo().catch(() => null));
+            if (q.chuaCo) {
+              /* máy chủ chưa có hàm mới: GV vẫn dùng đề của mình như cũ, HS/khách báo chờ */
+              if (!(ndD && ndD.gv)) { vung.innerHTML = `<p class="goi-y">Phần chơi bằng đề luyện, đề thi sẽ mở khi thầy cô cập nhật trang. Em dùng Ngân hàng, Kho game, Dán nhanh hoặc Bộ mẫu nhé.</p>`; return; }
+              const ds = (await H.hanGio(H.dsDe())).filter((d) => d.mon === S.mon);
+              if (!conDung()) return;
+              vung.innerHTML = ds.length ? "" : `<p class="goi-y">Chưa có đề nào của môn ${esc(tenMon(S.mon))}.</p>`;
+              if (ds.length) vung.appendChild(dsNut(ds, (d) => "de:" + d.id, (d) => `<span>${esc(d.tieu_de || "Đề " + d.id)}</span><small>${d.khoi ? "Khối " + esc(d.khoi) : ""}</small>`, async (d) => ({ nhan: "Đề: " + (d.tieu_de || d.id), cau: await H.hanGio(H.cauHoiCuaDe(d)) })));
+              return;
+            }
+            if (!q.luyen && !q.thi) { vung.innerHTML = `<p class="goi-y">Tài khoản này chưa được thầy cô mở quyền chơi trò chơi bằng đề luyện thi hoặc đề thi (mục Phân quyền).</p>`; return; }
+            const tatCa = (await H.hanGio(H.dsDeTroChoi(null))).filter((d) => d.so > 0);
+            if (!conDung()) return;
+            const ds = tatCa.filter((d) => d.mon === S.mon);
+            vung.innerHTML = "";
+            /* đề của môn khác: báo và cho chuyển môn bằng một chạm (vd đề ôn Toán khi đang chọn Tin học) */
+            const monKhacCoDe = [...new Set(tatCa.filter((d) => d.mon !== S.mon).map((d) => d.mon))].filter((m) => laMonThat(m));
+            if (monKhacCoDe.length) {
+              const hopK = el("div", "dt-mon-khac");
+              hopK.appendChild(el("span", "", ds.length ? "Môn khác cũng có đề:" : `Môn ${esc(tenMon(S.mon))} chưa có đề. Có đề ở:`));
+              monKhacCoDe.forEach((m) => {
+                const n = tatCa.filter((d) => d.mon === m).length;
+                const b = el("button", "nut phu nho", `${esc(tenMon(m))} (${n} đề)`); b.type = "button";
+                b.onclick = () => { datMon(m); S.nguonSau = "dt"; veThietLap(tro); };
+                hopK.appendChild(b);
+              });
+              vung.appendChild(hopK);
+            }
+            const ngayGio = (t) => { try { return new Date(t).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" }); } catch (e) { return ""; } };
+            const nhom = [["luyen", "📘 Đề luyện thi", q.luyen], ["thi", "📝 Đề thi", q.thi]];
+            nhom.forEach(([loai, ten, duoc]) => {
+              if (!duoc) return;
+              const dsL = ds.filter((d) => d.loai === loai);
+              const h = el("h5", "dt-nhom", `${ten} <small>${dsL.length}</small>`);
+              vung.appendChild(h);
+              if (!dsL.length) { vung.appendChild(el("p", "goi-y", loai === "thi" && !q.gv ? "Chưa có đề thi nào đã kết thúc của khối em. Đề đang thi không dùng cho trò chơi." : `Chưa có ${loai === "thi" ? "đề thi" : "đề luyện thi"} môn ${esc(tenMon(S.mon))}.`)); return; }
+              vung.appendChild(dsNut(dsL, (d) => "dt:" + d.id, (d) => {
+                const tt = loai === "thi" ? (d.dong_luc && new Date(d.dong_luc) < new Date() ? "đã kết thúc " + ngayGio(d.dong_luc) : "chưa kết thúc, chỉ thầy cô thấy") : "";
+                return `<span>${esc(d.tieu_de)}</span><small>${d.khoi ? "Khối " + esc(d.khoi) + " · " : ""}${d.so} câu${tt ? " · " + tt : ""}</small>`;
+              }, async (d) => ({ nhan: (loai === "thi" ? "Đề thi: " : "Đề luyện: ") + d.tieu_de, cau: await H.hanGio(H.cauHoiDeTroChoi(d)) })));
+            });
+            if (!q.gv) vung.appendChild(el("p", "goi-y", "Máy em không nhận đáp án: trả lời xong máy chủ mới chấm từng câu. Câu tự luận không có trong trò chơi."));
           } catch (e) { if (conDung()) loiTai(e); }
         } else if (k === "nh") {
           /* Ngân hàng theo khối → chủ đề → bài. HS đăng nhập: chỉ khối của em (và khối Chung), đủ các chủ đề của khối;
