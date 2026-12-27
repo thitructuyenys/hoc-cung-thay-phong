@@ -1,5 +1,5 @@
 {
-  "ban": "20261226ae",
+  "ban": "20261227a",
   "ghi_chu": "Số phiên bản từng tệp module. Sửa một module: tải tệp đó + tệp này (đổi số). 'tat': tắt khẩn cấp module lỗi. 'quan_tri': các phần của trang quản trị, nạp theo thứ tự.",
   "module": {
     "dich-vu": {
@@ -67,13 +67,13 @@
       "id": "qt-khung",
       "ten": "Khung quản trị: đăng nhập, danh sách đề, điều hướng tab, hộp thoại",
       "tep": "core/qt-khung.js",
-      "v": "20261226ae"
+      "v": "20261227a"
     },
     {
       "id": "thi-soan-de",
       "ten": "Soạn đề: trình soạn, nhập Word/Excel, mã phòng",
       "tep": "mod/thi/qt-soan-de.js",
-      "v": "20261225x"
+      "v": "20261227a"
     },
     {
       "id": "chat-qt",
@@ -85,7 +85,7 @@
       "id": "thi-quan-ly",
       "ten": "Ngân hàng câu hỏi, giám sát, chấm, thống kê, học sinh, dung lượng",
       "tep": "mod/thi/qt-quan-ly.js",
-      "v": "20261226ae"
+      "v": "20261227a"
     },
     {
       "id": "thi-thu-muc",
@@ -109,7 +109,7 @@
       "id": "phan-quyen",
       "ten": "Phân quyền: quyền theo vai trò, quyền riêng, số phút tự đăng xuất",
       "tep": "mod/he-thong/qt-phan-quyen.js",
-      "v": "20261226ae"
+      "v": "20261227a"
     },
     {
       "id": "mon-hoc",
@@ -145,7 +145,7 @@
       "id": "hs-tro-giup",
       "ten": "HS trợ giúp: cấp quyền, soạn đề luyện tập, ngân hàng",
       "tep": "mod/lop-hoc/tro-giup.js",
-      "v": "20261225y2"
+      "v": "20261227a"
     },
     {
       "id": "dung-luong",
@@ -193,7 +193,7 @@
       "id": "cu-chi-qt",
       "ten": "Menu chuột phải ở mọi mục, cử chỉ điện thoại (nhấn giữ, vuốt, kéo làm mới)",
       "tep": "core/qt-cu-chi.js",
-      "v": "20261225y2"
+      "v": "20261227a"
     }
   ]
 }
