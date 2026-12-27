@@ -1,0 +1,152 @@
+/* core/giao-dien-20.css — đợt AC3 27/12/2026: 20 giao diện mới + giao diện quản trị tự tạo.
+   Thầy Phong 26/12: "làm thêm giao diện của trang web tầm 20 giao diện có đồ họa đẹp màu sắc lung linh và có led có bóng,
+   các nút có bo góc bằng các công nghệ hiện đại bây giờ".
+   Màu của từng giao diện do core/giao-dien-10.js gắn thẳng lên <html> (biến --bg --brand --gd-* --gd2-*), kèm:
+     data-gd2       : giao diện kiểu mới
+     data-gd-fx     : hiệu ứng (led-xoay, led-rgb, led-nhip, led-vien, kinh, noi, cuc-quang, sao, song, loang, lua, dom-dom, luoi-80, quet, kim, quet-man, cat-goc, hoa-van, phan)
+     data-gd-hu     : mức hiệu ứng quản trị chọn (day-du, nhe = không có nền chuyển động, tat = tắt chuyển động)
+   Công nghệ: biến CSS, @property + conic-gradient (viền LED xoay), backdrop-filter (kính mờ), bóng nhiều lớp (nổi khối, đất sét),
+   mask, animation chỉ chạy transform/opacity/background-position cho nhẹ máy. Máy đặt "giảm chuyển động" thì tự tắt chuyển động.
+   Chỉ thêm, không sửa tệp CSS cũ. Xóa tệp này là các giao diện mới vẫn đổi màu nhưng không có hiệu ứng. */
+
+@property --gd2-goc{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes gd2-xoay{to{--gd2-goc:360deg}}
+@keyframes gd2-nhip{0%,100%{box-shadow:var(--gd-nut-bong)}50%{box-shadow:0 0 0 1px rgba(var(--led),.55),0 0 18px rgba(var(--led),.75),0 0 38px rgba(var(--led),.35)}}
+@keyframes gd2-nhip-the{0%,100%{box-shadow:var(--gd-the-bong)}50%{box-shadow:0 0 0 1px rgba(var(--led),.6),0 0 22px rgba(var(--led),.45),var(--gd-the-bong)}}
+@keyframes gd2-troi{0%{transform:translate3d(-6%,-3%,0) rotate(0deg) scale(1)}50%{transform:translate3d(5%,4%,0) rotate(8deg) scale(1.08)}100%{transform:translate3d(-3%,6%,0) rotate(-6deg) scale(1.02)}}
+@keyframes gd2-lap-lanh{0%,100%{opacity:.85}50%{opacity:.35}}
+@keyframes gd2-song{to{background-position:1200px 0,-900px 0,0 0}}
+@keyframes gd2-bay{0%{transform:translate3d(0,0,0)}25%{transform:translate3d(30px,-40px,0)}50%{transform:translate3d(-20px,-80px,0)}75%{transform:translate3d(-40px,-30px,0)}100%{transform:translate3d(0,0,0)}}
+@keyframes gd2-quet{0%,70%{background-position:-160% 0,0 0}100%{background-position:260% 0,0 0}}
+@keyframes gd2-luoi{to{background-position:0 0,0 48px,0 0}}
+
+/* ---------- 1) phần chung của giao diện kiểu mới ---------- */
+:root[data-gd2][data-gd] body{background:var(--gd-nen-trang,var(--bg));background-attachment:fixed}
+:root[data-gd2][data-gd] :is(.hd-the,.scard,.mcard,.card.click,.gm-card,.de-the){transition:transform .18s ease,box-shadow .2s ease,border-color .2s ease}
+:root[data-gd2][data-gd] :is(.hd-the,.scard,.mcard,.gm-card,.de-the):hover{transform:translateY(-3px)}
+:root[data-gd2][data-gd] .btn:focus-visible,:root[data-gd2][data-gd] :is(input,select,textarea):focus-visible{outline:2px solid rgba(var(--led),.9);outline-offset:2px;box-shadow:0 0 0 4px rgba(var(--led),.22)}
+:root[data-gd2][data-gd] :is(.dlg,.popmenu,.hs-pop,.gd10-hop,.bd-hop){-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-gd2][data-gd] .hero{box-shadow:var(--gd-hero-bong)}
+:root[data-gd2][data-gd] .top-in{box-shadow:0 8px 26px rgba(var(--led),.14)}
+@media (max-width:699px){
+  :root[data-gd2][data-gd] #appDT .app-ic{background:var(--gd2-ic)!important;color:#fff}
+  :root[data-gd2][data-gd] #appDT .app-o:nth-child(3n+2) .app-ic{background:var(--gd2-ic2)!important}
+  :root[data-gd2][data-gd] #appDT .app-o:active .app-ic{transform:scale(.92)}
+  :root[data-gd2][data-gd] #appThanh button[aria-current=page]{text-shadow:0 0 10px rgba(var(--led),.55)}
+}
+
+/* ---------- 2) đèn LED ---------- */
+/* LED xoay và LED cầu vồng: viền dải màu chạy vòng quanh khung (conic-gradient + @property) */
+:root[data-gd2][data-gd][data-gd-fx~="led-xoay"] :is(.gcard,.card.gate,.authbox),
+:root[data-gd2][data-gd][data-gd-fx~="led-rgb"] :is(.gcard,.card.gate,.authbox){
+  border:2px solid transparent!important;
+  background:linear-gradient(var(--gd2-dac),var(--gd2-dac)) padding-box,conic-gradient(from var(--gd2-goc),var(--gd2-led-ds)) border-box!important;
+  animation:gd2-xoay 6s linear infinite}
+:root[data-gd2][data-gd][data-gd-fx~="led-xoay"] .hero,:root[data-gd2][data-gd][data-gd-fx~="led-rgb"] .hero{
+  border:2px solid transparent!important;background:var(--gd-hero) padding-box,conic-gradient(from var(--gd2-goc),var(--gd2-led-ds)) border-box!important;animation:gd2-xoay 7s linear infinite}
+:root[data-gd2][data-gd][data-gd-fx~="led-rgb"] :is(.gcard,.card.gate,.authbox,.hero){animation-duration:4s;box-shadow:0 0 22px rgba(255,0,140,.22),0 0 40px rgba(0,200,255,.18)!important}
+:root[data-gd2][data-gd][data-gd-fx~="led-rgb"] .btn:not(.alt):not(.danger):hover{box-shadow:0 0 0 1px #00ccff,0 0 14px rgba(0,204,255,.7),0 0 28px rgba(255,0,204,.45)}
+@media (max-width:699px){
+  :root[data-gd2][data-gd][data-gd-fx~="led-xoay"] #appDT .app-luoi,:root[data-gd2][data-gd][data-gd-fx~="led-rgb"] #appDT .app-luoi{
+    border:2px solid transparent!important;background:linear-gradient(var(--gd2-dac),var(--gd2-dac)) padding-box,conic-gradient(from var(--gd2-goc),var(--gd2-led-ds)) border-box!important;animation:gd2-xoay 6s linear infinite}
+}
+/* LED nhịp thở: nút chính và khung LED sáng lên tắt xuống */
+:root[data-gd2][data-gd][data-gd-fx~="led-nhip"] :is(.hero .btn:not(.alt),#startBtn,.btn.orange,.card.gate .btn:not(.alt)){animation:gd2-nhip 2.8s ease-in-out infinite}
+:root[data-gd2][data-gd][data-gd-fx~="led-nhip"] .gcard{animation:gd2-nhip-the 3.2s ease-in-out infinite}
+/* LED viền: khung sáng viền mảnh, thẻ sáng khi rê chuột */
+:root[data-gd2][data-gd][data-gd-fx~="led-vien"] :is(.hd-the,.scard,.mcard,.gm-card):hover{border-color:rgba(var(--led),.85)!important;box-shadow:0 0 0 1px rgba(var(--led),.6),0 0 22px rgba(var(--led),.4)}
+:root[data-gd2][data-gd][data-gd-fx~="led-vien"] .hero{border:1px solid rgba(var(--led),.7)}
+
+/* ---------- 3) chất liệu ---------- */
+/* kính mờ: hộp thoại, menu giữ nền đặc cho dễ đọc */
+:root[data-gd2][data-gd][data-gd-fx~="kinh"] :is(.dlg,.popmenu,.hs-pop,.ban-menu,.c18-m){background:var(--gd2-dac)!important}
+:root[data-gd2][data-gd][data-gd-fx~="kinh"] :is(.card,.scard,.mcard,.hd-the,.fm,.tn-hop){border-color:rgba(255,255,255,.35)}
+/* thẻ trong suốt: bỏ lớp sọc đổ bóng phía sau (nhìn xuyên qua bị rối), thay bằng quầng sáng màu của thẻ */
+:root[data-gd2][data-gd][data-gd-fx~="kinh"] :is(.kcard,.scard)::before{display:none}
+:root[data-gd2][data-gd][data-gd-fx~="kinh"] .kcard{box-shadow:0 10px 30px rgba(0,0,0,.18),0 0 0 1px color-mix(in srgb,var(--kc,var(--brand)) 45%,transparent),0 0 24px color-mix(in srgb,var(--kc,var(--brand)) 30%,transparent)}
+/* nổi mềm: bấm vào thì lún xuống */
+:root[data-gd2][data-gd][data-gd-fx~="noi"] .btn:active:not(:disabled){box-shadow:inset 4px 4px 10px var(--gd2-noi1),inset -4px -4px 10px var(--gd2-noi2)!important}
+:root[data-gd2][data-gd][data-gd-fx~="noi"] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){background:var(--bg);border-color:transparent;box-shadow:inset 3px 3px 7px var(--gd2-noi1),inset -3px -3px 7px var(--gd2-noi2)}
+/* ánh quét: dải sáng chạy qua nút chính */
+:root[data-gd2][data-gd][data-gd-fx~="quet"] .btn:not(.alt):not(.danger){background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%) -160% 0/45% 100% no-repeat,var(--gd-nut-nen)}
+:root[data-gd2][data-gd][data-gd-fx~="quet"] .btn:not(.alt):not(.danger):hover,:root[data-gd2][data-gd][data-gd-fx~="quet"] :is(.hero .btn:not(.alt),#startBtn){animation:gd2-quet 3.6s ease-in-out infinite}
+/* kim loại: chữ trên nút khắc nổi, tiêu đề ánh vàng */
+:root[data-gd2][data-gd][data-gd-fx~="kim"] .btn:not(.alt):not(.danger){text-shadow:0 1px 0 rgba(255,255,255,.45);border:1px solid #a87a1b!important}
+:root[data-gd2][data-gd][data-gd-fx~="kim"] :is(.hero h1 em,.gcard>h3){background:linear-gradient(180deg,#fff3c4,#e3b341 60%,#b8862a);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+/* cắt góc: nút và thẻ vát góc kiểu máy tính tương lai */
+:root[data-gd2][data-gd][data-gd-fx~="cat-goc"] .btn{clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+:root[data-gd2][data-gd][data-gd-fx~="cat-goc"] :is(.hd-the,.gcard){clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
+/* phấn trắng: viền đứt nét như vẽ phấn trên bảng */
+:root[data-gd2][data-gd][data-gd-fx~="phan"] :is(.card,.scard,.mcard,.hd-the,.fm,.gcard){border:2px dashed rgba(248,245,230,.45)!important;box-shadow:0 8px 22px rgba(0,0,0,.35)!important}
+:root[data-gd2][data-gd][data-gd-fx~="phan"] .btn:not(.alt):not(.danger){border:2px solid rgba(29,58,44,.25)}
+:root[data-gd2][data-gd][data-gd-fx~="phan"] :is(h1,h2,h3){letter-spacing:.02em;text-shadow:0 0 1px rgba(255,255,255,.6)}
+:root[data-gd2][data-gd][data-gd-fx~="phan"] body{background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.5px),radial-gradient(rgba(255,255,255,.025) 1px,transparent 1.5px),var(--gd-nen-trang);background-size:7px 7px,13px 13px,auto;background-position:0 0,3px 5px,0 0}
+/* hoa văn ngày Tết */
+:root[data-gd2][data-gd][data-gd-fx~="hoa-van"] body{background-image:radial-gradient(circle at 20px 20px,rgba(200,16,46,.07) 3px,transparent 4px),radial-gradient(circle at 60px 60px,rgba(245,179,1,.09) 3px,transparent 4px),var(--gd-nen-trang);background-size:80px 80px,80px 80px,auto}
+:root[data-gd2][data-gd][data-gd-fx~="hoa-van"] .btn:not(.alt):not(.danger){border:1.5px solid #f5b301!important}
+:root[data-gd2][data-gd][data-gd-fx~="hoa-van"] .hero{border:2px solid #f5b301}
+
+/* ---------- 4) nền chuyển động (lớp nằm sau nội dung, không bấm được) ---------- */
+:root[data-gd2][data-gd]:is([data-gd-fx~="cuc-quang"],[data-gd-fx~="sao"],[data-gd-fx~="song"],[data-gd-fx~="loang"],[data-gd-fx~="dom-dom"],[data-gd-fx~="luoi-80"]) body::before{
+  content:"";position:fixed;inset:-15%;z-index:-1;pointer-events:none}
+/* cực quang */
+:root[data-gd2][data-gd][data-gd-fx~="cuc-quang"] body::before{
+  background:radial-gradient(40% 30% at 25% 25%,color-mix(in srgb,var(--gd2-a1) 55%,transparent),transparent 70%),radial-gradient(35% 28% at 75% 35%,color-mix(in srgb,var(--gd2-a2) 50%,transparent),transparent 70%),radial-gradient(45% 30% at 50% 80%,color-mix(in srgb,var(--gd2-a3) 35%,transparent),transparent 70%);
+  filter:blur(36px);opacity:.75;animation:gd2-troi 22s ease-in-out infinite alternate;will-change:transform}
+/* loang màu (mây kẹo bông, oải hương, băng giá, dải lụa) */
+:root[data-gd2][data-gd][data-gd-fx~="loang"] body::before{
+  background:radial-gradient(38% 34% at 15% 20%,var(--gd2-a1),transparent 70%),radial-gradient(34% 30% at 85% 25%,var(--gd2-a2),transparent 70%),radial-gradient(40% 34% at 55% 85%,var(--gd2-a3),transparent 70%);
+  filter:blur(30px);opacity:.7}
+:root[data-gd2][data-gd][data-gd-fx~="lua"] body::before{animation:gd2-troi 26s ease-in-out infinite alternate;will-change:transform}
+/* trời sao */
+:root[data-gd2][data-gd][data-gd-fx~="sao"] body::before{
+  background:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 80px,#c7d2fe,transparent),radial-gradient(1.5px 1.5px at 160px 40px,#f5d0fe,transparent),radial-gradient(1px 1px at 230px 120px,#fff,transparent),radial-gradient(2px 2px at 300px 60px,rgba(255,255,255,.9),transparent),
+    radial-gradient(60% 40% at 80% 10%,rgba(129,140,248,.22),transparent 70%),radial-gradient(50% 40% at 10% 90%,rgba(240,171,252,.16),transparent 70%);
+  background-size:340px 200px,340px 200px,340px 200px,340px 200px,340px 200px,100% 100%,100% 100%;animation:gd2-lap-lanh 5s ease-in-out infinite}
+/* sóng biển ánh sáng */
+:root[data-gd2][data-gd][data-gd-fx~="song"] body::before{
+  inset:auto -10% -10% -10%;height:55vh;
+  background:radial-gradient(60% 50% at 50% 100%,color-mix(in srgb,var(--gd2-a1) 30%,transparent),transparent 70%) 0 0/1200px 100% repeat-x,radial-gradient(50% 45% at 50% 100%,color-mix(in srgb,var(--gd2-a2) 26%,transparent),transparent 70%) 0 0/900px 100% repeat-x,linear-gradient(0deg,color-mix(in srgb,var(--gd2-a3) 18%,transparent),transparent);
+  animation:gd2-song 30s linear infinite}
+/* đom đóm */
+:root[data-gd2][data-gd][data-gd-fx~="dom-dom"] body::before{
+  background:radial-gradient(3px 3px at 10% 70%,#fde047,transparent),radial-gradient(2.5px 2.5px at 30% 40%,#facc15,transparent),radial-gradient(3px 3px at 55% 75%,#fef08a,transparent),radial-gradient(2px 2px at 70% 30%,#fde047,transparent),radial-gradient(3px 3px at 85% 60%,#fef9c3,transparent),radial-gradient(2.5px 2.5px at 45% 20%,#fde047,transparent),
+    radial-gradient(70% 50% at 50% 110%,rgba(132,204,22,.18),transparent 70%);
+  filter:drop-shadow(0 0 6px rgba(253,224,71,.9));animation:gd2-bay 14s ease-in-out infinite,gd2-lap-lanh 2.6s ease-in-out infinite;will-change:transform,opacity}
+/* lưới chân trời thập niên 80 */
+:root[data-gd2][data-gd][data-gd-fx~="luoi-80"] body::before{
+  inset:auto -20% -5% -20%;height:42vh;transform:perspective(320px) rotateX(58deg);transform-origin:50% 100%;
+  background:linear-gradient(0deg,rgba(255,122,182,.0),rgba(26,16,51,1) 92%),linear-gradient(0deg,rgba(255,122,182,.55) 1.5px,transparent 1.5px) 0 0/100% 48px,linear-gradient(90deg,rgba(255,184,107,.45) 1.5px,transparent 1.5px) 0 0/48px 100%;
+  animation:gd2-luoi 3s linear infinite}
+:root[data-gd2][data-gd][data-gd-fx~="luoi-80"] body::after{content:"";position:fixed;left:50%;bottom:30vh;width:260px;height:260px;margin-left:-130px;z-index:-2;pointer-events:none;border-radius:50%;
+  background:linear-gradient(180deg,#ffd36b,#ff7ab6 70%);-webkit-mask:repeating-linear-gradient(180deg,#000 0 16px,transparent 16px 22px);mask:repeating-linear-gradient(180deg,#000 0 16px,transparent 16px 22px);opacity:.55}
+/* vệt quét màn hình (thành phố số): lớp mỏng phủ trên cùng, không chặn bấm */
+:root[data-gd2][data-gd][data-gd-fx~="quet-man"] body::after{content:"";position:fixed;inset:0;z-index:2147480000;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
+
+/* ---------- 5) điện thoại ---------- */
+@media (max-width:699px){
+  :root[data-gd2][data-gd][data-gd-fx~="cuc-quang"] body::before{filter:blur(26px);opacity:.6}
+  :root[data-gd2][data-gd][data-gd-fx~="luoi-80"] body::after{width:180px;height:180px;margin-left:-90px}
+  :root[data-gd2][data-gd][data-gd-fx~="cat-goc"] :is(.hd-the,.gcard){clip-path:none}
+}
+
+/* ---------- 6) mức hiệu ứng ---------- */
+/* nhẹ: nền đứng yên, đèn LED vẫn sáng */
+:root[data-gd2][data-gd-hu="nhe"] body::before{animation:none!important}
+:root[data-gd2][data-gd-hu="nhe"][data-gd-fx~="cuc-quang"] body::before{filter:blur(30px)}
+/* tắt: không chuyển động nào */
+:root[data-gd2][data-gd-hu="tat"] *,:root[data-gd2][data-gd-hu="tat"] body::before,:root[data-gd2][data-gd-hu="tat"] body::after{animation:none!important}
+@media (prefers-reduced-motion:reduce){
+  :root[data-gd2] *,:root[data-gd2] body::before,:root[data-gd2] body::after{animation:none!important}
+  :root[data-gd2] :is(.hd-the,.scard,.mcard,.gm-card,.de-the):hover{transform:none}
+}
+
+/* ---------- 7) hộp chọn giao diện: hàng lọc, nhãn ---------- */
+.gd10-loc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.gd10-loc button{border:1.5px solid #d9e4dc;background:#fff;color:#14261c;border-radius:999px;padding:5px 12px;font:600 .8rem Inter,system-ui,sans-serif;cursor:pointer}
+.gd10-loc button[aria-pressed="true"]{background:#0f5a3c;border-color:#0f5a3c;color:#fff}
+.gd10-nhan{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:linear-gradient(135deg,#f59e0b,#db2777);color:#fff;font-size:.62rem;font-weight:800;vertical-align:2px}
+.gd10-nhan.tu{background:#2563eb}.gd10-nhan.an{background:#6b7280}
+:root[data-theme="dark"] .gd10-loc button{background:#172820;color:#e8f1ec;border-color:#2b4436}
+:root[data-theme="dark"] .gd10-loc button[aria-pressed="true"]{background:#2f8f5f;border-color:#2f8f5f}
+@media (max-width:699px){.gd10-loc{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.gd10-loc button{flex:0 0 auto}}
