@@ -1,0 +1,47 @@
+name: Sắp xếp tệp đợt AG
+# Chạy một lần: đưa 18 tệp trong gói zip về đúng chỗ (kiểm mã từng tệp), đẩy lên, rồi tự xóa tệp này.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sap-xep-dot-ag.yml']
+permissions:
+  contents: write
+concurrency:
+  group: sap-xep-dot-ag
+  cancel-in-progress: false
+jobs:
+  sapxep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Đổi tên tệp
+        run: |
+          set -euo pipefail
+          kiem() { h=$(git hash-object "$1"); case "$h" in "$2"*) ;; *) echo "Sai mã $1 ($h)"; exit 1;; esac; }
+          test -f upload-3a7f9e5a29700383.zip || { echo 'Thiếu gói zip'; exit 1; }
+          mkdir -p /tmp/z && unzip -q upload-3a7f9e5a29700383.zip -d /tmp/z
+          kiem /tmp/z/core/qt-dot-x.css f8714c06; mkdir -p "$(dirname core/qt-dot-x.css)"; cp -f /tmp/z/core/qt-dot-x.css core/qt-dot-x.css; git add core/qt-dot-x.css
+          kiem /tmp/z/core/qt-khung.js 19c69761; mkdir -p "$(dirname core/qt-khung.js)"; cp -f /tmp/z/core/qt-khung.js core/qt-khung.js; git add core/qt-khung.js
+          kiem /tmp/z/quan-tri.html 79fa123b; mkdir -p "$(dirname quan-tri.html)"; cp -f /tmp/z/quan-tri.html quan-tri.html; git add quan-tri.html
+          kiem /tmp/z/phien.json d62c57b0; mkdir -p "$(dirname phien.json)"; cp -f /tmp/z/phien.json phien.json; git add phien.json
+          kiem /tmp/z/mod/he-thong/qt-nguoi-dung.js 07255596; mkdir -p "$(dirname mod/he-thong/qt-nguoi-dung.js)"; cp -f /tmp/z/mod/he-thong/qt-nguoi-dung.js mod/he-thong/qt-nguoi-dung.js; git add mod/he-thong/qt-nguoi-dung.js
+          kiem /tmp/z/mod/thi/qt-soan-de.js d77f300e; mkdir -p "$(dirname mod/thi/qt-soan-de.js)"; cp -f /tmp/z/mod/thi/qt-soan-de.js mod/thi/qt-soan-de.js; git add mod/thi/qt-soan-de.js
+          kiem /tmp/z/thi-nhanh.html e991ddd3; mkdir -p "$(dirname thi-nhanh.html)"; cp -f /tmp/z/thi-nhanh.html thi-nhanh.html; git add thi-nhanh.html
+          kiem /tmp/z/mod/thi/thi-nhanh.js 86f4bd85; mkdir -p "$(dirname mod/thi/thi-nhanh.js)"; cp -f /tmp/z/mod/thi/thi-nhanh.js mod/thi/thi-nhanh.js; git add mod/thi/thi-nhanh.js
+          kiem /tmp/z/mod/thi/thi-nhanh.css 31a9d3e4; mkdir -p "$(dirname mod/thi/thi-nhanh.css)"; cp -f /tmp/z/mod/thi/thi-nhanh.css mod/thi/thi-nhanh.css; git add mod/thi/thi-nhanh.css
+          kiem /tmp/z/mod/thi/qt-may-chu-thi.js 4fa111e9; mkdir -p "$(dirname mod/thi/qt-may-chu-thi.js)"; cp -f /tmp/z/mod/thi/qt-may-chu-thi.js mod/thi/qt-may-chu-thi.js; git add mod/thi/qt-may-chu-thi.js
+          kiem /tmp/z/core/du-phong-link.js 314274a9; mkdir -p "$(dirname core/du-phong-link.js)"; cp -f /tmp/z/core/du-phong-link.js core/du-phong-link.js; git add core/du-phong-link.js
+          kiem /tmp/z/index.html b2600912; mkdir -p "$(dirname index.html)"; cp -f /tmp/z/index.html index.html; git add index.html
+          kiem /tmp/z/thi.html f33850bc; mkdir -p "$(dirname thi.html)"; cp -f /tmp/z/thi.html thi.html; git add thi.html
+          kiem /tmp/z/core/tro-ly.js 9714aca9; mkdir -p "$(dirname core/tro-ly.js)"; cp -f /tmp/z/core/tro-ly.js core/tro-ly.js; git add core/tro-ly.js
+          kiem /tmp/z/mod/he-thong/qt-phan-quyen.js c39134f3; mkdir -p "$(dirname mod/he-thong/qt-phan-quyen.js)"; cp -f /tmp/z/mod/he-thong/qt-phan-quyen.js mod/he-thong/qt-phan-quyen.js; git add mod/he-thong/qt-phan-quyen.js
+          kiem /tmp/z/may-chu-thi/index.js 0b7e3f6c; mkdir -p "$(dirname may-chu-thi/index.js)"; cp -f /tmp/z/may-chu-thi/index.js may-chu-thi/index.js; git add may-chu-thi/index.js
+          kiem /tmp/z/may-chu-thi/schema.sql 70eb3e6e; mkdir -p "$(dirname may-chu-thi/schema.sql)"; cp -f /tmp/z/may-chu-thi/schema.sql may-chu-thi/schema.sql; git add may-chu-thi/schema.sql
+          kiem /tmp/z/may-chu-thi/wrangler.toml 9d84ddfe; mkdir -p "$(dirname may-chu-thi/wrangler.toml)"; cp -f /tmp/z/may-chu-thi/wrangler.toml may-chu-thi/wrangler.toml; git add may-chu-thi/wrangler.toml
+          git rm -q upload-3a7f9e5a29700383.zip
+          git rm -q .github/workflows/sap-xep-dot-ag.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Đợt AG 28/12: phòng thi dự phòng (máy chủ thi riêng), sửa chồng chữ Đề thi, Người dùng bớt gọi máy chủ (18 tệp)"
+          git push
