@@ -1,0 +1,84 @@
+name: Đưa máy chủ thi lên Cloudflare
+# Đợt AG 28/12/2026. Chạy khi sửa thư mục may-chu-thi hoặc bấm Run workflow.
+# Dùng 2 khóa thầy đã lưu ở Settings > Secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID. Không in giá trị khóa ra nhật ký.
+on:
+  push:
+    branches: [main]
+    paths: ['may-chu-thi/**', '.github/workflows/may-chu-thi.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: may-chu-thi
+  cancel-in-progress: false
+jobs:
+  dua-len:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Kiểm 2 khóa Cloudflare
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Chưa có khóa CLOUDFLARE_API_TOKEN"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Chưa có khóa CLOUDFLARE_ACCOUNT_ID"; exit 1; }
+          A=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/tokens/verify" | jq -r '.success')
+          U=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/user/tokens/verify" | jq -r '.success')
+          echo "Khóa tài khoản dùng được: $A · Khóa người dùng dùng được: $U"
+          if [ "$A" != "true" ] && [ "$U" != "true" ]; then echo "::error::Khóa CLOUDFLARE_API_TOKEN không dùng được (sai, hết hạn hoặc đã thu hồi)"; exit 1; fi
+      - name: Tên miền workers.dev
+        id: mien
+        run: |
+          set -euo pipefail
+          R=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain")
+          S=$(echo "$R" | jq -r '.result.subdomain // empty')
+          if [ -z "$S" ]; then
+            echo "Tài khoản chưa có tên miền workers.dev, tạo mới"
+            for T in hoccungthayphong hoc-cung-thay-phong hctp-thi-$(date +%s); do
+              R=$(curl -s -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data "{\"subdomain\":\"$T\"}" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain")
+              if [ "$(echo "$R" | jq -r '.success')" = "true" ]; then S=$T; break; fi
+              echo "Không tạo được $T: $(echo "$R" | jq -c '[.errors[]?.message]')"
+            done
+          fi
+          test -n "$S" || { echo "::error::Không có tên miền workers.dev. Khóa cần quyền Workers Scripts: Edit."; exit 1; }
+          echo "Tên miền: $S.workers.dev"
+          echo "s=$S" >> "$GITHUB_OUTPUT"
+      - name: Kho D1
+        working-directory: may-chu-thi
+        run: |
+          set -euo pipefail
+          npm i -g wrangler@4 >/dev/null 2>&1
+          ID=$(wrangler d1 list --json 2>/dev/null | jq -r '.[] | select(.name=="hctp-thi") | .uuid' | head -1)
+          if [ -z "$ID" ]; then
+            wrangler d1 create hctp-thi
+            ID=$(wrangler d1 list --json | jq -r '.[] | select(.name=="hctp-thi") | .uuid' | head -1)
+          fi
+          test -n "$ID" || { echo "::error::Không tạo được kho D1. Khóa cần quyền D1: Edit."; exit 1; }
+          sed -i "s/DIEN_KHI_CHAY/$ID/" wrangler.toml
+          wrangler d1 execute hctp-thi --remote --file=schema.sql -y
+      - name: Đưa máy chủ thi lên
+        working-directory: may-chu-thi
+        run: |
+          set -euo pipefail
+          wrangler deploy
+      - name: Kiểm máy chủ thi và ghi địa chỉ cho trang web
+        run: |
+          set -euo pipefail
+          URL="https://may-chu-thi.${{ steps.mien.outputs.s }}.workers.dev"
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            if curl -fsS "$URL/suc-khoe" | jq -e '.ok' >/dev/null; then OK=1; break; fi; sleep 6
+          done
+          test "${OK:-0}" = 1 || { echo "::error::Máy chủ thi chưa trả lời ở $URL"; exit 1; }
+          echo "Máy chủ thi chạy ở $URL"
+          printf '{\n  "url": "%s",\n  "cap_nhat": "%s"\n}\n' "$URL" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > may-chu-thi.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add may-chu-thi.json
+          if git diff --cached --quiet; then echo "Địa chỉ không đổi"; else git commit -q -m "Ghi địa chỉ máy chủ thi riêng" && git push; fi
