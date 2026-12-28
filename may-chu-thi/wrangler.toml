@@ -1,0 +1,10 @@
+# Máy chủ thi riêng. Tệp sắp xếp (GitHub Actions) tự điền database_id khi chạy; không có khóa bí mật trong tệp này.
+name = "may-chu-thi"
+main = "index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "hctp-thi"
+database_id = "DIEN_KHI_CHAY"

@@ -12,7 +12,10 @@
   .main table thead th{white-space:nowrap!important;letter-spacing:.01em}
   .main table thead th.num{text-align:right}
   /* nút thao tác trong ô luôn một hàng (đợt V cho xuống dòng làm dòng cao gấp ba) */
-  .main table td .row:has(>.btn),.main table td .row:has(>button),.main table td .acts{flex-wrap:nowrap!important;white-space:nowrap}
+  .main table td .row:has(>.btn),.main table td .row:has(>button:not(.pill)),.main table td .acts{flex-wrap:nowrap!important;white-space:nowrap}
+  /* đợt AG 28/12 (thầy Phong: "trong mục đề thi đang bị chồng chữ fix lại hết"): hàng nhãn trong ô tự xuống dòng, nhãn không tràn sang cột bên */
+  .main table td .row:has(>.pill),.main table td .o-nhan{flex-wrap:wrap!important;white-space:normal!important;min-width:0}
+  .main table td .pill{max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
   .main table td:has(>.acts),.main table td:has(>.row>.btn){width:1%;white-space:nowrap}
   /* chữ trong ô xuống dòng theo từ, không cắt giữa chữ, không đè ô bên cạnh */
   .main table td{overflow-wrap:normal;word-break:normal}
