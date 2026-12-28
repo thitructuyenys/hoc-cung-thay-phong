@@ -1,0 +1,37 @@
+name: Sắp xếp tệp đợt AE
+# Chạy một lần: đưa 8 tệp trong gói zip về đúng chỗ (kiểm mã từng tệp), đẩy lên, rồi tự xóa tệp này.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sap-xep-dot-ae.yml']
+permissions:
+  contents: write
+concurrency:
+  group: sap-xep-dot-ae
+  cancel-in-progress: false
+jobs:
+  sapxep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Đổi tên tệp
+        run: |
+          set -euo pipefail
+          kiem() { h=$(git hash-object "$1"); case "$h" in "$2"*) ;; *) echo "Sai mã $1 ($h)"; exit 1;; esac; }
+          test -f upload-38dd13cc79651dfa.zip || { echo 'Thiếu gói zip'; exit 1; }
+          mkdir -p /tmp/z && unzip -q upload-38dd13cc79651dfa.zip -d /tmp/z
+          kiem /tmp/z/core/hctp.js 1fa9e394; mkdir -p "$(dirname core/hctp.js)"; cp -f /tmp/z/core/hctp.js core/hctp.js; git add core/hctp.js
+          kiem /tmp/z/mod/thi/thi.js 8f4e144c; mkdir -p "$(dirname mod/thi/thi.js)"; cp -f /tmp/z/mod/thi/thi.js mod/thi/thi.js; git add mod/thi/thi.js
+          kiem /tmp/z/mod/trang-chu/ket-noi.js 1d3298fa; mkdir -p "$(dirname mod/trang-chu/ket-noi.js)"; cp -f /tmp/z/mod/trang-chu/ket-noi.js mod/trang-chu/ket-noi.js; git add mod/trang-chu/ket-noi.js
+          kiem /tmp/z/thi.html cccf3445; mkdir -p "$(dirname thi.html)"; cp -f /tmp/z/thi.html thi.html; git add thi.html
+          kiem /tmp/z/index.html e3422570; mkdir -p "$(dirname index.html)"; cp -f /tmp/z/index.html index.html; git add index.html
+          kiem /tmp/z/mod/chat/ban.js 4f7cd826; mkdir -p "$(dirname mod/chat/ban.js)"; cp -f /tmp/z/mod/chat/ban.js mod/chat/ban.js; git add mod/chat/ban.js
+          kiem /tmp/z/idx_chat.js 41aa9df6; mkdir -p "$(dirname idx_chat.js)"; cp -f /tmp/z/idx_chat.js idx_chat.js; git add idx_chat.js
+          kiem /tmp/z/phien.json 34f3af6a; mkdir -p "$(dirname phien.json)"; cp -f /tmp/z/phien.json phien.json; git add phien.json
+          git rm -q upload-38dd13cc79651dfa.zip
+          git rm -q .github/workflows/sap-xep-dot-ae.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Đợt AE: giảm tải máy chủ (8 tệp)"
+          git push
