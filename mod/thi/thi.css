@@ -411,3 +411,15 @@ button,input,select,textarea{font:inherit;color:inherit}
 .room-tin p+p{margin-top:6px}.room-tin.tl{border-left-color:var(--accent)}
 .card.q.khoa-tl{opacity:.55;filter:grayscale(.35)}.card.q.khoa-tl *{pointer-events:none}
 #submitBtn:disabled{cursor:not-allowed}
+
+/* đợt AD 28/12: thanh trên cùng không tràn khung trên điện thoại (Phong 27/12 "Quản trị với đăng xuất nằm 1 bên phải xấu quá") */
+.top-in{min-width:0;max-width:100%;box-sizing:border-box}
+.top .logo{min-width:0;flex:0 1 auto;overflow:hidden}
+.top .logo>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top .logo-mark{flex:none}
+.top .tbtn{white-space:nowrap;flex:none}
+.top .nut-ic{display:inline-flex;align-items:center;gap:2px}
+@media (max-width:1000px){.top .who{display:none}}
+@media (max-width:760px){.top .nut-ic .tx{display:none}.top .nut-ic{padding:6px 10px}.top-in{gap:8px}}
+@media (max-width:420px){.top .logo{font-size:.92rem}.top-in{gap:6px;padding:6px 6px 6px 10px!important}.top .tbtn{padding:6px 9px}}
+@media (max-width:340px){.top .logo>span:last-child{display:none}}

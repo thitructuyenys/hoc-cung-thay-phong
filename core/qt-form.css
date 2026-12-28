@@ -72,3 +72,6 @@ td.fm-cuoi{width:40px;text-align:right}
   .fm-chan>.btn{flex:1 1 auto}
   .fm .fm-bang td,.main .fm .fm-bang th,.fm .fm-bang th{padding:8px 6px}
 }
+
+/* đợt AD 28/12: đầu khung không đẩy nút ra ngoài màn hình điện thoại */
+@media (max-width:640px){.fm-hd{flex-wrap:wrap;row-gap:8px}.fm-hd>.btn,.fm-hd>button{white-space:nowrap;max-width:100%}}
