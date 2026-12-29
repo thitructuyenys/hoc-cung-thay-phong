@@ -130,13 +130,17 @@ async function vao(env, req) {
     const pl = env.CHE_DO_THU === "1" && /^thu:/.test(String(b.jwt)) ? { sub: String(b.jwt).slice(4) } : await kiemJwt(b.jwt); // "thu:" chỉ khi chạy thử trên máy
     if (!pl) return loi(req, "Phiên đăng nhập đã hết. Em đăng nhập lại rồi vào thi nhé.", 401, { het_phien: true });
     const de = +b.de; if (!de) return loi(req, "Thiếu đề.");
+    /* đợt AJ 29/12 (thầy Phong "2 việc này làm luôn"): em đã có bài trên Supabase (co_bai). Bài thầy cô mở lại phần tự luận thì máy chủ thi
+       lấy bài em đã làm về đây để em làm tiếp phần tự luận; nộp xong đồng bộ về như bài mở lại ở phòng thi mới. Bài làm dở thường: trang thi cũ. */
+    const coBai = !!b.co_bai;
+    const bai0 = await env.DB.prepare("select nop_luc, dong_bo from bai2 where de_id = ? and hs_id = ?").bind(de, pl.sub).first();
     p = await env.DB.prepare("select * from phong where de_id = ?").bind(de).first();
-    if (p && !p.mo && !(await env.DB.prepare("select 1 from bai2 where de_id = ? and hs_id = ?").bind(de, pl.sub).first()))
+    if (p && !p.mo && !bai0 && !coBai)
       return loi(req, "Đề này làm ở trang thi thường.", 409, { trang_cu: true }); // thầy cô đóng phòng ở Giám sát: em chưa vào thì làm ở trang thi cũ, đang làm dở thì làm tiếp
     hs = p ? await env.DB.prepare("select * from hs2 where de_id = ? and hs_id = ?").bind(de, pl.sub).first() : null;
     /* em có trong danh sách thầy cô đã đưa lên (mở phòng ở Giám sát) thì máy chủ thi tự kiểm, không cần hỏi Supabase */
-    if (hs && !hs.da_kiem && !hs.mo_rieng && p.ma_phong && p.ma_phong !== "?" && mp !== p.ma_phong) { await ghiSai(env, req, may); return loi(req, mp ? "Mã phòng chưa đúng. Em kiểm lại mã thầy cô cho." : "Em nhập mã phòng thầy cô cho nhé.", 403, { can_ma: true }); }
-    if (!hs) {
+    if (!coBai && hs && !hs.da_kiem && !hs.mo_rieng && p.ma_phong && p.ma_phong !== "?" && mp !== p.ma_phong) { await ghiSai(env, req, may); return loi(req, mp ? "Mã phòng chưa đúng. Em kiểm lại mã thầy cô cho." : "Em nhập mã phòng thầy cô cho nhé.", 403, { can_ma: true }); }
+    if (!hs || (coBai && (!bai0 || (bai0.nop_luc && bai0.dong_bo)))) {
       {
         const canDe = !p || !p.cap_nhat || gio() - p.cap_nhat > 10 * 60000;
         let k; try { k = await hoiKho(env, b.jwt, de, mp, canDe); } catch (e) { return loi(req, "Máy chủ đang bận. Em chờ ít giây, trang tự thử lại.", 503, { thu_lai: true }); }
@@ -153,6 +157,12 @@ async function vao(env, req) {
         } else if (k.ma_phong && p && p.ma_phong === "?") lenh.push(env.DB.prepare("update phong set ma_phong = ? where de_id = ?").bind(chuanPhong(k.ma_phong), de));
         lenh.push(env.DB.prepare("insert into hs2 (de_id, hs_id, ma_bam, ho_ten, lop, mo_rieng, thu_tu, ma_de, da_kiem) values (?, ?, '-', ?, ?, ?, ?, ?, 1) on conflict(de_id, hs_id) do update set ho_ten = excluded.ho_ten, lop = excluded.lop, mo_rieng = excluded.mo_rieng, thu_tu = coalesce(hs2.thu_tu, excluded.thu_tu), ma_de = coalesce(hs2.ma_de, excluded.ma_de), da_kiem = 1")
           .bind(de, pl.sub, String(h.ho_ten || "").slice(0, 120), String(h.lop || "").slice(0, 30), h.mo_rieng ? 1 : 0, h.thu_tu ? JSON.stringify(h.thu_tu) : null, +h.ma_de || null));
+        if (k.bai && typeof k.bai === "object") { // bài thầy cô mở lại phần tự luận: lấy bài em đã làm, chỉ còn phần tự luận
+          const kb = k.bai, tl = typeof kb.tra_loi === "object" && kb.tra_loi ? JSON.stringify(kb.tra_loi) : "{}", han = Date.parse(kb.han) || 0;
+          if (tl.length > TOI_DA_BAI || !han || han <= bay0) return loi(req, "Em làm tiếp bài này ở trang thi thường.", 409, { trang_cu: true });
+          lenh.push(env.DB.prepare("insert into bai2 (de_id, hs_id, ve, may, bat_dau, han, han_tn, thu_tu, ma_de, tra_loi, cap_nhat, tn_nop, chi_tl, mo_lai, dong_bo, so_roi) values (?, ?, ?, null, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, 0, ?) on conflict(de_id, hs_id) do update set nop_luc = null, tu_dong = 0, chi_tl = 1, mo_lai = 1, dong_bo = 0, may = null, tl_phan = null, ve = excluded.ve, han = excluded.han, tra_loi = excluded.tra_loi, tn_nop = coalesce(bai2.tn_nop, excluded.tn_nop), cap_nhat = excluded.cap_nhat")
+            .bind(de, pl.sub, ngauNhien(), Date.parse(kb.bat_dau) || bay0, han, Date.parse(kb.han_tn) || null, kb.thu_tu ? JSON.stringify(kb.thu_tu) : null, +kb.ma_de || null, tl, bay0, Date.parse(kb.tn_nop) || bay0, +kb.so_roi || 0));
+        } else if (coBai && !bai0 && !k.de && !p) return loi(req, "Em làm tiếp bài này ở trang thi thường.", 409, { trang_cu: true });
         await env.DB.batch(lenh);
         p = await env.DB.prepare("select * from phong where de_id = ?").bind(de).first();
         hs = await env.DB.prepare("select * from hs2 where de_id = ? and hs_id = ?").bind(de, pl.sub).first();
