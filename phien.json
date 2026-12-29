@@ -1,5 +1,5 @@
 {
-  "ban": "20261228d",
+  "ban": "20261229a",
   "ghi_chu": "Số phiên bản từng tệp module. Sửa một module: tải tệp đó + tệp này (đổi số). 'tat': tắt khẩn cấp module lỗi. 'quan_tri': các phần của trang quản trị, nạp theo thứ tự.",
   "module": {
     "dich-vu": {
@@ -109,7 +109,7 @@
       "id": "phan-quyen",
       "ten": "Phân quyền: quyền theo vai trò, quyền riêng, số phút tự đăng xuất",
       "tep": "mod/he-thong/qt-phan-quyen.js",
-      "v": "20261228d"
+      "v": "20261229a"
     },
     {
       "id": "mon-hoc",
@@ -197,9 +197,9 @@
     },
     {
       "id": "may-chu-thi-qt",
-      "ten": "Phòng thi dự phòng (máy chủ thi riêng) ở Giám sát",
+      "ten": "Phòng thi (máy chủ thi riêng) ở Giám sát",
       "tep": "mod/thi/qt-may-chu-thi.js",
-      "v": "20261228d"
+      "v": "20261229a"
     }
   ]
 }

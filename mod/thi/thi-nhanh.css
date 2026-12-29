@@ -1,4 +1,4 @@
-/* Phòng thi dự phòng (đợt AG 28/12/2026). Máy tính: khung giữa 860px; điện thoại: một cột, nút to, thanh giờ dính trên. */
+/* Phòng thi trên máy chủ thi riêng (đợt AG 28/12/2026, thành phòng thi chính đợt AH 29/12/2026). Máy tính: khung giữa 860px; điện thoại: một cột, nút to, thanh giờ dính trên. */
 :root{--nen:#f3f7f4;--the:#fff;--chu:#1b2a22;--phu:#5b6b62;--vien:#d5e2da;--chinh:#0f5a3c;--chinh2:#1a7a52;--cam:#e9801a;--xau:#c0392b;--chon:#e3f3ea}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--nen:#0f1714;--the:#17221d;--chu:#e6efe9;--phu:#9fb3a8;--vien:#2a3a32;--chon:#1f3a2d}}
 :root[data-theme=dark]{--nen:#0f1714;--the:#17221d;--chu:#e6efe9;--phu:#9fb3a8;--vien:#2a3a32;--chon:#1f3a2d}
@@ -91,4 +91,33 @@ textarea.mt-inp{resize:vertical;min-height:130px}
   .mt-hop{align-items:flex-end;padding:0}
   .mt-hop-than{border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
   .mt-hop-nut .mt-nut{flex:1}
+}
+
+/* đợt AH 29/12 */
+.mt-lien{background:none;border:0;padding:0;color:var(--chinh2);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+.mt-nut.nho{min-height:36px;padding:6px 12px;font-size:.9rem}
+.mt-nut.co-tin{border-color:var(--cam);color:var(--cam);animation:mtNhay 1.2s ease-in-out 3}
+@keyframes mtNhay{50%{transform:scale(1.06)}}
+.mt-gio-o{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1}
+.mt-gio-o small{font-size:.72rem;color:var(--phu)}
+.mt-cau.khoa{opacity:.6}
+.mt-cau.khoa .mt-pa-o,.mt-cau.khoa .mt-ds-chon label{cursor:not-allowed}
+.mt-cuoi{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.mt-cuoi .mt-phu{flex-basis:100%}
+.mt-canh{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:30;max-width:min(560px,calc(100% - 24px));background:#fdecea;color:var(--xau);border:2px solid var(--xau);border-radius:12px;padding:10px 14px;font-weight:600;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.mt-canh[hidden]{display:none}
+.mt-canh.tin{background:var(--the);color:var(--chu);border-color:var(--chinh2);bottom:76px}
+.mt-tin{position:fixed;right:14px;bottom:14px;z-index:25;width:min(340px,calc(100% - 28px));max-height:46vh;overflow:auto;background:var(--the);border:1px solid var(--vien);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.mt-tin[hidden]{display:none}
+.mt-tin-dau{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--the);border-bottom:1px solid var(--vien)}
+.mt-tin-dau button{border:0;background:none;font-size:1.4rem;line-height:1;color:var(--phu);cursor:pointer;min-width:36px;min-height:36px}
+.mt-tin-o{padding:8px 12px;border-bottom:1px solid var(--vien)}
+.mt-tin-o p{margin:2px 0;overflow-wrap:anywhere}
+.mt-tin-hoi{color:var(--phu);font-size:.9rem}
+.mt-tin-tra{font-weight:600}
+.mt-tin-o.ca-phong .mt-tin-tra{color:var(--cam)}
+@media (max-width:600px){
+  .mt-cuoi .mt-nut{width:100%}
+  .mt-tin{right:8px;left:8px;width:auto;bottom:8px}
+  #bHoi{order:3}
 }

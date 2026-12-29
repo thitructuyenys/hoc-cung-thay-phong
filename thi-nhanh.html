@@ -4,55 +4,57 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0f5a3c">
-<title>Phòng thi dự phòng · Học cùng thầy Phong</title>
+<title>Phòng thi · Học cùng thầy Phong</title>
 <link rel="icon" type="image/svg+xml" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"%3E%3Crect x="2.25" y="2.25" width="59.5" height="59.5" rx="15" fill="%23f0f8f2" stroke="%23e9801a" stroke-width="2.5"/%3E%3Cpath d="M10 26Q21 22 31 27.5V52Q21 46.5 10 50Z" fill="%230f5a3c"/%3E%3Cpath d="M54 26Q43 22 33 27.5V52Q43 46.5 54 50Z" fill="%231a7a52"/%3E%3C/svg%3E'>
 <script>try{var t=localStorage.getItem('hctp-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <script src="core/chong-chep.js?v=20261223n" data-che-do="hs"></script>
-<link rel="stylesheet" href="mod/thi/thi-nhanh.css?v=20261228d">
+<link rel="stylesheet" href="mod/thi/thi-nhanh.css?v=20261229a">
 </head>
 <body>
-<!-- Đợt AG 28/12/2026 (thầy Phong: "tìm phương án dự phòng để hs thi", "Làm phương án 3"): phòng thi chạy trên máy chủ thi riêng, không cần đăng nhập Supabase. -->
+<!-- Đợt AG 28/12/2026 làm phòng dự phòng; đợt AH 29/12/2026 thành phòng thi chính (thầy Phong: "Chuyển thành chính thức lun đi"). Chạy trên máy chủ thi riêng, không cần Supabase. -->
 <header class="mt-dau">
   <a class="mt-logo" href="./" aria-label="Về trang chủ Học cùng thầy Phong"><span aria-hidden="true">📘</span> Học cùng thầy Phong</a>
-  <span class="mt-nhan">Phòng thi dự phòng</span>
+  <span class="mt-nhan">Phòng thi</span>
 </header>
 <main id="mtMain">
   <section id="vVao" class="mt-the mt-vao" aria-labelledby="hVao">
-    <h1 id="hVao">Vào phòng thi dự phòng</h1>
-    <p class="mt-phu">Dùng khi trang thi thường chậm hoặc không đăng nhập được. Em không cần mật khẩu, chỉ cần mã phòng thầy cô cho và mã định danh của em.</p>
+    <h1 id="hVao">Vào phòng thi</h1>
+    <p class="mt-phu" id="tPhien">Em đang đăng nhập trên máy này, chỉ cần nhập mã phòng thầy cô cho. <button id="bDungMa" class="mt-lien" type="button">Vào bằng mã định danh</button></p>
     <form id="fVao" autocomplete="off" novalidate>
       <label class="mt-o"><span>Mã phòng</span><input id="iPhong" class="mt-inp" maxlength="40" autocapitalize="characters" spellcheck="false" required placeholder="Ví dụ AB12CD"></label>
-      <label class="mt-o"><span>Mã định danh (số căn cước)</span><input id="iMa" class="mt-inp" inputmode="numeric" maxlength="24" spellcheck="false" required placeholder="12 chữ số"></label>
+      <label class="mt-o" id="oMa"><span>Mã định danh (số căn cước)</span><input id="iMa" class="mt-inp" inputmode="numeric" maxlength="24" spellcheck="false" placeholder="12 chữ số"></label>
       <button id="bVao" class="mt-nut chinh" type="submit">Vào phòng thi</button>
       <p id="mVao" class="mt-bao" role="alert" hidden></p>
     </form>
     <ul class="mt-luu-y">
+      <li>Không cần mật khẩu. Em chưa đăng nhập thì vào bằng mã phòng và mã định danh.</li>
       <li>Mỗi em chỉ vào được ở <b>một máy</b>. Đổi máy thì nhờ thầy cô bấm “Cho vào máy khác”.</li>
       <li>Bài tự lưu trên máy và trên máy chủ thi mỗi khi em làm. Mất mạng em cứ làm tiếp, có mạng lại thì bài tự gửi.</li>
-      <li>Em có tài khoản và trang thi thường chạy được thì dùng <a href="thi.html">trang thi thường</a>.</li>
+      <li>Rời trang, chuyển sang cửa sổ khác hay thoát toàn màn hình đều được ghi lại cho thầy cô xem.</li>
     </ul>
   </section>
 
   <section id="vLam" hidden aria-labelledby="hDe">
     <div class="mt-thanh" id="mtThanh">
       <div class="mt-thanh-trai"><h1 id="hDe">Đề thi</h1><span id="tHs" class="mt-hs"></span></div>
-      <div class="mt-thanh-phai"><span id="tLuu" class="mt-luu" aria-live="polite"></span><b id="tGio" class="mt-gio" role="timer" aria-live="off">--:--</b></div>
+      <div class="mt-thanh-phai"><span id="tLuu" class="mt-luu" aria-live="polite"></span><button id="bHoi" class="mt-nut nho" type="button" aria-label="Hỏi thầy cô">💬 Hỏi thầy cô</button><span class="mt-gio-o"><small id="tGioTen">Còn</small><b id="tGio" class="mt-gio" role="timer" aria-live="off">--:--</b></span></div>
     </div>
     <nav id="qNav" class="mt-nav" aria-label="Đi tới câu"></nav>
     <div id="qList"></div>
-    <div class="mt-cuoi"><button id="bNop" class="mt-nut chinh" type="button">Nộp bài</button><p class="mt-phu" id="tNopSau"></p></div>
+    <div class="mt-cuoi"><button id="bNopTN" class="mt-nut" type="button" hidden>Nộp phần trắc nghiệm</button><button id="bNop" class="mt-nut chinh" type="button">Nộp bài</button><p class="mt-phu" id="tNopSau"></p></div>
   </section>
 
   <section id="vXong" class="mt-the" hidden aria-labelledby="hXong">
     <h1 id="hXong">✓ Em đã nộp bài</h1>
     <p id="tXong"></p>
-    <p class="mt-phu">Thầy cô sẽ chấm và đưa điểm vào Sổ điểm. Em xem điểm ở trang thi thường khi thầy cô báo.</p>
+    <p class="mt-phu">Bài của em đã lên máy chủ thi. Thầy cô chấm và đưa điểm vào Sổ điểm, em xem điểm ở trang thi khi thầy cô báo.</p>
     <a class="mt-nut" href="./">Về trang chủ</a>
   </section>
 </main>
+<aside id="mtTin" class="mt-tin" hidden aria-label="Tin nhắn của thầy cô"><div class="mt-tin-dau"><b>💬 Thầy cô</b><button id="bTinDong" type="button" aria-label="Đóng khung tin nhắn">×</button></div><div id="mtTinDs"></div></aside>
 <div id="mtHop" class="mt-hop" hidden role="dialog" aria-modal="true" aria-labelledby="hopTen"><div class="mt-hop-than"><h2 id="hopTen"></h2><div id="hopNd"></div><div id="hopNut" class="mt-hop-nut"></div></div></div>
 <script src="thu-vien/hien-thi.js?v=20261225z"></script>
 <script src="nen_anh.js?v=18"></script>
-<script src="mod/thi/thi-nhanh.js?v=20261228d"></script>
+<script src="mod/thi/thi-nhanh.js?v=20261229a"></script>
 </body>
 </html>
