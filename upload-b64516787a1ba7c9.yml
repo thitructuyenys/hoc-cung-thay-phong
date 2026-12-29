@@ -1,0 +1,41 @@
+name: Sắp xếp tệp đợt AI
+# Chạy một lần: đưa 7 tệp trong gói zip về đúng chỗ (kiểm mã từng tệp), đẩy lên, rồi tự xóa tệp này.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sap-xep-dot-ai.yml']
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: sap-xep-dot-ai
+  cancel-in-progress: false
+jobs:
+  sapxep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Đổi tên tệp
+        run: |
+          set -euo pipefail
+          kiem() { h=$(git hash-object "$1"); case "$h" in "$2"*) ;; *) echo "Sai mã $1 ($h)"; exit 1;; esac; }
+          test -f upload-d41655451b21cdb6.zip || { echo 'Thiếu gói zip'; exit 1; }
+          mkdir -p /tmp/z && unzip -q upload-d41655451b21cdb6.zip -d /tmp/z
+          kiem /tmp/z/may-chu-thi/index.js 01631b2e; mkdir -p "$(dirname may-chu-thi/index.js)"; cp -f /tmp/z/may-chu-thi/index.js may-chu-thi/index.js; git add may-chu-thi/index.js
+          kiem /tmp/z/may-chu-thi/schema.sql 02c05778; mkdir -p "$(dirname may-chu-thi/schema.sql)"; cp -f /tmp/z/may-chu-thi/schema.sql may-chu-thi/schema.sql; git add may-chu-thi/schema.sql
+          kiem /tmp/z/mod/thi/thi.js 5ac1dc4b; mkdir -p "$(dirname mod/thi/thi.js)"; cp -f /tmp/z/mod/thi/thi.js mod/thi/thi.js; git add mod/thi/thi.js
+          kiem /tmp/z/core/tro-ly.js ba68cc6b; mkdir -p "$(dirname core/tro-ly.js)"; cp -f /tmp/z/core/tro-ly.js core/tro-ly.js; git add core/tro-ly.js
+          kiem /tmp/z/thi.html 5842d378; mkdir -p "$(dirname thi.html)"; cp -f /tmp/z/thi.html thi.html; git add thi.html
+          kiem /tmp/z/quan-tri.html 881688e3; mkdir -p "$(dirname quan-tri.html)"; cp -f /tmp/z/quan-tri.html quan-tri.html; git add quan-tri.html
+          kiem /tmp/z/phien.json 45a188cc; mkdir -p "$(dirname phien.json)"; cp -f /tmp/z/phien.json phien.json; git add phien.json
+          git rm -q upload-d41655451b21cdb6.zip
+          git rm -q .github/workflows/sap-xep-dot-ai.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Đợt AI 29/12: luyện đề qua máy chủ thi, khách không thấy đề thi (7 tệp)"
+          git push
+      - name: Dựng lại máy chủ thi
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run may-chu-thi.yml --ref main -R "$GITHUB_REPOSITORY"
