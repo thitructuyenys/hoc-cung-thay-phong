@@ -93,9 +93,9 @@ const vaoTraVe = (bai, hs, p, bay) => ({ ve: bai.ve, ho_ten: hs.ho_ten, lop: hs.
   tra_loi: bai.tra_loi || "{}", tl_phan: bai.tl_phan || null, thu_tu: bai.thu_tu ? JSON.parse(bai.thu_tu) : null, ma_de: bai.ma_de || null,
   han_tn: bai.han_tn || null, tn_nop: bai.tn_nop || null, chi_tl: !!bai.chi_tl, mo_lai: !!bai.mo_lai, so_roi: bai.so_roi || 0 });
 /* hỏi Supabase bằng phiên của chính em: em có được làm đề này không (như trang thi cũ kiểm), kèm đề không đáp án khi máy chủ thi cần */
-async function hoiKho(env, tok, de, mp, canDe) {
+async function hoiKho(env, tok, de, mp, canDe, ham) {
   const kho = env.CHE_DO_THU === "1" && env.KHO_THU ? env.KHO_THU : KHO; // chạy thử trên máy: kho giả
-  const r = await fetch(kho + "/rest/v1/rpc/mt_vao_hs", { method: "POST", signal: AbortSignal.timeout(9000),
+  const r = await fetch(kho + "/rest/v1/rpc/" + (ham || "mt_vao_hs"), { method: "POST", signal: AbortSignal.timeout(9000),
     headers: { apikey: KHOA_CONG_KHAI, Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: JSON.stringify({ p_de: de, p_ma: mp || null, p_can_de: !!canDe }) });
   if (r.status === 401) return { loi: "can_dang_nhap" };
   if (!r.ok) throw new Error("kho " + r.status);
@@ -105,6 +105,8 @@ function traKho(req, k) {
   if (!k || typeof k !== "object") return loi(req, "Máy chủ đang bận. Em thử lại nhé.", 503, { thu_lai: true });
   if (k.trang_cu || k.loi === "giao_vien") return loi(req, "Em làm bài này ở trang thi thường.", 409, { trang_cu: true });
   if (k.loi === "can_dang_nhap") return loi(req, "Phiên đăng nhập đã hết. Em đăng nhập lại rồi vào thi nhé.", 401, { het_phien: true });
+  if (k.loi === "khach") return loi(req, "Đề thi chỉ dành cho học sinh có lớp. Em làm các đề luyện tập nhé.", 403);
+  if (k.het_lan) return loi(req, "Em đã làm đủ số lần cho đề này.", 403, { het_lan: true });
   if (k.loi === "khong_lop") return loi(req, "Đề này thầy cô giao cho lớp khác. Em hỏi thầy cô nếu cần làm nhé.", 403);
   if (k.loi === "khong_khoi") return loi(req, "Đề này dành cho khối khác. Em chọn đề của khối mình nhé.", 403);
   if (k.loi === "tat_quyen") return loi(req, "Thầy cô đang tắt phần làm bài thi cho tài khoản của em. Em nhắn thầy cô nếu cần nhé.", 403);
@@ -185,6 +187,32 @@ async function vao(env, req) {
   }
   if (bai.may !== may) return loi(req, "Em đã vào bài này ở một máy khác.", 423);
   return tra(req, vaoTraVe(bai, hs, p, bay));
+}
+/* ---------- luyện đề (đợt AI 29/12, thầy Phong "Phần thi và phần luyện đề cũng giống vậy") ----------
+   Em đã đăng nhập mở đề luyện tập: máy chủ thi giữ sẵn đề (không đáp án) 10 phút cho cả lớp dùng chung, và nhớ 1 giờ em được làm đề này
+   (Supabase kiểm một lần bằng phiên của em: lớp, khối, quyền, số lần, mã phòng; khách vãng lai vẫn làm được đề luyện).
+   Em làm, bài lưu trên máy em; nộp thì trang gửi thẳng một lần về Supabase để chấm. Máy chủ thi không giữ bài luyện tập. */
+async function ltVao(env, req) {
+  let b; try { b = await req.json(); } catch (e) { return loi(req, "Dữ liệu gửi lên không đọc được."); }
+  const pl = env.CHE_DO_THU === "1" && /^thu:/.test(String(b.jwt)) ? { sub: String(b.jwt).slice(4) } : await kiemJwt(b.jwt);
+  if (!pl) return loi(req, "Phiên đăng nhập đã hết. Em đăng nhập lại nhé.", 401, { het_phien: true });
+  const de = +b.de, mp = chuanPhong(b.ma_phong), bay = gio(); if (!de) return loi(req, "Thiếu đề.");
+  let d = await env.DB.prepare("select du_lieu, cap_nhat from lt_de where de_id = ?").bind(de).first();
+  let q = await env.DB.prepare("select thu_tu, ma_de, het from lt_quyen where de_id = ? and hs_id = ?").bind(de, pl.sub).first();
+  const deCu = !d || bay - d.cap_nhat > 10 * 60000;
+  if (!q || q.het < bay || deCu || b.lam_lai) {
+    let k; try { k = await hoiKho(env, b.jwt, de, mp, deCu, "mt_vao_lt"); } catch (e) { return loi(req, "Máy chủ đang bận. Em thử lại nhé.", 503, { thu_lai: true }); }
+    const tl = traKho(req, k); if (tl) return tl;
+    const lenh = [env.DB.prepare("insert into lt_quyen (de_id, hs_id, thu_tu, ma_de, het) values (?, ?, ?, ?, ?) on conflict(de_id, hs_id) do update set thu_tu = excluded.thu_tu, ma_de = excluded.ma_de, het = excluded.het")
+      .bind(de, pl.sub, k.thu_tu ? JSON.stringify(k.thu_tu) : null, +k.ma_de || null, bay + 3600000)];
+    if (k.de) { const du = JSON.stringify(k.de); if (du.length > TOI_DA_BAI) return loi(req, "Đề quá lớn.", 413, { trang_cu: true });
+      lenh.push(env.DB.prepare("insert into lt_de (de_id, du_lieu, cap_nhat) values (?, ?, ?) on conflict(de_id) do update set du_lieu = excluded.du_lieu, cap_nhat = excluded.cap_nhat").bind(de, du, bay)); }
+    await env.DB.batch(lenh);
+    d = await env.DB.prepare("select du_lieu, cap_nhat from lt_de where de_id = ?").bind(de).first();
+    q = { thu_tu: k.thu_tu ? JSON.stringify(k.thu_tu) : null, ma_de: +k.ma_de || null, het: bay + 3600000 };
+    if (!d) return loi(req, "Máy chủ thi chưa có đề này. Em thử lại nhé.", 503, { thu_lai: true });
+  }
+  return tra(req, { ok: true, de: JSON.parse(d.du_lieu), thu_tu: q.thu_tu ? JSON.parse(q.thu_tu) : null, ma_de: q.ma_de || null, gio: bay });
 }
 /* trang thi thường hỏi: đề này đã mở phòng trên máy chủ thi chưa (không lộ mã phòng) */
 async function coPhong(env, req) {
@@ -385,6 +413,7 @@ export default {
       if (req.method === "POST" && p === "/su-kien") return await suKien(env, req);
       if (p === "/hoi") return await hoi(env, req);
       if (req.method === "GET" && p === "/co-phong") return await coPhong(env, req);
+      if (req.method === "POST" && p === "/lt/vao") return await ltVao(env, req);
       if (p.startsWith("/gv/")) {
         const gv = await laGv(env, req); if (!gv) return loi(req, "Chỉ giáo viên đã đăng nhập mới dùng được mục này.", 401);
         if (req.method === "POST" && p === "/gv/mo-phong") return await moPhong(env, req, gv);

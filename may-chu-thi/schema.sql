@@ -13,3 +13,6 @@ create table if not exists sai (ip text, luc integer);
 create index if not exists sai_ip on sai (ip, luc);
 create table if not exists hoi (id integer primary key autoincrement, de_id integer not null, hs_id text not null, noi_dung text not null, tra_loi text, luc integer, tra_luc integer);
 create index if not exists hoi_de on hoi (de_id, hs_id);
+-- Đợt AI 29/12: luyện đề. Đề luyện giữ sẵn (không đáp án) và quyền làm của từng em trong 1 giờ. Không giữ bài luyện tập.
+create table if not exists lt_de (de_id integer primary key, du_lieu text not null, cap_nhat integer not null);
+create table if not exists lt_quyen (de_id integer not null, hs_id text not null, thu_tu text, ma_de integer, het integer not null, primary key (de_id, hs_id));
