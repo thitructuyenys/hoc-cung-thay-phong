@@ -9,7 +9,7 @@
 <script>try{var t=localStorage.getItem('hctp-theme'),m=JSON.parse(localStorage.getItem('mt-mau')||'{}'),d=document.documentElement;if(m.sang)t=m.sang==='may'?'':m.sang;if(t)d.setAttribute('data-theme',t);if(m.mau)d.setAttribute('data-mau',m.mau)}catch(e){}</script>
 <script src="core/chong-chep.js?v=20261223n" data-che-do="hs"></script>
 <link rel="stylesheet" href="mod/thi/thi-nhanh.css?v=20261230e">
-<link rel="stylesheet" href="mod/thi/thi-nhanh-lam.css?v=20261230i">
+<link rel="stylesheet" href="mod/thi/thi-nhanh-lam.css?v=20261230k">
 </head>
 <body>
 <!-- Đợt AG 28/12/2026 làm phòng dự phòng; đợt AH 29/12/2026 thành phòng thi chính (thầy Phong: "Chuyển thành chính thức lun đi"). Chạy trên máy chủ thi riêng, không cần Supabase. -->
@@ -60,7 +60,14 @@
     </div>
     <div id="tabLt" role="tabpanel" aria-labelledby="tabNutLt" hidden>
       <h1>Luyện đề</h1>
-      <p class="mt-phu">Không cần đăng nhập. Nộp xong em biết điểm phần trắc nghiệm ngay. Bài và lịch sử luyện đề lưu trên máy của em.</p>
+      <p class="mt-phu">Không cần đăng nhập. Em nhập họ tên, lớp, mã định danh rồi chọn đề. Nộp xong em biết điểm phần trắc nghiệm ngay, mỗi lần luyện được lưu vào lịch sử để em và thầy cô xem lại tiến bộ.</p>
+      <form id="fLtHs" class="mt-lt-hs" autocomplete="off" novalidate>
+        <label class="mt-o"><span>Họ và tên</span><input id="iLtTen" class="mt-inp" maxlength="80" placeholder="Ví dụ Nguyễn Văn An"></label>
+        <label class="mt-o"><span>Lớp</span><input id="iLtLop" class="mt-inp" maxlength="20" autocapitalize="characters" spellcheck="false" placeholder="Ví dụ 10H1" list="dsLop"></label>
+        <label class="mt-o"><span>Mã định danh (số căn cước)</span><input id="iLtMa" class="mt-inp" inputmode="numeric" maxlength="16" placeholder="12 chữ số" spellcheck="false"></label>
+        <button type="submit" class="mt-nut" id="bLtLs">📈 Xem lịch sử luyện của em</button>
+        <p class="mt-phu mt-lt-hs-ghi">Mã định danh chỉ dùng để nhận đúng em, không hiện ra trang. Trang không lưu mã lại khi em đóng trình duyệt.</p>
+      </form>
       <p id="oIos" class="mt-ios" hidden>📱 Dùng iPhone: bấm nút Chia sẻ <b>⬆</b> ở Safari rồi chọn <b>Thêm vào MH chính</b> để mở nhanh như ứng dụng, lịch sử luyện đề vẫn giữ trên máy. <button type="button" id="bIosAn" class="mt-ios-an" aria-label="Ẩn nhắc này">✕</button></p>
       <div id="oLtDang"></div>
       <div id="oLtDs" class="mt-de-mo" aria-live="polite"></div>
@@ -117,6 +124,7 @@
 <div id="mtHop" class="mt-hop" hidden role="dialog" aria-modal="true" aria-labelledby="hopTen"><div class="mt-hop-than"><h2 id="hopTen"></h2><div id="hopNd"></div><div id="hopNut" class="mt-hop-nut"></div></div></div>
 <script src="thu-vien/hien-thi.js?v=20261225z"></script>
 <script src="nen_anh.js?v=18"></script>
-<script src="mod/thi/thi-nhanh.js?v=20261230i"></script>
+<script src="core/tl-soan.js?v=20261230k"></script>
+<script src="mod/thi/thi-nhanh.js?v=20261230k"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 {
-  "ban": "20261230j",
+  "ban": "20261230k",
   "ghi_chu": "Số phiên bản từng tệp module. Sửa một module: tải tệp đó + tệp này (đổi số). 'tat': tắt khẩn cấp module lỗi. 'quan_tri': các phần của trang quản trị, nạp theo thứ tự.",
   "module": {
     "dich-vu": {
@@ -85,7 +85,7 @@
       "id": "thi-quan-ly",
       "ten": "Ngân hàng câu hỏi, giám sát, chấm, thống kê, học sinh, dung lượng",
       "tep": "mod/thi/qt-quan-ly.js",
-      "v": "20261230j"
+      "v": "20261230k"
     },
     {
       "id": "thi-thu-muc",
@@ -109,7 +109,7 @@
       "id": "phan-quyen",
       "ten": "Phân quyền: quyền theo vai trò, quyền riêng, số phút tự đăng xuất",
       "tep": "mod/he-thong/qt-phan-quyen.js",
-      "v": "20261230i"
+      "v": "20261230k"
     },
     {
       "id": "mon-hoc",
@@ -201,12 +201,23 @@
       "tep": "mod/thi/qt-may-chu-thi.js",
       "v": "20261230j"
     },
-    { "id": "theo-doi", "ten": "Theo dõi máy chủ ở Tổng quan (đồng hồ, nút làm mới)", "tep": "mod/he-thong/qt-theo-doi.js", "v": "20261230c" },
+    {
+      "id": "theo-doi",
+      "ten": "Theo dõi máy chủ ở Tổng quan (đồng hồ, nút làm mới)",
+      "tep": "mod/he-thong/qt-theo-doi.js",
+      "v": "20261230c"
+    },
     {
       "id": "thi-bai-ngoai",
       "ten": "Bài của em chưa có tài khoản, tải kết quả ca thi (Bảng điểm)",
       "tep": "mod/thi/qt-bai-ngoai.js",
       "v": "20261230i"
+    },
+    {
+      "id": "lich-su-luyen",
+      "ten": "Lịch sử luyện tập của học sinh vào không đăng nhập",
+      "tep": "mod/thi/qt-lich-su-luyen.js",
+      "v": "20261230k"
     }
   ]
 }

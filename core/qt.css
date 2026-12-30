@@ -667,3 +667,8 @@ button.pill.can-cham-lai:hover { filter: brightness(.95); text-decoration: under
 :root:not([data-theme="light"]) .gcard{border-color:#93c5fd!important;box-shadow:0 0 0 1px rgba(var(--led),.95),0 0 14px rgba(var(--led),1),0 0 40px rgba(var(--led),.8),0 0 100px rgba(59,130,246,.55)!important}
 :root:not([data-theme="light"]) .gcard>h3,:root:not([data-theme="light"]) .gcard .gtt{color:var(--glow-ink);text-shadow:0 0 8px rgba(var(--led),1),0 0 24px rgba(var(--led),.7)}
 }
+/* đợt AV 30/12: bài tự luận em viết bằng bộ soạn thảo, hiện đúng định dạng */
+.tlans.tlans-rt{white-space:normal;overflow-x:auto}
+.tlans.tlans-rt table{border-collapse:collapse;margin:6px 0}.tlans.tlans-rt td,.tlans.tlans-rt th{border:1px solid var(--line);padding:4px 8px}
+.tlans.tlans-rt pre{white-space:pre-wrap;background:var(--soft,#f3f6f4);padding:8px;border-radius:8px}
+.tlans.tlans-rt p{margin:0 0 6px}
