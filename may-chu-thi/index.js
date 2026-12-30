@@ -511,6 +511,17 @@ async function moLai(env, req) {
     .bind(bay + phut * 60000, bay, de, String(h))).concat(Object.keys(ma).map((h) => env.DB.prepare("insert into bai_them (de_id, hs_id, ma_rieng) values (?, ?, ?) on conflict(de_id, hs_id) do update set ma_rieng = excluded.ma_rieng").bind(de, h, ma[h]))));
   return tra(req, { ok: true, ma });
 }
+/* đợt AO 30/12 (thầy Phong 11:50 "Tôi muốn mở lại bài của hs trên máy đó luôn chứ sang máy khác làm gì", "Mình gia hạn làm bài mà"):
+   gia hạn ngay trên máy em đang dùng, không cần mã riêng. Bài đã nộp quay lại đang làm (giữ câu đã làm), em tải lại trang là làm tiếp.
+   mo_lai = 1 để lần nộp sau ghi đè lên bài đã về Supabase. */
+async function giaHan(env, req) {
+  const b = await req.json().catch(() => ({})); const de = +b.de, ds = Array.isArray(b.hs) ? b.hs.slice(0, 200).map(String) : [], phut = Math.max(1, Math.min(600, +b.phut || 10));
+  if (!de || !ds.length) return loi(req, "Thiếu đề hoặc học sinh.");
+  const bay = gio();
+  await env.DB.batch(ds.map((h) => env.DB.prepare("update bai2 set mo_lai = case when nop_luc is not null or dong_bo = 1 then 1 else mo_lai end, nop_luc = null, tu_dong = 0, dong_bo = 0, han = max(han, ?) + ?, cap_nhat = ? where de_id = ? and hs_id = ?")
+    .bind(bay, phut * 60000, bay, de, h)).concat(ds.map((h) => env.DB.prepare("update bai_them set ma_rieng = null where de_id = ? and hs_id = ?").bind(de, h))));
+  return tra(req, { ok: true, so: ds.length, phut });
+}
 async function gvHoi(env, req) {
   const de = +new URL(req.url).searchParams.get("de"); if (!de) return loi(req, "Thiếu đề.");
   const r = await env.DB.prepare("select q.id, q.hs_id, h.ho_ten, h.lop, q.noi_dung, q.tra_loi, q.luc, q.tra_luc from hoi q left join hs2 h on h.de_id = q.de_id and h.hs_id = q.hs_id where q.de_id = ? order by q.id desc limit 100").bind(de).all();
@@ -646,6 +657,7 @@ export default {
         if (req.method === "GET" && p === "/gv/theo-doi") return await theoDoi(env, req, gv);
         if (req.method === "POST" && p === "/gv/lam-moi") return await lamMoi(env, req, gv);
         if (req.method === "POST" && p === "/gv/mo-lai") return await moLai(env, req);
+        if (req.method === "POST" && p === "/gv/gia-han") return await giaHan(env, req);
         if (req.method === "GET" && p === "/gv/hoi") return await gvHoi(env, req);
         if (req.method === "GET" && p === "/gv/cho-dong-bo") return await choDongBo(env, req);
         if (req.method === "GET" && p === "/gv/nhat-ky") return await nhatKy(env, req);

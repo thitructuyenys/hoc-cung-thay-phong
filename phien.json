@@ -199,7 +199,7 @@
       "id": "may-chu-thi-qt",
       "ten": "Phòng thi (máy chủ thi riêng) ở Giám sát",
       "tep": "mod/thi/qt-may-chu-thi.js",
-      "v": "20261230a"
+      "v": "20261230d"
     },
     { "id": "theo-doi", "ten": "Theo dõi máy chủ ở Tổng quan (đồng hồ, nút làm mới)", "tep": "mod/he-thong/qt-theo-doi.js", "v": "20261230c" },
     {
