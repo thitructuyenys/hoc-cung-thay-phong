@@ -323,6 +323,28 @@ footer.ft{background:var(--brand);color:var(--brand-ink);padding:40px 20px 22px;
 .ft-soc svg{width:24px;height:24px;display:block}
 @media (max-width:860px){.ft-in{grid-template-columns:1fr 1fr}.ft-soc{margin-left:0}}
 @media (max-width:480px){.ft-in{grid-template-columns:1fr}}
+/* đợt AU 30/12 (thầy Phong gửi ảnh chân trang chủ trên điện thoại: "Phần này thiết kế lại"): điện thoại bố cục riêng, gọn.
+   Học tập 2 cột ở trên, Liên hệ + Quy định cạnh nhau, Zalo một hàng (mã QR nhỏ bên trái), các khối là thẻ bo góc, chừa chỗ thanh dưới. */
+@media (max-width:600px){
+  footer.ft{padding:18px 12px calc(84px + env(safe-area-inset-bottom,0px));margin-top:18px;border-radius:22px 22px 0 0;font-size:.9rem}
+  .ft-in{grid-template-columns:1fr 1fr;gap:10px}
+  .ft-col,.ft-qr{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:12px 12px 8px;min-width:0}
+  .ft h4{margin:0 0 6px;font-size:.7rem;opacity:.8}
+  .ft-col a{width:auto;font-size:.92rem;font-weight:700;padding:7px 0;min-height:34px;display:flex;align-items:center;line-height:1.25;border-top:1px solid rgba(255,255,255,.12)}
+  .ft-col h4+a{border-top:0}
+  .ft-col:nth-child(2){order:-1;grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+  .ft-col:nth-child(2) h4{grid-column:1/-1}
+  .ft-col:nth-child(2) a:nth-of-type(2){border-top:0}
+  .ft-qr{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"qr h" "qr s";align-items:center;column-gap:12px;row-gap:2px;padding:10px 12px}
+  .ft-qr h4{grid-area:h;align-self:end;margin:0}
+  .ft-qr a{grid-area:qr;padding:5px;border-radius:12px}
+  .ft-qr img{width:78px;height:78px}
+  .ft-qr small{grid-area:s;align-self:start;max-width:none;font-size:.85rem;line-height:1.4}
+  .ft-bot{margin-top:12px;padding-top:12px;justify-content:center;text-align:center;gap:6px 14px;font-size:.84rem}
+  .ft-bot>span:first-child{width:100%}
+  .ft-soc{width:100%;justify-content:center;margin:4px 0 0}
+  .ft-soc a{width:40px;height:40px}
+}
 .lh-soc{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
 .lh-soc a{display:inline-flex;align-items:center;gap:8px}
 .lh-soc svg{width:20px;height:20px}

@@ -227,3 +227,11 @@ body:has(#vLam:not([hidden])) .mt-dau{position:relative}
 .mt-mau-cham button[aria-pressed=true]{box-shadow:0 0 0 3px var(--chu)}
 .mt-mau-bang .mt-phu{margin:0;font-size:.8rem}
 @media (max-width:600px){.mt-mau-chu{display:none}.mt-mau-nut{padding:4px 10px;flex:none}.mt-dau{flex-wrap:nowrap}.mt-dau .mt-logo{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mt-dau .mt-nhan{flex:none}}
+/* đợt AT 30/12: màn tạm ngừng bài thi (thầy cô bấm ở Giám sát) */
+.mt-tam-dung{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:20px;background:color-mix(in srgb,var(--nen,#f4f6f5) 82%,transparent);backdrop-filter:blur(6px)}
+.mt-tam-o{max-width:440px;width:100%;background:var(--the,#fff);color:var(--chu,#1d2b25);border:1.5px solid var(--vien,#d5ddd9);border-radius:18px;padding:26px 22px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.18)}
+.mt-tam-o h2{margin:6px 0 10px;font-size:1.25rem}
+.mt-tam-o p{margin:6px 0;line-height:1.5}
+.mt-tam-icon{width:64px;height:64px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;background:var(--chon,#e7f3ee);color:var(--chinh,#1f7a57)}
+.mt-tam-ly{font-weight:700;color:var(--chinh,#1f7a57)}
+@media (max-width:600px){.mt-tam-o{padding:20px 16px;border-radius:14px}.mt-tam-o h2{font-size:1.1rem}}

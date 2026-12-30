@@ -15,6 +15,18 @@ const TOI_DA_BAI = 1800000; // byte, dưới giới hạn 2 MB mỗi dòng của
 const PHIEN_GV_GIU = 6 * 3600 * 1000;
 
 const gio = () => Date.now();
+/* đợt AT 30/12: tạm ngừng bài. Lúc ngừng, hạn bài đẩy xa XA ms (máy chủ không tự nộp, không coi là hết giờ); cho làm tiếp thì hạn = lúc đó + thời gian còn lại. */
+const XA = 30 * 86400000;
+const tdTra = (t, bay) => (t ? { tu: t.tu, con: Math.max(0, +t.con || 0), con_tn: t.con_tn == null ? null : +t.con_tn, ly_do: t.ly_do || "", ca_phong: t.hs_id === "*" } : null);
+async function tdCua(env, de, hs) { return env.DB.prepare("select * from tam_dung where de_id = ? and hs_id = ?").bind(de, hs).first(); }
+/* ngừng bài của em hs (hoặc mọi em đang làm khi hs null). Chỉ bài đang làm, chưa hết giờ, chưa ngừng. */
+function tdNgungLenh(env, de, hs, bay, ly) {
+  const loc = hs == null ? "" : " and hs_id = ?", them = hs == null ? [] : [hs];
+  return [env.DB.prepare("insert or ignore into tam_dung (de_id, hs_id, tu, con, con_tn, han_tn_cu, ly_do) select de_id, hs_id, ?, max(0, han - ?), case when han_tn is not null then han_tn - ? end, han_tn, ? from bai2 where de_id = ? and nop_luc is null and bat_dau is not null and han + 60000 > ? and han < ?" + loc)
+      .bind(bay, bay, bay, ly, de, bay, bay + XA / 2, ...them),
+    env.DB.prepare("update bai2 set han = ?, han_tn = case when han_tn is not null and han_tn > ? then ? else han_tn end, cap_nhat = ? where de_id = ? and nop_luc is null and bat_dau is not null and han + 60000 > ? and han < ?" + loc + " and exists (select 1 from tam_dung t where t.de_id = bai2.de_id and t.hs_id = bai2.hs_id and t.tu = ?)")
+      .bind(bay + XA, bay, bay + XA, bay, de, bay, bay + XA / 2, ...them, bay)];
+}
 function cors(req) {
   const o = req.headers.get("Origin") || "";
   return { "Access-Control-Allow-Origin": NGUON.includes(o) ? o : NGUON[0], "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
@@ -264,7 +276,9 @@ async function vao(env, req) {
     bai = await env.DB.prepare("select * from bai2 where de_id = ? and hs_id = ?").bind(p.de_id, hs.hs_id).first();
   }
   if (bai.may !== may) return loi(req, "Em đã vào bài này ở một máy khác.", 423);
-  const ra = vaoTraVe(bai, hs, p, bay); ra.ma_tc = await themMaTc(env, p.de_id, hs.hs_id); // mã tra cứu điểm in trên phiếu, chỉ máy đang làm bài nhận được
+  { const ca = await tdCua(env, p.de_id, "*"); if (ca && !bai.nop_luc && !(await tdCua(env, p.de_id, hs.hs_id))) { await env.DB.batch(tdNgungLenh(env, p.de_id, hs.hs_id, bay, ca.ly_do || "")); bai = await env.DB.prepare("select * from bai2 where de_id = ? and hs_id = ?").bind(p.de_id, hs.hs_id).first(); } }
+  const ra = vaoTraVe(bai, hs, p, bay); ra.ma_tc = await themMaTc(env, p.de_id, hs.hs_id);
+  ra.tam_dung = tdTra(await tdCua(env, p.de_id, hs.hs_id), bay); ra.pb = p.cap_nhat || 0; // đang tạm ngừng; pb: phiên bản đề trên máy chủ thi // mã tra cứu điểm in trên phiếu, chỉ máy đang làm bài nhận được
   return tra(req, ra);
 }
 /* ---------- luyện đề (đợt AI 29/12, thầy Phong "Phần thi và phần luyện đề cũng giống vậy") ----------
@@ -313,7 +327,9 @@ async function luu(env, req, nop) {
   const bay = gio(), u = new URL(req.url);
   const them = u.searchParams.has("tu") ? { hoi: await hoiMoi(env, bai, u.searchParams.get("tu")) } : {};
   if (bai.nop_luc) return tra(req, { da_nop: true, nop_luc: bai.nop_luc, gio: bay, ...them });
+  const td = tdTra(await tdCua(env, bai.de_id, bai.hs_id), bay);
   const t = await req.text();
+  if (td && (nop || !t)) return tra(req, { tam_dung: td, gio: bay, ...them }); // đang tạm ngừng: giữ bài, chưa nộp
   if (t.length > TOI_DA_BAI) return loi(req, "Bài làm quá lớn (ảnh hoặc tệp nhiều quá). Em bỏ bớt ảnh, tệp rồi lưu lại.", 413);
   if (t && t[0] !== "{") return loi(req, "Bài làm gửi lên không đúng.");
   if (t.length < 200000) { try { JSON.parse(t); } catch (e) { return loi(req, "Bài làm gửi lên không đúng."); } }
@@ -332,13 +348,14 @@ async function luu(env, req, nop) {
   }
   if (!conHan) return tra(req, { het_gio: true, han: bai.han, gio: bay, ...them });
   if (t) await env.DB.prepare("update bai2 set " + cot + " = ?, tn_nop = coalesce(tn_nop, ?), cap_nhat = ? where de_id = ? and hs_id = ? and nop_luc is null").bind(t, tnTuDong, bay, bai.de_id, bai.hs_id).run();
-  return tra(req, { ok: true, han: bai.han, han_tn: bai.han_tn || null, khoa_tn: khoa, gio: bay, ...them });
+  return tra(req, { ok: true, han: bai.han, han_tn: bai.han_tn || null, khoa_tn: khoa, gio: bay, tam_dung: td, ...them });
 }
 /* nộp phần trắc nghiệm trước (đề có nộp trắc nghiệm trước, hoặc đề chia 2 phần giờ) */
 async function nopTn(env, req) {
   const bai = await baiTheoVe(env, req); if (!bai) return loi(req, "Phiên làm bài không còn. Em vào lại phòng thi.", 401);
   const bay = gio(); if (bai.nop_luc) return tra(req, { da_nop: true, nop_luc: bai.nop_luc, gio: bay });
   if (bai.chi_tl) return tra(req, { ok: true, chi_tl: true, tn_nop: bai.tn_nop, han: bai.han, gio: bay });
+  { const td = await tdCua(env, bai.de_id, bai.hs_id); if (td) return tra(req, { tam_dung: tdTra(td, bay), gio: bay }); }
   const p = await env.DB.prepare("select du_lieu from phong where de_id = ?").bind(bai.de_id).first(); const d = JSON.parse((p && p.du_lieu) || "{}");
   if (!d.nop_tn_truoc && !d.hai_phan) return loi(req, "Đề này nộp một lần, em bấm Nộp bài nhé.", 409);
   if (bay > bai.han + 60000) return loi(req, "Đã hết giờ làm bài.", 409);
@@ -355,6 +372,7 @@ async function nopTn(env, req) {
 async function suKien(env, req) {
   const bai = await baiTheoVe(env, req); if (!bai) return loi(req, "Phiên làm bài không còn.", 401);
   const bay = gio(); if (bai.nop_luc) return tra(req, { da_nop: true, nop_luc: bai.nop_luc });
+  if (await tdCua(env, bai.de_id, bai.hs_id)) return tra(req, { ok: true, bo_qua: true, tam_dung: true, so_roi: bai.so_roi || 0, so_vp: bai.so_vp || 0 }); // đang tạm ngừng: không tính rời trang
   const b = await req.json().catch(() => ({})); const ly = String(b.ly_do || "roi_tab").replace(/[^a-z_:]/g, "").slice(0, 40) || "roi_tab";
   const p = await env.DB.prepare("select du_lieu from phong where de_id = ?").bind(bai.de_id).first(); const d = JSON.parse((p && p.du_lieu) || "{}");
   let nk = []; try { nk = JSON.parse(bai.nhat_ky || "[]"); } catch (e) {} if (nk.length > 300) nk = nk.slice(-300);
@@ -379,6 +397,25 @@ async function hoi(env, req) {
   if (n && n.n >= 20) return loi(req, "Em đã hỏi nhiều lần rồi. Em giơ tay báo thầy cô nhé.", 429);
   await env.DB.prepare("insert into hoi (de_id, hs_id, noi_dung, luc) values (?, ?, ?, ?)").bind(bai.de_id, bai.hs_id, nd, bay).run();
   return tra(req, { ok: true, gio: bay });
+}
+
+/* đợt AT 30/12 (thầy Phong "nếu quản trị hoặc giáo viên thay đổi gì đó thì trang phải đồng bộ hóa lại ngay"): nhịp của máy đang làm bài,
+   25 giây một lần (10 giây khi đang tạm ngừng), gộp luôn câu trả lời của thầy cô. Trả về hạn, tạm ngừng, họ tên lớp, phiên bản đề (pb) và kiểu màn làm bài;
+   máy em thấy pb đổi thì tải lại đề (/de-moi), giữ nguyên câu đã làm. */
+async function nhip(env, req) {
+  const bai = await baiTheoVe(env, req); if (!bai) return loi(req, "Phiên làm bài không còn.", 401);
+  const u = new URL(req.url), bay = gio();
+  const [a, b, c] = await env.DB.batch([env.DB.prepare("select * from tam_dung where de_id = ? and hs_id = ?").bind(bai.de_id, bai.hs_id),
+    env.DB.prepare("select ho_ten, lop from hs2 where de_id = ? and hs_id = ?").bind(bai.de_id, bai.hs_id),
+    env.DB.prepare("select cap_nhat from phong where de_id = ?").bind(bai.de_id)]);
+  const v = await docGD(env), k = String(bai.de_id), hs = (b.results || [])[0] || {}, ph = (c.results || [])[0] || {};
+  return tra(req, { gio: bay, hoi: await hoiMoi(env, bai, u.searchParams.get("tu")), han: bai.han, han_tn: bai.han_tn || null, chi_tl: !!bai.chi_tl, da_nop: !!bai.nop_luc, nop_luc: bai.nop_luc || null,
+    khoa_tn: khoaTN(bai, bay), tam_dung: tdTra((a.results || [])[0], bay), ho_ten: hs.ho_ten || null, lop: hs.lop || null, pb: ph.cap_nhat || 0, gd: (KIEU_GD.includes(v.de[k]) && v.de[k]) || v.mac_dinh });
+}
+async function deMoi(env, req) {
+  const bai = await baiTheoVe(env, req); if (!bai) return loi(req, "Phiên làm bài không còn.", 401);
+  const p = await env.DB.prepare("select * from phong where de_id = ?").bind(bai.de_id).first(); if (!p) return loi(req, "Phòng thi không còn.", 404);
+  return tra(req, { de: goiDeHs(p), pb: p.cap_nhat || 0, han: bai.han, han_tn: bai.han_tn || null, chi_tl: !!bai.chi_tl, gio: gio() });
 }
 
 /* luyện đề không đăng nhập (29/12, thầy Phong "Lưu tại máy hs tại đa số hs luyện trên điện thoại"): máy chủ thi giữ tạm 5 phút danh sách
@@ -482,10 +519,10 @@ async function dongPhong(env, req) {
 async function dsBai(env, req) {
   const u = new URL(req.url), de = +u.searchParams.get("de"), du = u.searchParams.get("day_du") === "1";
   if (!de) return loi(req, "Thiếu đề.");
-  const p = await env.DB.prepare("select de_id, ma_phong, tieu_de, mo, cap_nhat, json_extract(du_lieu, '$.so_lan_roi_toi_da') roi_toi_da from phong where de_id = ?").bind(de).first();
+  const p = await env.DB.prepare("select de_id, ma_phong, tieu_de, mo, cap_nhat, json_extract(du_lieu, '$.so_lan_roi_toi_da') roi_toi_da, (select tu from tam_dung t where t.de_id = phong.de_id and t.hs_id = '*') tam_ca, (select ly_do from tam_dung t where t.de_id = phong.de_id and t.hs_id = '*') tam_ly from phong where de_id = ?").bind(de).first();
   const sql = du
     ? "select b.hs_id, b.bat_dau, b.han, b.nop_luc, b.tu_dong, b.tra_loi, b.tl_phan, b.thu_tu, b.ma_de, b.han_tn, b.tn_nop, b.chi_tl, b.so_roi, b.so_vp, b.nhat_ky, b.mo_lai, h.ho_ten, h.lop, t.ma_tc from bai2 b left join hs2 h on h.de_id = b.de_id and h.hs_id = b.hs_id left join bai_them t on t.de_id = b.de_id and t.hs_id = b.hs_id where b.de_id = ? and b.dong_bo = 0 and (b.nop_luc is not null or b.han + 60000 < ?) limit 20"
-    : "select h.hs_id, h.ho_ten, h.lop, b.bat_dau, b.han, b.nop_luc, b.tu_dong, b.cap_nhat, b.dong_bo, (b.may is not null) co_may, b.so_roi, b.so_vp, b.chi_tl, b.tn_nop, b.mo_lai, t.ma_rieng, t.ma_tc, (case when json_valid(b.tra_loi) then (select count(*) from json_each(b.tra_loi) j where j.value is not null and cast(j.value as text) not in ('', '[]', '{}', 'null')) else 0 end) so_lam, (select count(*) from hoi q where q.de_id = h.de_id and q.hs_id = h.hs_id and q.tra_luc is null) hoi_cho from hs2 h left join bai2 b on b.de_id = h.de_id and b.hs_id = h.hs_id left join bai_them t on t.de_id = h.de_id and t.hs_id = h.hs_id where h.de_id = ? and ? > 0";
+    : "select h.hs_id, h.ho_ten, h.lop, b.bat_dau, b.han, b.nop_luc, b.tu_dong, b.cap_nhat, b.dong_bo, (b.may is not null) co_may, b.so_roi, b.so_vp, b.chi_tl, b.tn_nop, b.mo_lai, t.ma_rieng, t.ma_tc, d.tu tam_tu, d.con tam_con, d.ly_do tam_ly, (case when json_valid(b.tra_loi) then (select count(*) from json_each(b.tra_loi) j where j.value is not null and cast(j.value as text) not in ('', '[]', '{}', 'null')) else 0 end) so_lam, (select count(*) from hoi q where q.de_id = h.de_id and q.hs_id = h.hs_id and q.tra_luc is null) hoi_cho from hs2 h left join bai2 b on b.de_id = h.de_id and b.hs_id = h.hs_id left join bai_them t on t.de_id = h.de_id and t.hs_id = h.hs_id left join tam_dung d on d.de_id = h.de_id and d.hs_id = h.hs_id where h.de_id = ? and ? > 0";
   const r = await env.DB.prepare(sql).bind(de, gio()).all();
   return tra(req, { phong: p || null, gio: gio(), bai: r.results || [] });
 }
@@ -498,8 +535,9 @@ async function daDongBo(env, req) {
 async function moKhoa(env, req) {
   const b = await req.json().catch(() => ({})); const de = +b.de, ds = Array.isArray(b.hs) ? b.hs.slice(0, 200) : [], phut = Math.max(0, Math.min(600, +b.them_phut || 0));
   if (!de || !ds.length) return loi(req, "Thiếu đề hoặc học sinh.");
-  const lenh = ds.map((h) => env.DB.prepare("update bai2 set may = null" + (phut ? ", han = max(han, ?) + ?" : "") + " where de_id = ? and hs_id = ?")
+  const lenh = ds.map((h) => env.DB.prepare("update bai2 set may = null" + (phut ? ", han = case when exists (select 1 from tam_dung t where t.de_id = bai2.de_id and t.hs_id = bai2.hs_id) then han else max(han, ?) + ? end" : "") + " where de_id = ? and hs_id = ?")
     .bind(...(phut ? [gio(), phut * 60000] : []), de, String(h)));
+  if (phut) ds.forEach((h) => lenh.push(env.DB.prepare("update tam_dung set con = con + ? where de_id = ? and hs_id = ?").bind(phut * 60000, de, String(h))));
   const ma = {}; ds.forEach((h) => { ma[String(h)] = maBon(); });
   await env.DB.batch(lenh.concat(Object.keys(ma).map((h) => env.DB.prepare("insert into bai_them (de_id, hs_id, ma_rieng) values (?, ?, ?) on conflict(de_id, hs_id) do update set ma_rieng = excluded.ma_rieng").bind(de, h, ma[h]))));
   return tra(req, { ok: true, ma }); // mã riêng 4 số: thầy cô đọc cho em vào lại (em không đăng nhập)
@@ -527,8 +565,8 @@ async function giaHan(env, req) {
   const b = await req.json().catch(() => ({})); const de = +b.de, ds = Array.isArray(b.hs) ? b.hs.slice(0, 200).map(String) : [], phut = Math.max(1, Math.min(600, +b.phut || 10));
   if (!de || !ds.length) return loi(req, "Thiếu đề hoặc học sinh.");
   const bay = gio();
-  await env.DB.batch(ds.map((h) => env.DB.prepare("update bai2 set mo_lai = case when nop_luc is not null or dong_bo = 1 then 1 else mo_lai end, nop_luc = null, tu_dong = 0, dong_bo = 0, han = max(han, ?) + ?, cap_nhat = ? where de_id = ? and hs_id = ?")
-    .bind(bay, phut * 60000, bay, de, h)).concat(ds.map((h) => env.DB.prepare("update bai_them set ma_rieng = null where de_id = ? and hs_id = ?").bind(de, h))));
+  await env.DB.batch(ds.map((h) => env.DB.prepare("update bai2 set mo_lai = case when nop_luc is not null or dong_bo = 1 then 1 else mo_lai end, nop_luc = null, tu_dong = 0, dong_bo = 0, han = case when exists (select 1 from tam_dung t where t.de_id = bai2.de_id and t.hs_id = bai2.hs_id) then han else max(han, ?) + ? end, cap_nhat = ? where de_id = ? and hs_id = ?")
+    .bind(bay, phut * 60000, bay, de, h)).concat(ds.map((h) => env.DB.prepare("update tam_dung set con = con + ? where de_id = ? and hs_id = ?").bind(phut * 60000, de, h)), ds.map((h) => env.DB.prepare("update bai_them set ma_rieng = null where de_id = ? and hs_id = ?").bind(de, h))));
   return tra(req, { ok: true, so: ds.length, phut });
 }
 /* đợt AP 30/12 (thầy Phong "Một em làm 2 3 lần thì cho phép giáo viên hoặc quản trị xóa bài làm của hs"): xóa bài làm thừa ở máy chủ thi.
@@ -540,11 +578,43 @@ async function xoaBai(env, req) {
   const ma = {}; for (const h of ds) { const r = await env.DB.prepare("select ma_tc from bai_them where de_id = ? and hs_id = ?").bind(de, h).first(); if (r && r.ma_tc) ma[h] = r.ma_tc; }
   const q = []; for (const h of ds) {
     q.push(env.DB.prepare("delete from bai2 where de_id = ? and hs_id = ?").bind(de, h), env.DB.prepare("delete from bai_them where de_id = ? and hs_id = ?").bind(de, h),
-      env.DB.prepare("delete from hoi where de_id = ? and hs_id = ?").bind(de, h));
+      env.DB.prepare("delete from hoi where de_id = ? and hs_id = ?").bind(de, h), env.DB.prepare("delete from tam_dung where de_id = ? and hs_id = ?").bind(de, h));
     if (/^k:/.test(h)) q.push(env.DB.prepare("delete from hs2 where de_id = ? and hs_id = ?").bind(de, h), env.DB.prepare("delete from hs_cho where de_id = ? and hs_id = ?").bind(de, h));
   }
   await env.DB.batch(q);
   return tra(req, { ok: true, so: ds.length, ma });
+}
+/* đợt AT 30/12 (thầy Phong "quản trị hoặc giáo viên đc quyền bấm tạm ngừng thi của hs nếu có phát sinh"): tạm ngừng / cho làm tiếp.
+   b.hs: danh sách em; b.ca_phong: cả phòng (cả em vào sau cũng ngừng). Đồng hồ của em dừng, bài giữ nguyên, rời trang không tính. */
+async function tamDung(env, req) {
+  const b = await req.json().catch(() => ({})); const de = +b.de, ca = !!b.ca_phong, ds = Array.isArray(b.hs) ? b.hs.slice(0, 200).map(String) : [], ly = String(b.ly_do || "").trim().slice(0, 200), bay = gio();
+  if (!de || (!ca && !ds.length)) return loi(req, "Thiếu đề hoặc học sinh.");
+  const lenh = ca ? [env.DB.prepare("insert into tam_dung (de_id, hs_id, tu, ly_do) values (?, '*', ?, ?) on conflict(de_id, hs_id) do update set ly_do = excluded.ly_do").bind(de, bay, ly), ...tdNgungLenh(env, de, null, bay, ly)]
+    : ds.flatMap((h) => tdNgungLenh(env, de, h, bay, ly));
+  await env.DB.batch(lenh);
+  const n = await env.DB.prepare("select count(*) n from tam_dung where de_id = ? and hs_id <> '*' and tu = ?").bind(de, bay).first();
+  return tra(req, { ok: true, so: (n && n.n) || 0, gio: bay });
+}
+async function tiepTuc(env, req) {
+  const b = await req.json().catch(() => ({})); const de = +b.de, ca = !!b.ca_phong, ds = Array.isArray(b.hs) ? b.hs.slice(0, 200).map(String) : [], bay = gio();
+  if (!de || (!ca && !ds.length)) return loi(req, "Thiếu đề hoặc học sinh.");
+  const loc = ca ? "" : " and hs_id in (" + ds.map(() => "?").join(",") + ")";
+  const n = await env.DB.prepare("select count(*) n from tam_dung where de_id = ? and hs_id <> '*'" + loc).bind(de, ...(ca ? [] : ds)).first();
+  await env.DB.batch([
+    env.DB.prepare("update bai2 set han = ? + (select t.con from tam_dung t where t.de_id = bai2.de_id and t.hs_id = bai2.hs_id), han_tn = (select case when t.con_tn is null then t.han_tn_cu when t.con_tn > 0 then ? + t.con_tn else t.han_tn_cu end from tam_dung t where t.de_id = bai2.de_id and t.hs_id = bai2.hs_id), cap_nhat = ? where de_id = ? and hs_id in (select hs_id from tam_dung where de_id = ? and hs_id <> '*'" + loc + ")")
+      .bind(bay, bay, bay, de, de, ...(ca ? [] : ds)),
+    env.DB.prepare("delete from tam_dung where de_id = ?" + (ca ? "" : " and hs_id in (" + ds.map(() => "?").join(",") + ")")).bind(de, ...(ca ? [] : ds))]);
+  return tra(req, { ok: true, so: (n && n.n) || 0, gio: bay });
+}
+/* đợt AT 30/12 (thầy Phong "cho phép GV hoặc quản trị sửa tên hs trong lúc thi"): sửa họ tên, lớp của em trên máy chủ thi (bài đang làm, phiếu, Sổ điểm khi về). */
+async function suaTen(env, req) {
+  const b = await req.json().catch(() => ({})); const de = +b.de, hs = String(b.hs || "").slice(0, 80);
+  const ten = String(b.ho_ten || "").replace(/\s+/g, " ").trim().slice(0, 120), lop = String(b.lop || "").replace(/\s+/g, "").trim().slice(0, 30);
+  if (!de || !hs || !ten) return loi(req, "Thiếu đề, học sinh hoặc họ tên.");
+  await env.DB.batch([env.DB.prepare("update hs2 set ho_ten = ?, lop = case when ? <> '' then ? else lop end where de_id = ? and hs_id = ?").bind(ten, lop, lop, de, hs),
+    env.DB.prepare("update hs_cho set ho_ten = ?, lop = case when ? <> '' then ? else lop end where de_id = ? and hs_id = ?").bind(ten, lop, lop, de, hs)]);
+  const r = await env.DB.prepare("select dong_bo from bai2 where de_id = ? and hs_id = ?").bind(de, hs).first();
+  return tra(req, { ok: true, da_ve_so: !!(r && r.dong_bo) });
 }
 async function gvHoi(env, req) {
   const de = +new URL(req.url).searchParams.get("de"); if (!de) return loi(req, "Thiếu đề.");
@@ -679,6 +749,8 @@ export default {
       if (req.method === "POST" && p === "/nop-tn") return await nopTn(env, req);
       if (req.method === "POST" && p === "/su-kien") return await suKien(env, req);
       if (p === "/hoi") return await hoi(env, req);
+      if (req.method === "GET" && p === "/nhip") return await nhip(env, req);
+      if (req.method === "GET" && p === "/de-moi") return await deMoi(env, req);
       if (req.method === "GET" && p === "/co-phong") return await coPhong(env, req);
       if (req.method === "POST" && p === "/lt/vao") return await ltVao(env, req);
       if (req.method === "GET" && p === "/phong-mo") return await phongMo(env, req);
@@ -699,6 +771,9 @@ export default {
         if (req.method === "POST" && p === "/gv/mo-lai") return await moLai(env, req);
         if (req.method === "POST" && p === "/gv/gia-han") return await giaHan(env, req);
         if (req.method === "POST" && p === "/gv/xoa-bai") return await xoaBai(env, req);
+        if (req.method === "POST" && p === "/gv/tam-dung") return await tamDung(env, req);
+        if (req.method === "POST" && p === "/gv/tiep-tuc") return await tiepTuc(env, req);
+        if (req.method === "POST" && p === "/gv/sua-ten") return await suaTen(env, req);
         if (req.method === "GET" && p === "/gv/hoi") return await gvHoi(env, req);
         if (req.method === "GET" && p === "/gv/cho-dong-bo") return await choDongBo(env, req);
         if (req.method === "GET" && p === "/gv/nhat-ky") return await nhatKy(env, req);

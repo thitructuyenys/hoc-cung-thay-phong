@@ -27,3 +27,6 @@ create table if not exists lt_khach (k text primary key, du_lieu text not null, 
 
 -- đợt AL 30/12: khóa tự đồng bộ bài về Supabase (máy chủ thi giữ khóa, Supabase chỉ giữ mã băm), tình trạng lần đồng bộ cuối
 create table if not exists cau_hinh_mc (k text primary key, v text, luc integer);
+-- đợt AT 30/12 (thầy Phong "quản trị hoặc giáo viên đc quyền bấm tạm ngừng thi của hs nếu có phát sinh"): bài đang tạm ngừng.
+-- con, con_tn: thời gian còn lại lúc ngừng; lúc ngừng hạn bài đẩy xa ra, cho làm tiếp thì hạn = lúc tiếp tục + con. hs_id '*' là ngừng cả phòng (em vào sau cũng ngừng).
+create table if not exists tam_dung (de_id integer not null, hs_id text not null, tu integer not null, con integer, con_tn integer, han_tn_cu integer, ly_do text, primary key (de_id, hs_id));
