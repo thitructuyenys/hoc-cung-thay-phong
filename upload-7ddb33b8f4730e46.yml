@@ -1,0 +1,35 @@
+name: Sắp xếp tệp đợt AR
+# Chạy một lần: đưa 6 tệp trong gói zip về đúng chỗ (kiểm mã từng tệp), đẩy lên, rồi tự xóa tệp này.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sap-xep-dot-ar.yml']
+permissions:
+  contents: write
+concurrency:
+  group: sap-xep-dot-ar
+  cancel-in-progress: false
+jobs:
+  sapxep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Đổi tên tệp
+        run: |
+          set -euo pipefail
+          kiem() { h=$(git hash-object "$1"); case "$h" in "$2"*) ;; *) echo "Sai mã $1 ($h)"; exit 1;; esac; }
+          test -f upload-b44a1f2c492374b5.zip || { echo 'Thiếu gói zip'; exit 1; }
+          mkdir -p /tmp/z && unzip -q upload-b44a1f2c492374b5.zip -d /tmp/z
+          kiem /tmp/z/thi-nhanh.html 70199683; mkdir -p "$(dirname thi-nhanh.html)"; cp -f /tmp/z/thi-nhanh.html thi-nhanh.html; git add thi-nhanh.html
+          kiem /tmp/z/mod/thi/thi-nhanh.js 728b8ac4; mkdir -p "$(dirname mod/thi/thi-nhanh.js)"; cp -f /tmp/z/mod/thi/thi-nhanh.js mod/thi/thi-nhanh.js; git add mod/thi/thi-nhanh.js
+          kiem /tmp/z/mod/thi/thi-nhanh-lam.css 53ca8c09; mkdir -p "$(dirname mod/thi/thi-nhanh-lam.css)"; cp -f /tmp/z/mod/thi/thi-nhanh-lam.css mod/thi/thi-nhanh-lam.css; git add mod/thi/thi-nhanh-lam.css
+          kiem /tmp/z/core/tro-ly.js 2c49df74; mkdir -p "$(dirname core/tro-ly.js)"; cp -f /tmp/z/core/tro-ly.js core/tro-ly.js; git add core/tro-ly.js
+          kiem /tmp/z/quan-tri.html 93c6ec34; mkdir -p "$(dirname quan-tri.html)"; cp -f /tmp/z/quan-tri.html quan-tri.html; git add quan-tri.html
+          kiem /tmp/z/phien.json ca174a0e; mkdir -p "$(dirname phien.json)"; cp -f /tmp/z/phien.json phien.json; git add phien.json
+          git rm -q upload-b44a1f2c492374b5.zip
+          git rm -q .github/workflows/sap-xep-dot-ar.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Đợt AR: học sinh đổi màu trang thi (sáng/tối, 6 màu chính) (6 tệp)"
+          git push
