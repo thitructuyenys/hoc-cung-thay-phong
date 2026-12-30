@@ -25,7 +25,7 @@
 <script>try{var g=localStorage.getItem('hctp-gd')||localStorage.getItem('hctp-gd-mac-dinh'),T={"bien-xanh":"light","hoang-hon":"light","dem-neon":"dark","so-tay":"light","hoa-dao":"light","toi-gian":"light","ca-phe":"dark","keo-ngot":"light","kinh-mo":"dark"};if(T[g]){document.documentElement.setAttribute('data-gd',g);document.documentElement.setAttribute('data-theme',T[g])}}catch(e){}</script>
 <link rel="stylesheet" href="core/giao-dien-10.css?v=20261224gd">
 <link rel="stylesheet" href="core/giao-dien-20.css?v=20261227c">
-<script src="core/giao-dien-10.js?v=20261227c" defer></script>
+<script src="core/giao-dien-10.js?v=20261230a" defer></script>
 <script src="core/thong-bao-day.js?v=20261227b" defer></script>
 </head>
 <body>
@@ -42,7 +42,16 @@
   <!-- Đăng nhập -->
   <section id="vAuth" hidden>
     <div class="card auth">
-      <span class="eyebrow">Thi trắc nghiệm</span>
+      <!-- đợt AK 30/12: học sinh không cần đăng nhập, vào thi bằng mã phòng thầy cô đọc + họ tên + lớp -->
+      <div class="khach-vao" style="display:grid;gap:10px;margin-bottom:18px">
+        <span class="eyebrow">Không cần đăng nhập</span>
+        <a class="btn" href="thi-nhanh.html#thi" style="justify-content:center;min-height:48px;font-size:1.05rem">📝 Vào phòng thi</a>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <a class="btn alt" href="thi-nhanh.html#lt" style="justify-content:center;min-height:46px">📚 Luyện đề</a>
+          <a class="btn alt" href="thi-nhanh.html#tc" style="justify-content:center;min-height:46px">🔎 Tra cứu điểm</a>
+        </div>
+      </div>
+      <span class="eyebrow">Có tài khoản</span>
       <h1 style="font-size:1.5rem;margin:4px 0 6px">Đăng nhập để làm bài</h1>
       <p style="color:var(--muted)">Em dùng tài khoản đã đăng ký trên trang Học cùng thầy Phong.</p>
       <div class="tabs"><button class="chip" type="button" data-t="in" aria-pressed="true">Đăng nhập</button><button class="chip" type="button" data-t="up" aria-pressed="false">Đăng ký</button></div>
@@ -163,7 +172,7 @@
 <script src="nen_anh.js?v=18"></script>
 <script src="online.js?v=20261225y2"></script>
 <script src="chat18_core.js?v=20261226ab"></script>
-<script type="module" src="mod/thi/thi.js?v=20261229c"></script>
+<script type="module" src="mod/thi/thi.js?v=20261230a"></script>
 <script src="core/phim.js?v=20261224p" defer></script>
 <script src="core/cu-chi-hs.js?v=20261227a" defer></script>
 </body>

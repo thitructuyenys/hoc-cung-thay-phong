@@ -29,7 +29,7 @@
 <script>try{var g=localStorage.getItem('hctp-gd')||localStorage.getItem('hctp-gd-mac-dinh'),T={"bien-xanh":"light","hoang-hon":"light","dem-neon":"dark","so-tay":"light","hoa-dao":"light","toi-gian":"light","ca-phe":"dark","keo-ngot":"light","kinh-mo":"dark"};if(T[g]){document.documentElement.setAttribute('data-gd',g);document.documentElement.setAttribute('data-theme',T[g])}}catch(e){}</script>
 <link rel="stylesheet" href="core/giao-dien-10.css?v=20261224gd">
 <link rel="stylesheet" href="core/giao-dien-20.css?v=20261227c">
-<script src="core/giao-dien-10.js?v=20261227c" defer></script>
+<script src="core/giao-dien-10.js?v=20261230a" defer></script>
 <script src="core/thong-bao-day.js?v=20261227b" defer></script>
 <link rel="stylesheet" href="mod/trang-chu/gon-2-3.css?v=20261224g">
 </head>
@@ -441,11 +441,12 @@
   </div>
 </template>
 <!-- Đợt B: mã trang chủ nằm ở các tệp riêng (core/, mod/); mỗi tệp sửa độc lập -->
+<script src="core/chung.js?v=20261230a"></script>
 <script src="core/khung.js?v=20261221b"></script>
 <script src="core/doi-mat-khau.js?v=20261224u"></script>
 <script src="core/ho-tro.js?v=20261221b"></script>
-<script src="mod/trang-chu/trang-chu.js?v=20261227b"></script>
-<script type="module" src="mod/trang-chu/ket-noi.js?v=20261229c"></script>
+<script src="mod/trang-chu/trang-chu.js?v=20261230a"></script>
+<script type="module" src="mod/trang-chu/ket-noi.js?v=20261230a"></script>
 <script src="core/ho-so.js?v=20261225z" defer></script>
 <script src="core/quyen-hs.js?v=20261227d" defer></script>
 <script src="core/phim.js?v=20261224p" defer></script>
@@ -455,7 +456,7 @@
 <!-- Cài ứng dụng nạp sớm để không lỡ sự kiện beforeinstallprompt; các module khác do nap.js nạp theo phien.json -->
 <script src="idx_pwa.js?v=20261226ab" defer></script>
 <script type="module" src="nap.js?v=20261222g"></script>
-<script src="mod/trang-chu/luyen-tap-de.js?v=20261224s" defer></script>
+<script src="mod/trang-chu/luyen-tap-de.js?v=20261230a" defer></script>
 <script src="core/app-moi.js?v=20261223n" defer></script>
 </body>
 </html>

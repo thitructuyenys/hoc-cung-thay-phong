@@ -8,3 +8,7 @@ workers_dev = true
 binding = "DB"
 database_name = "hctp-thi"
 database_id = "DIEN_KHI_CHAY"
+
+# Đợt AL 30/12: 2 phút một lần tự đưa bài đã nộp về Supabase (Sổ điểm), không cần mở trang quản trị
+[triggers]
+crons = ["*/2 * * * *"]

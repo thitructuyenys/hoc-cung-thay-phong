@@ -121,3 +121,47 @@ textarea.mt-inp{resize:vertical;min-height:130px}
   .mt-tin{right:8px;left:8px;width:auto;bottom:8px}
   #bHoi{order:3}
 }
+/* phiếu bài làm (29/12): in hoặc lưu PDF; điện thoại một cột */
+.mt-phieu-nut{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.mt-phieu-cu{margin:16px 0 0;padding:12px;border:1px dashed var(--vien);border-radius:12px;display:flex;flex-direction:column;gap:6px}
+.mt-phieu-cu .mt-lien{text-align:left;overflow-wrap:anywhere}
+.mt-phieu{margin-top:16px}
+.mt-phieu-dau{text-align:center;margin-bottom:12px}.mt-phieu-dau b{color:var(--chinh);font-size:.95rem}.mt-phieu-dau h1{font-size:1.3rem;margin:4px 0 0;letter-spacing:.04em}
+.mt-phieu-tt{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:.95rem}
+.mt-phieu-tt th,.mt-phieu-tt td{border:1px solid var(--vien);padding:6px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.mt-phieu-tt th{width:30%;background:var(--chon);font-weight:600}
+.mt-phieu-phan{font-size:1rem;margin:16px 0 6px;color:var(--chinh)}
+.mt-phieu-cau{padding:8px 0;border-bottom:1px solid var(--vien);break-inside:avoid}
+.mt-phieu-so{display:flex;gap:6px;align-items:flex-start}.mt-phieu-nd{flex:1;min-width:0}
+.mt-phieu-tl{margin-top:4px}.mt-phieu-nhan{color:var(--phu)}
+.mt-phieu-viet{white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid var(--vien);padding:4px 10px;margin-top:4px}
+@media (max-width:520px){.mt-phieu-tt th{width:38%}.mt-phieu-nut .mt-nut{flex:1 1 100%}}
+@media print{
+  body{background:#fff;color:#000}
+  body.xem-phieu .mt-dau,body.xem-phieu #vVao,body.xem-phieu #vLam,body.xem-phieu #vXong,body.xem-phieu .mt-tin,body.xem-phieu .mt-hop,.khong-in{display:none!important}
+  body.xem-phieu main{max-width:none;padding:0}
+  .mt-phieu{border:0;box-shadow:none;padding:0;margin:0}
+  .mt-phieu-tt th{background:#eee}
+}
+/* 29/12 bước 1: 3 mục Vào thi, Luyện đề, Tra cứu điểm; danh sách đề; kết quả */
+.mt-tab{display:flex;gap:6px;margin:-4px 0 14px;background:var(--chon);padding:4px;border-radius:12px}
+.mt-tab button{flex:1 1 0;min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--chinh);font:inherit;font-weight:600;cursor:pointer;padding:6px 4px;white-space:nowrap}
+.mt-tab button[aria-selected=true]{background:var(--the);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.mt-de-mo{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.mt-de-o{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%;min-height:52px;padding:10px 14px;border:2px solid var(--vien);border-radius:12px;background:var(--the);color:var(--chu);font:inherit;cursor:pointer;overflow-wrap:anywhere}
+.mt-de-o .mt-phu{margin:0}
+.mt-de-o[aria-pressed=true]{border-color:var(--chinh2);background:var(--chon)}
+.mt-de-o:active{transform:scale(.99)}
+#oMaRieng .mt-inp,#iMaRieng{letter-spacing:.3em;font-variant-numeric:tabular-nums}
+.mt-kq-tong{font-size:1.1rem;margin:8px 0}.mt-kq-tong b{font-size:2.2rem;color:var(--chinh)}
+.mt-kq-nhan{font-weight:600}.mt-kq-nhan.dung{color:var(--chinh2)}.mt-kq-nhan.sai{color:var(--xau)}
+.mt-kq-giai{margin-top:6px;padding:6px 10px;background:var(--chon);border-radius:8px}
+.mt-phieu-tt.co-tc tr:nth-child(6) td{font-weight:700;font-size:1.1rem;letter-spacing:.08em;color:var(--chinh)}
+#vCho h1{margin-bottom:10px}
+@media (max-width:420px){.mt-tab button{font-size:.88rem}}
+
+/* đợt AK: nhắc iPhone thêm vào màn hình chính */
+.mt-ios{position:relative;background:var(--soft,#eef7f1);border:1px solid var(--line,rgba(0,0,0,.12));border-radius:12px;padding:10px 40px 10px 12px;margin:8px 0;font-size:.92rem;line-height:1.45}
+.mt-ios-an{position:absolute;top:6px;right:6px;width:30px;height:30px;border:0;border-radius:50%;background:transparent;cursor:pointer;font-size:1rem;color:inherit}
+.mt-bang-diem{width:100%}.mt-bang-diem td{vertical-align:top;overflow-wrap:anywhere}.mt-bang-diem td:nth-child(1),.mt-bang-diem td:nth-child(4),.mt-bang-diem th{white-space:nowrap;overflow-wrap:normal}.mt-bang-diem td:nth-child(3){white-space:nowrap}
+@media (max-width:520px){.mt-bang-diem{font-size:.86rem}.mt-bang-diem td,.mt-bang-diem th{padding:6px 5px}}

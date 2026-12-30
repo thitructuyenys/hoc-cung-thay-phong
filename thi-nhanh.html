@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"%3E%3Crect x="2.25" y="2.25" width="59.5" height="59.5" rx="15" fill="%23f0f8f2" stroke="%23e9801a" stroke-width="2.5"/%3E%3Cpath d="M10 26Q21 22 31 27.5V52Q21 46.5 10 50Z" fill="%230f5a3c"/%3E%3Cpath d="M54 26Q43 22 33 27.5V52Q43 46.5 54 50Z" fill="%231a7a52"/%3E%3C/svg%3E'>
 <script>try{var t=localStorage.getItem('hctp-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <script src="core/chong-chep.js?v=20261223n" data-che-do="hs"></script>
-<link rel="stylesheet" href="mod/thi/thi-nhanh.css?v=20261229a">
+<link rel="stylesheet" href="mod/thi/thi-nhanh.css?v=20261230a">
 </head>
 <body>
 <!-- Đợt AG 28/12/2026 làm phòng dự phòng; đợt AH 29/12/2026 thành phòng thi chính (thầy Phong: "Chuyển thành chính thức lun đi"). Chạy trên máy chủ thi riêng, không cần Supabase. -->
@@ -18,21 +18,60 @@
 </header>
 <main id="mtMain">
   <section id="vVao" class="mt-the mt-vao" aria-labelledby="hVao">
-    <h1 id="hVao">Vào phòng thi</h1>
-    <p class="mt-phu" id="tPhien">Em đang đăng nhập trên máy này, chỉ cần nhập mã phòng thầy cô cho. <button id="bDungMa" class="mt-lien" type="button">Vào bằng mã định danh</button></p>
-    <form id="fVao" autocomplete="off" novalidate>
-      <label class="mt-o"><span>Mã phòng</span><input id="iPhong" class="mt-inp" maxlength="40" autocapitalize="characters" spellcheck="false" required placeholder="Ví dụ AB12CD"></label>
-      <label class="mt-o" id="oMa"><span>Mã định danh (số căn cước)</span><input id="iMa" class="mt-inp" inputmode="numeric" maxlength="24" spellcheck="false" placeholder="12 chữ số"></label>
-      <button id="bVao" class="mt-nut chinh" type="submit">Vào phòng thi</button>
-      <p id="mVao" class="mt-bao" role="alert" hidden></p>
-    </form>
-    <ul class="mt-luu-y">
-      <li>Không cần mật khẩu. Em chưa đăng nhập thì vào bằng mã phòng và mã định danh.</li>
-      <li>Mỗi em chỉ vào được ở <b>một máy</b>. Đổi máy thì nhờ thầy cô bấm “Cho vào máy khác”.</li>
-      <li>Bài tự lưu trên máy và trên máy chủ thi mỗi khi em làm. Mất mạng em cứ làm tiếp, có mạng lại thì bài tự gửi.</li>
-      <li>Rời trang, chuyển sang cửa sổ khác hay thoát toàn màn hình đều được ghi lại cho thầy cô xem.</li>
-    </ul>
+    <!-- 29/12 bước 1 (thầy Phong: "tất cả học sinh giờ như khách vãn lai"): vào thi bằng mã phòng + họ tên + lớp, luyện đề, tra cứu điểm; không cần đăng nhập. -->
+    <div class="mt-tab" role="tablist" aria-label="Chọn việc">
+      <button type="button" role="tab" id="tabNutThi" data-tab="thi" aria-controls="tabThi" aria-selected="true">📝 Vào thi</button>
+      <button type="button" role="tab" id="tabNutLt" data-tab="lt" aria-controls="tabLt" aria-selected="false">📚 Luyện đề</button>
+      <button type="button" role="tab" id="tabNutTc" data-tab="tc" aria-controls="tabTc" aria-selected="false">🔎 Tra cứu điểm</button>
+    </div>
+    <div id="tabThi" role="tabpanel" aria-labelledby="tabNutThi">
+      <h1 id="hVao">Vào phòng thi</h1>
+      <p class="mt-phu" id="tPhien" hidden>Em đang đăng nhập trên máy này, chỉ cần nhập mã phòng thầy cô cho.</p>
+      <div id="oDeMo" class="mt-de-mo" aria-live="polite"></div>
+      <form id="fVao" autocomplete="off" novalidate>
+        <label class="mt-o"><span>Mã phòng</span><input id="iPhong" class="mt-inp" maxlength="40" autocapitalize="characters" spellcheck="false" required placeholder="Thầy cô đọc mã cho lớp"></label>
+        <div id="oKhach">
+          <label class="mt-o"><span>Họ và tên</span><input id="iTen" class="mt-inp" maxlength="60" autocomplete="name" autocapitalize="words" spellcheck="false" placeholder="Ví dụ Nguyễn Văn An"><small class="mt-phu">Gõ tiếng Việt có dấu, đúng như trong danh sách lớp. Không dùng tên đăng nhập.</small></label>
+          <label class="mt-o"><span>Lớp</span><select id="iLop" class="mt-inp"><option value="">Chọn lớp của em</option></select></label>
+        </div>
+        <label class="mt-o" id="oMa" hidden><span>Mã định danh (số căn cước)</span><input id="iMa" class="mt-inp" inputmode="numeric" maxlength="24" spellcheck="false" placeholder="12 chữ số"></label>
+        <label class="mt-o" id="oMaRieng" hidden><span>Mã riêng 4 số thầy cô đọc cho em</span><input id="iMaRieng" class="mt-inp" inputmode="numeric" maxlength="4" spellcheck="false" placeholder="4 chữ số"></label>
+        <button id="bVao" class="mt-nut chinh" type="submit">Vào phòng thi</button>
+        <p id="mVao" class="mt-bao" role="alert" hidden></p>
+      </form>
+      <p class="mt-phu"><button id="bDungMa" class="mt-lien" type="button">Vào bằng mã định danh</button></p>
+      <div id="oPhieuCu" class="mt-phieu-cu" hidden></div>
+      <ul class="mt-luu-y">
+        <li>Không cần đăng nhập. Em nhập mã phòng thầy cô đọc, họ tên và lớp.</li>
+        <li>Mỗi em chỉ làm <b>một bài</b> ở <b>một máy</b>. Đổi máy hay được mở lại bài thì nhờ thầy cô đọc mã riêng 4 số.</li>
+        <li>Bài tự lưu trên máy và trên máy chủ thi mỗi khi em làm. Mất mạng em cứ làm tiếp, có mạng lại thì bài tự gửi.</li>
+        <li>Nộp xong em có phiếu bài làm kèm mã tra cứu điểm. Em lưu PDF hoặc chụp lại phiếu.</li>
+        <li>Rời trang, chuyển sang cửa sổ khác hay thoát toàn màn hình đều được ghi lại cho thầy cô xem.</li>
+      </ul>
+    </div>
+    <div id="tabLt" role="tabpanel" aria-labelledby="tabNutLt" hidden>
+      <h1>Luyện đề</h1>
+      <p class="mt-phu">Không cần đăng nhập. Nộp xong em biết điểm phần trắc nghiệm ngay. Bài và lịch sử luyện đề lưu trên máy của em.</p>
+      <p id="oIos" class="mt-ios" hidden>📱 Dùng iPhone: bấm nút Chia sẻ <b>⬆</b> ở Safari rồi chọn <b>Thêm vào MH chính</b> để mở nhanh như ứng dụng, lịch sử luyện đề vẫn giữ trên máy. <button type="button" id="bIosAn" class="mt-ios-an" aria-label="Ẩn nhắc này">✕</button></p>
+      <div id="oLtDang"></div>
+      <div id="oLtDs" class="mt-de-mo" aria-live="polite"></div>
+      <div id="oLtLs" class="mt-phieu-cu" hidden></div>
+    </div>
+    <div id="tabTc" role="tabpanel" aria-labelledby="tabNutTc" hidden>
+      <h1>Tra cứu điểm</h1>
+      <p class="mt-phu">Gõ mã tra cứu in trên phiếu bài làm và chọn lớp. Điểm hiện khi thầy cô đã chấm và cho xem điểm.</p>
+      <form id="fTc" autocomplete="off" novalidate>
+        <label class="mt-o"><span>Mã tra cứu</span><input id="iTc" class="mt-inp" maxlength="12" autocapitalize="characters" spellcheck="false" placeholder="Ví dụ K7P2-9XQM"></label>
+        <label class="mt-o"><span>Lớp</span><input id="iTcLop" class="mt-inp" maxlength="20" autocapitalize="characters" spellcheck="false" placeholder="Ví dụ 10H1" list="dsLop"></label>
+        <datalist id="dsLop"></datalist>
+        <button id="bTc" class="mt-nut chinh" type="submit">Tra cứu</button>
+        <p id="mTc" class="mt-bao" role="alert" hidden></p>
+      </form>
+    </div>
   </section>
+
+  <section id="vCho" class="mt-the mt-vao" hidden aria-live="polite"></section>
+  <section id="vKq" class="mt-the" hidden aria-labelledby="hKq"></section>
 
   <section id="vLam" hidden aria-labelledby="hDe">
     <div class="mt-thanh" id="mtThanh">
@@ -48,13 +87,15 @@
     <h1 id="hXong">✓ Em đã nộp bài</h1>
     <p id="tXong"></p>
     <p class="mt-phu">Bài của em đã lên máy chủ thi. Thầy cô chấm và đưa điểm vào Sổ điểm, em xem điểm ở trang thi khi thầy cô báo.</p>
+    <div id="oPhieuNut" class="mt-phieu-nut"></div>
     <a class="mt-nut" href="./">Về trang chủ</a>
   </section>
+  <section id="vPhieu" class="mt-the mt-phieu" hidden aria-label="Phiếu bài làm"></section>
 </main>
 <aside id="mtTin" class="mt-tin" hidden aria-label="Tin nhắn của thầy cô"><div class="mt-tin-dau"><b>💬 Thầy cô</b><button id="bTinDong" type="button" aria-label="Đóng khung tin nhắn">×</button></div><div id="mtTinDs"></div></aside>
 <div id="mtHop" class="mt-hop" hidden role="dialog" aria-modal="true" aria-labelledby="hopTen"><div class="mt-hop-than"><h2 id="hopTen"></h2><div id="hopNd"></div><div id="hopNut" class="mt-hop-nut"></div></div></div>
 <script src="thu-vien/hien-thi.js?v=20261225z"></script>
 <script src="nen_anh.js?v=18"></script>
-<script src="mod/thi/thi-nhanh.js?v=20261229a"></script>
+<script src="mod/thi/thi-nhanh.js?v=20261230a"></script>
 </body>
 </html>

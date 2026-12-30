@@ -16,3 +16,14 @@ create index if not exists hoi_de on hoi (de_id, hs_id);
 -- Đợt AI 29/12: luyện đề. Đề luyện giữ sẵn (không đáp án) và quyền làm của từng em trong 1 giờ. Không giữ bài luyện tập.
 create table if not exists lt_de (de_id integer primary key, du_lieu text not null, cap_nhat integer not null);
 create table if not exists lt_quyen (de_id integer not null, hs_id text not null, thu_tu text, ma_de integer, het integer not null, primary key (de_id, hs_id));
+-- 29/12 bước 1 (thầy Phong "Oke vậy đi"): học sinh vào thi không cần đăng nhập, bằng mã phòng + họ tên + lớp.
+-- hs_cho: tên em gõ không khớp danh sách lớp (hoặc trùng tên) chờ thầy cô duyệt. trang_thai 0 chờ, 1 cho vào, 2 không cho; lien_ket: em trong danh sách mà thầy cô ghép.
+create table if not exists hs_cho (de_id integer not null, hs_id text not null, ho_ten text, lop text, ly_do text, trang_thai integer not null default 0, lien_ket text, luc integer, primary key (de_id, hs_id));
+-- bai_them: mã riêng 4 số thầy cô đọc cho em khi mở lại bài / cho vào máy khác; mã tra cứu điểm in trên phiếu bài làm.
+create table if not exists bai_them (de_id integer not null, hs_id text not null, ma_rieng text, ma_tc text, primary key (de_id, hs_id));
+create unique index if not exists bai_them_tc on bai_them (ma_tc);
+-- 29/12 luyện đề không đăng nhập (thầy Phong "Lưu tại máy hs"): giữ tạm danh sách đề luyện công khai và đề không đáp án để cả lớp dùng chung, đỡ gọi Supabase.
+create table if not exists lt_khach (k text primary key, du_lieu text not null, luc integer not null);
+
+-- đợt AL 30/12: khóa tự đồng bộ bài về Supabase (máy chủ thi giữ khóa, Supabase chỉ giữ mã băm), tình trạng lần đồng bộ cuối
+create table if not exists cau_hinh_mc (k text primary key, v text, luc integer);
