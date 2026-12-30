@@ -1,0 +1,37 @@
+name: Sắp xếp tệp đợt AO2
+# Chạy một lần: đưa 3 tệp trong gói zip về đúng chỗ (kiểm mã từng tệp), đẩy lên, rồi tự xóa tệp này.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sap-xep-dot-ao2.yml']
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: sap-xep-dot-ao2
+  cancel-in-progress: false
+jobs:
+  sapxep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Đổi tên tệp
+        run: |
+          set -euo pipefail
+          kiem() { h=$(git hash-object "$1"); case "$h" in "$2"*) ;; *) echo "Sai mã $1 ($h)"; exit 1;; esac; }
+          test -f upload-ee8cc5645fbfa61f.zip || { echo 'Thiếu gói zip'; exit 1; }
+          mkdir -p /tmp/z && unzip -q upload-ee8cc5645fbfa61f.zip -d /tmp/z
+          kiem /tmp/z/mod/thi/qt-may-chu-thi.js ffe6fc5b; mkdir -p "$(dirname mod/thi/qt-may-chu-thi.js)"; cp -f /tmp/z/mod/thi/qt-may-chu-thi.js mod/thi/qt-may-chu-thi.js; git add mod/thi/qt-may-chu-thi.js
+          kiem /tmp/z/phien.json ee41821b; mkdir -p "$(dirname phien.json)"; cp -f /tmp/z/phien.json phien.json; git add phien.json
+          kiem /tmp/z/may-chu-thi/index.js 8b3509d8; mkdir -p "$(dirname may-chu-thi/index.js)"; cp -f /tmp/z/may-chu-thi/index.js may-chu-thi/index.js; git add may-chu-thi/index.js
+          git rm -q upload-ee8cc5645fbfa61f.zip
+          git rm -q .github/workflows/sap-xep-dot-ao2.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Đợt AO2: gia hạn làm tiếp trên máy đang dùng, cho vào hàng loạt ở hàng chờ (3 tệp) (3 tệp)"
+          git push
+      - name: Dựng lại máy chủ thi
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run may-chu-thi.yml --ref main -R "$GITHUB_REPOSITORY"
