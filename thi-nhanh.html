@@ -9,6 +9,7 @@
 <script>try{var t=localStorage.getItem('hctp-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <script src="core/chong-chep.js?v=20261223n" data-che-do="hs"></script>
 <link rel="stylesheet" href="mod/thi/thi-nhanh.css?v=20261230e">
+<link rel="stylesheet" href="mod/thi/thi-nhanh-lam.css?v=20261230f">
 </head>
 <body>
 <!-- Đợt AG 28/12/2026 làm phòng dự phòng; đợt AH 29/12/2026 thành phòng thi chính (thầy Phong: "Chuyển thành chính thức lun đi"). Chạy trên máy chủ thi riêng, không cần Supabase. -->
@@ -73,14 +74,26 @@
   <section id="vCho" class="mt-the mt-vao" hidden aria-live="polite"></section>
   <section id="vKq" class="mt-the" hidden aria-labelledby="hKq"></section>
 
-  <section id="vLam" hidden aria-labelledby="hDe">
-    <div class="mt-thanh" id="mtThanh">
-      <div class="mt-thanh-trai"><h1 id="hDe">Đề thi</h1><span id="tHs" class="mt-hs"></span></div>
-      <div class="mt-thanh-phai"><span id="tLuu" class="mt-luu" aria-live="polite"></span><button id="bHoi" class="mt-nut nho" type="button" aria-label="Hỏi thầy cô">💬 Hỏi thầy cô</button><span class="mt-gio-o"><small id="tGioTen">Còn</small><b id="tGio" class="mt-gio" role="timer" aria-live="off">--:--</b></span></div>
+  <section id="vLam" class="lam3" hidden aria-labelledby="hDe">
+    <div class="lam-dau"><span class="lam-mat">Đang làm bài</span><h1 id="hDe">Đề thi</h1><div class="lam-chip"><span id="tHs" class="mt-hs"></span></div></div>
+    <div class="lam-phong">
+      <div class="lam-trai">
+        <div class="lam-the lam-gio" id="lamGio"><small id="tGioTen" class="lam-gio-ten">Thời gian còn lại</small><div class="lam-vong" aria-hidden="true"></div><b id="tGio" class="mt-gio" role="timer" aria-live="off">--:--</b></div>
+        <div class="lam-the lam-bang" id="lamBang"><div class="lam-bang-dau"><b>Câu hỏi</b><span id="tDaLam"></span><button id="bBangDong" class="lam-bang-x" type="button" aria-label="Đóng bảng câu">✕</button></div>
+          <nav id="qNav" class="lam-nav" aria-label="Đi tới câu"></nav>
+          <div class="lam-chu"><span><i class="c-xong"></i>Đã làm</span><span><i class="c-do"></i>Làm dở</span><span><i class="c-xem"></i>Xem lại</span></div></div>
+      </div>
+      <div id="qList"></div>
+      <div class="lam-phai">
+        <div class="lam-the lam-de" id="lamDe"></div>
+        <div class="lam-the lam-nop"><div class="lam-tien"><span>Tiến độ</span><b id="tTien"></b></div><div class="lam-seg" id="tSeg" aria-hidden="true"></div>
+          <button id="bNopTN" class="mt-nut lam-nut-tn" type="button" hidden>Nộp phần trắc nghiệm</button><button id="bNop" class="mt-nut lam-nut-nop" type="button">Nộp bài</button>
+          <p class="mt-phu lam-nop-sau" id="tNopSau"></p><p id="tLuu" class="mt-luu lam-luu" aria-live="polite"></p>
+          <button id="bHoi" class="mt-nut nho lam-hoi" type="button" aria-label="Hỏi thầy cô">💬 Hỏi thầy cô</button></div>
+      </div>
     </div>
-    <nav id="qNav" class="mt-nav" aria-label="Đi tới câu"></nav>
-    <div id="qList"></div>
-    <div class="mt-cuoi"><button id="bNopTN" class="mt-nut" type="button" hidden>Nộp phần trắc nghiệm</button><button id="bNop" class="mt-nut chinh" type="button">Nộp bài</button><p class="mt-phu" id="tNopSau"></p></div>
+    <button class="lam-mo-bang" type="button" id="bBangMo" aria-controls="lamBang" aria-expanded="false">▦ Bảng câu <span id="tBangSo"></span></button>
+    <div class="lam-nen" id="lamNen" hidden></div>
   </section>
 
   <section id="vXong" class="mt-the" hidden aria-labelledby="hXong">
@@ -96,6 +109,6 @@
 <div id="mtHop" class="mt-hop" hidden role="dialog" aria-modal="true" aria-labelledby="hopTen"><div class="mt-hop-than"><h2 id="hopTen"></h2><div id="hopNd"></div><div id="hopNut" class="mt-hop-nut"></div></div></div>
 <script src="thu-vien/hien-thi.js?v=20261225z"></script>
 <script src="nen_anh.js?v=18"></script>
-<script src="mod/thi/thi-nhanh.js?v=20261230e"></script>
+<script src="mod/thi/thi-nhanh.js?v=20261230f"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 {
-  "ban": "20261230e",
+  "ban": "20261230f",
   "ghi_chu": "Số phiên bản từng tệp module. Sửa một module: tải tệp đó + tệp này (đổi số). 'tat': tắt khẩn cấp module lỗi. 'quan_tri': các phần của trang quản trị, nạp theo thứ tự.",
   "module": {
     "dich-vu": {
@@ -73,7 +73,7 @@
       "id": "thi-soan-de",
       "ten": "Soạn đề: trình soạn, nhập Word/Excel, mã phòng",
       "tep": "mod/thi/qt-soan-de.js",
-      "v": "20261228d"
+      "v": "20261230f"
     },
     {
       "id": "chat-qt",
@@ -85,7 +85,7 @@
       "id": "thi-quan-ly",
       "ten": "Ngân hàng câu hỏi, giám sát, chấm, thống kê, học sinh, dung lượng",
       "tep": "mod/thi/qt-quan-ly.js",
-      "v": "20261230e"
+      "v": "20261230f"
     },
     {
       "id": "thi-thu-muc",
@@ -109,7 +109,7 @@
       "id": "phan-quyen",
       "ten": "Phân quyền: quyền theo vai trò, quyền riêng, số phút tự đăng xuất",
       "tep": "mod/he-thong/qt-phan-quyen.js",
-      "v": "20261230e"
+      "v": "20261230f"
     },
     {
       "id": "mon-hoc",
@@ -199,7 +199,7 @@
       "id": "may-chu-thi-qt",
       "ten": "Phòng thi (máy chủ thi riêng) ở Giám sát",
       "tep": "mod/thi/qt-may-chu-thi.js",
-      "v": "20261230e"
+      "v": "20261230f"
     },
     { "id": "theo-doi", "ten": "Theo dõi máy chủ ở Tổng quan (đồng hồ, nút làm mới)", "tep": "mod/he-thong/qt-theo-doi.js", "v": "20261230c" },
     {

@@ -485,7 +485,7 @@ async function dsBai(env, req) {
   const p = await env.DB.prepare("select de_id, ma_phong, tieu_de, mo, cap_nhat, json_extract(du_lieu, '$.so_lan_roi_toi_da') roi_toi_da from phong where de_id = ?").bind(de).first();
   const sql = du
     ? "select b.hs_id, b.bat_dau, b.han, b.nop_luc, b.tu_dong, b.tra_loi, b.tl_phan, b.thu_tu, b.ma_de, b.han_tn, b.tn_nop, b.chi_tl, b.so_roi, b.so_vp, b.nhat_ky, b.mo_lai, h.ho_ten, h.lop, t.ma_tc from bai2 b left join hs2 h on h.de_id = b.de_id and h.hs_id = b.hs_id left join bai_them t on t.de_id = b.de_id and t.hs_id = b.hs_id where b.de_id = ? and b.dong_bo = 0 and (b.nop_luc is not null or b.han + 60000 < ?) limit 20"
-    : "select h.hs_id, h.ho_ten, h.lop, b.bat_dau, b.han, b.nop_luc, b.tu_dong, b.cap_nhat, b.dong_bo, (b.may is not null) co_may, b.so_roi, b.so_vp, b.chi_tl, b.tn_nop, b.mo_lai, t.ma_rieng, t.ma_tc, (select count(*) from hoi q where q.de_id = h.de_id and q.hs_id = h.hs_id and q.tra_luc is null) hoi_cho from hs2 h left join bai2 b on b.de_id = h.de_id and b.hs_id = h.hs_id left join bai_them t on t.de_id = h.de_id and t.hs_id = h.hs_id where h.de_id = ? and ? > 0";
+    : "select h.hs_id, h.ho_ten, h.lop, b.bat_dau, b.han, b.nop_luc, b.tu_dong, b.cap_nhat, b.dong_bo, (b.may is not null) co_may, b.so_roi, b.so_vp, b.chi_tl, b.tn_nop, b.mo_lai, t.ma_rieng, t.ma_tc, (case when json_valid(b.tra_loi) then (select count(*) from json_each(b.tra_loi) j where j.value is not null and cast(j.value as text) not in ('', '[]', '{}', 'null')) else 0 end) so_lam, (select count(*) from hoi q where q.de_id = h.de_id and q.hs_id = h.hs_id and q.tra_luc is null) hoi_cho from hs2 h left join bai2 b on b.de_id = h.de_id and b.hs_id = h.hs_id left join bai_them t on t.de_id = h.de_id and t.hs_id = h.hs_id where h.de_id = ? and ? > 0";
   const r = await env.DB.prepare(sql).bind(de, gio()).all();
   return tra(req, { phong: p || null, gio: gio(), bai: r.results || [] });
 }
@@ -551,10 +551,25 @@ async function gvHoi(env, req) {
   const r = await env.DB.prepare("select q.id, q.hs_id, h.ho_ten, h.lop, q.noi_dung, q.tra_loi, q.luc, q.tra_luc from hoi q left join hs2 h on h.de_id = q.de_id and h.hs_id = q.hs_id where q.de_id = ? order by q.id desc limit 100").bind(de).all();
   return tra(req, { hoi: r.results || [], gio: gio() });
 }
+/* Đợt AQ 30/12 (thầy Phong: "Giao diện 2 3 cột, thanh trên cho phép quản trị hoặc giáo viên thay đổi"): kiểu màn làm bài a ba cột, b hai cột rộng, c thanh trên.
+   Giữ ở cau_hinh_mc k = giao_dien_lam: { mac_dinh, de: { <id đề>: kiểu } }. Học sinh đọc kiểu của đề mình làm. */
+const KIEU_GD = ["a", "b", "c"];
+async function docGD(env) { const r = await layCH(env, "giao_dien_lam"); let v = {}; try { v = JSON.parse((r && r.v) || "{}") || {}; } catch (e) {} if (!KIEU_GD.includes(v.mac_dinh)) v.mac_dinh = "a"; if (!v.de || typeof v.de !== "object") v.de = {}; return v; }
+async function giaoDienHs(env, req) { const de = String(+new URL(req.url).searchParams.get("de") || ""); const v = await docGD(env); return tra(req, { kieu: (de && KIEU_GD.includes(v.de[de]) && v.de[de]) || v.mac_dinh, mac_dinh: v.mac_dinh }); }
+async function giaoDienGv(env, req) {
+  const v = await docGD(env); if (req.method === "GET") return tra(req, v);
+  const b = await req.json().catch(() => ({})); const k = String(b.kieu || "");
+  if (b.mac_dinh) { if (!KIEU_GD.includes(k)) return loi(req, "Kiểu giao diện không đúng."); v.mac_dinh = k; }
+  else { const de = String(+b.de || ""); if (!de) return loi(req, "Thiếu đề."); if (KIEU_GD.includes(k)) v.de[de] = k; else delete v.de[de]; }
+  const ids = Object.keys(v.de); if (ids.length > 400) ids.slice(0, ids.length - 400).forEach((x) => delete v.de[x]);
+  await datCH(env, "giao_dien_lam", JSON.stringify(v)); return tra(req, v);
+}
 async function traLoi(env, req) {
   const b = await req.json().catch(() => ({})); const nd = String(b.noi_dung || "").trim().slice(0, 500), bay = gio();
   if (!nd) return loi(req, "Thầy cô viết câu trả lời trước nhé.");
   if (b.ca_phong) { const de = +b.de; if (!de) return loi(req, "Thiếu đề."); await env.DB.prepare("insert into hoi (de_id, hs_id, noi_dung, luc, tra_luc) values (?, '*', ?, ?, ?)").bind(de, nd, bay, bay).run(); return tra(req, { ok: true }); }
+  /* đợt AQ 30/12: Giám sát nhắn riêng một em (nút 💬 trên dòng), em thấy ở khung câu hỏi trong phòng thi */
+  if (b.hs) { const de = +b.de; if (!de) return loi(req, "Thiếu đề."); await env.DB.prepare("insert into hoi (de_id, hs_id, noi_dung, tra_loi, luc, tra_luc) values (?, ?, ?, ?, ?, ?)").bind(de, String(b.hs).slice(0, 80), "Thầy cô nhắn riêng cho em", nd, bay, bay).run(); return tra(req, { ok: true }); }
   const id = +b.id; if (!id) return loi(req, "Thiếu câu hỏi.");
   await env.DB.prepare("update hoi set tra_loi = ?, tra_luc = ? where id = ?").bind(nd, bay, id).run();
   return tra(req, { ok: true });
@@ -669,6 +684,7 @@ export default {
       if (req.method === "GET" && p === "/phong-mo") return await phongMo(env, req);
       if (req.method === "GET" && p === "/lt/khach") return await ltKhach(env, req);
       if (req.method === "GET" && p === "/chung") return await chung(env, req);
+      if (req.method === "GET" && p === "/giao-dien") return await giaoDienHs(env, req);
       if (p.startsWith("/gv/")) {
         const gv = await laGv(env, req); if (!gv) return loi(req, "Chỉ giáo viên đã đăng nhập mới dùng được mục này.", 401);
         if (req.method === "POST" && p === "/gv/mo-phong") return await moPhong(env, req, gv);
@@ -687,6 +703,7 @@ export default {
         if (req.method === "GET" && p === "/gv/cho-dong-bo") return await choDongBo(env, req);
         if (req.method === "GET" && p === "/gv/nhat-ky") return await nhatKy(env, req);
         if (req.method === "POST" && p === "/gv/tra-loi") return await traLoi(env, req);
+        if (p === "/gv/giao-dien") return await giaoDienGv(env, req);
         if (req.method === "GET" && p === "/gv/cho") return await dsCho(env, req);
         if (req.method === "POST" && p === "/gv/duyet") return await duyet(env, req);
         if (req.method === "GET" && p === "/gv/khoa-dong-bo") return await gvKhoa(env, req, gv);
