@@ -1,0 +1,44 @@
+name: Sắp xếp tệp đợt AN
+# Chạy một lần: đưa 10 tệp trong gói zip về đúng chỗ (kiểm mã từng tệp), đẩy lên, rồi tự xóa tệp này.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sap-xep-dot-an.yml']
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: sap-xep-dot-an
+  cancel-in-progress: false
+jobs:
+  sapxep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Đổi tên tệp
+        run: |
+          set -euo pipefail
+          kiem() { h=$(git hash-object "$1"); case "$h" in "$2"*) ;; *) echo "Sai mã $1 ($h)"; exit 1;; esac; }
+          test -f upload-5f6cf9e4ddeae984.zip || { echo 'Thiếu gói zip'; exit 1; }
+          mkdir -p /tmp/z && unzip -q upload-5f6cf9e4ddeae984.zip -d /tmp/z
+          kiem /tmp/z/may-chu-thi/index.js fbd5c343; mkdir -p "$(dirname may-chu-thi/index.js)"; cp -f /tmp/z/may-chu-thi/index.js may-chu-thi/index.js; git add may-chu-thi/index.js
+          kiem /tmp/z/mod/he-thong/qt-theo-doi.js e6f53963; mkdir -p "$(dirname mod/he-thong/qt-theo-doi.js)"; cp -f /tmp/z/mod/he-thong/qt-theo-doi.js mod/he-thong/qt-theo-doi.js; git add mod/he-thong/qt-theo-doi.js
+          kiem /tmp/z/mod/he-thong/qt-phan-quyen.js a3bd2fd8; mkdir -p "$(dirname mod/he-thong/qt-phan-quyen.js)"; cp -f /tmp/z/mod/he-thong/qt-phan-quyen.js mod/he-thong/qt-phan-quyen.js; git add mod/he-thong/qt-phan-quyen.js
+          kiem /tmp/z/core/tro-ly.js 5750459c; mkdir -p "$(dirname core/tro-ly.js)"; cp -f /tmp/z/core/tro-ly.js core/tro-ly.js; git add core/tro-ly.js
+          kiem /tmp/z/quan-tri.html 9edb509f; mkdir -p "$(dirname quan-tri.html)"; cp -f /tmp/z/quan-tri.html quan-tri.html; git add quan-tri.html
+          kiem /tmp/z/phien.json 860de6bc; mkdir -p "$(dirname phien.json)"; cp -f /tmp/z/phien.json phien.json; git add phien.json
+          kiem /tmp/z/mod/thi/thi-nhanh.js 806919ee; mkdir -p "$(dirname mod/thi/thi-nhanh.js)"; cp -f /tmp/z/mod/thi/thi-nhanh.js mod/thi/thi-nhanh.js; git add mod/thi/thi-nhanh.js
+          kiem /tmp/z/mod/thi/thi-nhanh.css 6b755352; mkdir -p "$(dirname mod/thi/thi-nhanh.css)"; cp -f /tmp/z/mod/thi/thi-nhanh.css mod/thi/thi-nhanh.css; git add mod/thi/thi-nhanh.css
+          kiem /tmp/z/thi-nhanh.html 34a0da4f; mkdir -p "$(dirname thi-nhanh.html)"; cp -f /tmp/z/thi-nhanh.html thi-nhanh.html; git add thi-nhanh.html
+          kiem /tmp/z/idx_faq18.js af367845; mkdir -p "$(dirname idx_faq18.js)"; cp -f /tmp/z/idx_faq18.js idx_faq18.js; git add idx_faq18.js
+          git rm -q upload-5f6cf9e4ddeae984.zip
+          git rm -q .github/workflows/sap-xep-dot-an.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Đợt AN: đồng hồ theo dõi máy chủ ở Tổng quan, tra điểm bằng mã định danh (10 tệp) (10 tệp)"
+          git push
+      - name: Dựng lại máy chủ thi
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run may-chu-thi.yml --ref main -R "$GITHUB_REPOSITORY"
