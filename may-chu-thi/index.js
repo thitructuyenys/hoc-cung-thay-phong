@@ -589,6 +589,34 @@ async function tinhTrang(env, req) {
     tu_dong_bo: { da_dk: !!(dk && dk.v === "1"), tt: tt ? { ...jsonOr(tt.v, {}), kiem_luc: tt.luc } : null } });
 }
 
+/* đợt AN 30/12 (thầy Phong 10:47 "đồng hồ hay thước đo theo dõi lượng truy cập hay nghẽn hay cần restart lại server thì cho nút luôn"):
+   số đo cho đồng hồ ở Tổng quan, chỉ quản trị. Máy chủ thi (Cloudflare Worker) không có máy để "khởi động lại": mỗi lượt gọi chạy mới.
+   Nút làm mới: xóa bộ nhớ quyền GV và khóa ký đã lưu, dọn lần nhập sai cũ, đưa bài đã nộp về Supabase ngay rồi đo lại. */
+async function soDo(env) {
+  const bay = gio(), t0 = Date.now();
+  const r = await env.DB.batch([
+    env.DB.prepare("select count(*) n from bai2 where nop_luc is null and han > ?").bind(bay),
+    env.DB.prepare("select count(*) n from bai2 where bat_dau >= ?").bind(bay - 300000),
+    env.DB.prepare("select count(*) n from bai2 where nop_luc >= ?").bind(bay - 300000),
+    env.DB.prepare("select count(*) n from bai2 where cap_nhat >= ?").bind(bay - 60000),
+    env.DB.prepare("select count(*) n from bai2 where dong_bo = 0 and nop_luc is not null"),
+    env.DB.prepare("select count(*) n from phong where mo = 1"),
+    env.DB.prepare("select count(*) n from sai where luc > ?").bind(bay - 900000),
+    env.DB.prepare("select count(*) n from hs_cho where trang_thai = 0"),
+    env.DB.prepare("select count(*) n from hoi where tra_loi is null and luc > ?").bind(bay - 86400000)]);
+  const n = (i) => +((r[i].results || [])[0] || {}).n || 0, d1_ms = Date.now() - t0, tt = await layCH(env, "dong_bo_tt");
+  return { ok: true, gio: bay, d1_ms, dang_lam: n(0), vao_5p: n(1), nop_5p: n(2), luu_1p: n(3), cho_dong_bo: n(4), phong_mo: n(5), sai_15p: n(6), hang_cho: n(7), hoi_cho: n(8),
+    dong_bo: tt ? { ...jsonOr(tt.v, {}), kiem_luc: tt.luc } : null };
+}
+async function theoDoi(env, req, gv) { if (!gv.qt) return loi(req, "Chỉ quản trị.", 403); return tra(req, await soDo(env)); }
+async function lamMoi(env, req, gv) {
+  if (!gv.qt) return loi(req, "Chỉ quản trị.", 403);
+  JWKS = null; JWKS_LUC = 0;
+  await env.DB.batch([env.DB.prepare("delete from gv where id <> ?").bind(gv.id), env.DB.prepare("delete from sai where luc < ?").bind(gio() - 900000)]);
+  let db = null; try { db = await tuDongBoSupa(env); } catch (e) { db = { ok: false, loi: String((e && e.message) || e).slice(0, 120) }; }
+  return tra(req, { ...(await soDo(env)), lam_moi: true, dong_bo_ngay: db });
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) });
@@ -615,6 +643,8 @@ export default {
         if (req.method === "POST" && p === "/gv/mo-khoa") return await moKhoa(env, req);
         if (req.method === "POST" && p === "/gv/nop-ho") return await nopHo(env, req);
         if (req.method === "GET" && p === "/gv/tinh-trang") return await tinhTrang(env, req);
+        if (req.method === "GET" && p === "/gv/theo-doi") return await theoDoi(env, req, gv);
+        if (req.method === "POST" && p === "/gv/lam-moi") return await lamMoi(env, req, gv);
         if (req.method === "POST" && p === "/gv/mo-lai") return await moLai(env, req);
         if (req.method === "GET" && p === "/gv/hoi") return await gvHoi(env, req);
         if (req.method === "GET" && p === "/gv/cho-dong-bo") return await choDongBo(env, req);

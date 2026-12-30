@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"%3E%3Crect x="2.25" y="2.25" width="59.5" height="59.5" rx="15" fill="%23f0f8f2" stroke="%23e9801a" stroke-width="2.5"/%3E%3Cpath d="M10 26Q21 22 31 27.5V52Q21 46.5 10 50Z" fill="%230f5a3c"/%3E%3Cpath d="M54 26Q43 22 33 27.5V52Q43 46.5 54 50Z" fill="%231a7a52"/%3E%3C/svg%3E'>
 <script>try{var t=localStorage.getItem('hctp-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <script src="core/chong-chep.js?v=20261223n" data-che-do="hs"></script>
-<link rel="stylesheet" href="mod/thi/thi-nhanh.css?v=20261230a">
+<link rel="stylesheet" href="mod/thi/thi-nhanh.css?v=20261230c">
 </head>
 <body>
 <!-- Đợt AG 28/12/2026 làm phòng dự phòng; đợt AH 29/12/2026 thành phòng thi chính (thầy Phong: "Chuyển thành chính thức lun đi"). Chạy trên máy chủ thi riêng, không cần Supabase. -->
@@ -59,9 +59,9 @@
     </div>
     <div id="tabTc" role="tabpanel" aria-labelledby="tabNutTc" hidden>
       <h1>Tra cứu điểm</h1>
-      <p class="mt-phu">Gõ mã tra cứu in trên phiếu bài làm và chọn lớp. Điểm hiện khi thầy cô đã chấm và cho xem điểm.</p>
+      <p class="mt-phu">Gõ <b>mã định danh</b> và lớp để xem các bài đã thi kèm điểm tổng. Muốn xem phiếu điểm chi tiết từng câu thì gõ <b>mã tra cứu</b> in trên phiếu bài làm. Điểm hiện khi thầy cô đã chấm và cho xem điểm.</p>
       <form id="fTc" autocomplete="off" novalidate>
-        <label class="mt-o"><span>Mã tra cứu</span><input id="iTc" class="mt-inp" maxlength="12" autocapitalize="characters" spellcheck="false" placeholder="Ví dụ K7P2-9XQM"></label>
+        <label class="mt-o"><span>Mã định danh hoặc mã tra cứu</span><input id="iTc" class="mt-inp" maxlength="24" autocapitalize="characters" spellcheck="false" placeholder="Mã định danh, hoặc mã trên phiếu như K7P2-9XQM"></label>
         <label class="mt-o"><span>Lớp</span><input id="iTcLop" class="mt-inp" maxlength="20" autocapitalize="characters" spellcheck="false" placeholder="Ví dụ 10H1" list="dsLop"></label>
         <datalist id="dsLop"></datalist>
         <button id="bTc" class="mt-nut chinh" type="submit">Tra cứu</button>
@@ -96,6 +96,6 @@
 <div id="mtHop" class="mt-hop" hidden role="dialog" aria-modal="true" aria-labelledby="hopTen"><div class="mt-hop-than"><h2 id="hopTen"></h2><div id="hopNd"></div><div id="hopNut" class="mt-hop-nut"></div></div></div>
 <script src="thu-vien/hien-thi.js?v=20261225z"></script>
 <script src="nen_anh.js?v=18"></script>
-<script src="mod/thi/thi-nhanh.js?v=20261230a"></script>
+<script src="mod/thi/thi-nhanh.js?v=20261230c"></script>
 </body>
 </html>

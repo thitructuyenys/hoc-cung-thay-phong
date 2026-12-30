@@ -165,3 +165,7 @@ textarea.mt-inp{resize:vertical;min-height:130px}
 .mt-ios-an{position:absolute;top:6px;right:6px;width:30px;height:30px;border:0;border-radius:50%;background:transparent;cursor:pointer;font-size:1rem;color:inherit}
 .mt-bang-diem{width:100%}.mt-bang-diem td{vertical-align:top;overflow-wrap:anywhere}.mt-bang-diem td:nth-child(1),.mt-bang-diem td:nth-child(4),.mt-bang-diem th{white-space:nowrap;overflow-wrap:normal}.mt-bang-diem td:nth-child(3){white-space:nowrap}
 @media (max-width:520px){.mt-bang-diem{font-size:.86rem}.mt-bang-diem td,.mt-bang-diem th{padding:6px 5px}}
+/* đợt AN 30/12: danh sách bài theo mã định danh */
+.mt-cuon-ngang{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.mt-ds-mdd td:first-child{min-width:9em}
+@media (max-width:560px){.mt-ds-mdd th,.mt-ds-mdd td{font-size:.86rem;padding:6px}}
