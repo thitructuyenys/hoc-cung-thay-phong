@@ -8,7 +8,8 @@
 /* --- Máy tính (thanh menu ngang) --- */
 :root #menu .top-a,:root #menu .caret{transition:color .18s,transform .18s,text-shadow .2s,background .2s,box-shadow .2s}
 /* viên nền chạy theo chuột: sáng hơn, có vòng sáng */
-:root .ind{background:var(--m18-nen);box-shadow:inset 0 0 0 1.5px var(--m18-vong),0 0 16px var(--m18-sang),0 0 34px color-mix(in srgb,var(--brand) 18%,transparent)}
+/* đợt AP 30/12 (thầy Phong "Menu bị lỗi chồng lên nhau"): bỏ viên sáng trượt, chỉ giữ một vòng sáng ở chính mục đang chọn */
+:root #menu>.ind{display:none!important}
 /* mục đang rê chuột: chữ sẫm, "đậm" bằng bóng chữ để không xô lệch menu */
 :root #menu>li.hot>.top-a,:root #menu>li.hot>.caret,:root #menu .top-a:hover,:root #menu .caret:hover{color:var(--m18);text-shadow:0 0 .6px currentColor,0 0 .6px currentColor,0 0 12px var(--m18-sang)}
 /* mục đang chọn: luôn sáng, kể cả khi chuột ở mục khác */

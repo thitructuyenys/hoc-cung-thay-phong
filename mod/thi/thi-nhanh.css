@@ -169,3 +169,5 @@ textarea.mt-inp{resize:vertical;min-height:130px}
 .mt-cuon-ngang{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .mt-ds-mdd td:first-child{min-width:9em}
 @media (max-width:560px){.mt-ds-mdd th,.mt-ds-mdd td{font-size:.86rem;padding:6px}}
+/* đợt AO 30/12: ô đang ẩn thì ẩn thật (trước đây .mt-o{display:block} làm hiện cả ô mã riêng) */
+.mt-o[hidden],.mt-phu[hidden]{display:none!important}

@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"%3E%3Crect x="2.25" y="2.25" width="59.5" height="59.5" rx="15" fill="%23f0f8f2" stroke="%23e9801a" stroke-width="2.5"/%3E%3Cpath d="M10 26Q21 22 31 27.5V52Q21 46.5 10 50Z" fill="%230f5a3c"/%3E%3Cpath d="M54 26Q43 22 33 27.5V52Q43 46.5 54 50Z" fill="%231a7a52"/%3E%3C/svg%3E'>
 <script>try{var t=localStorage.getItem('hctp-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <script src="core/chong-chep.js?v=20261223n" data-che-do="hs"></script>
-<link rel="stylesheet" href="mod/thi/thi-nhanh.css?v=20261230c">
+<link rel="stylesheet" href="mod/thi/thi-nhanh.css?v=20261230e">
 </head>
 <body>
 <!-- Đợt AG 28/12/2026 làm phòng dự phòng; đợt AH 29/12/2026 thành phòng thi chính (thầy Phong: "Chuyển thành chính thức lun đi"). Chạy trên máy chủ thi riêng, không cần Supabase. -->
@@ -34,15 +34,15 @@
           <label class="mt-o"><span>Họ và tên</span><input id="iTen" class="mt-inp" maxlength="60" autocomplete="name" autocapitalize="words" spellcheck="false" placeholder="Ví dụ Nguyễn Văn An"><small class="mt-phu">Gõ tiếng Việt có dấu, đúng như trong danh sách lớp. Không dùng tên đăng nhập.</small></label>
           <label class="mt-o"><span>Lớp</span><select id="iLop" class="mt-inp"><option value="">Chọn lớp của em</option></select></label>
         </div>
-        <label class="mt-o" id="oMa" hidden><span>Mã định danh (số căn cước)</span><input id="iMa" class="mt-inp" inputmode="numeric" maxlength="24" spellcheck="false" placeholder="12 chữ số"></label>
+        <label class="mt-o" id="oMa"><span>Mã định danh (số căn cước)</span><input id="iMa" class="mt-inp" inputmode="numeric" maxlength="24" spellcheck="false" autocomplete="off" placeholder="12 chữ số, bắt buộc"><small class="mt-phu">Máy chủ chỉ dùng để nhận đúng em, không hiện ra trang hay phiếu.</small></label>
         <label class="mt-o" id="oMaRieng" hidden><span>Mã riêng 4 số thầy cô đọc cho em</span><input id="iMaRieng" class="mt-inp" inputmode="numeric" maxlength="4" spellcheck="false" placeholder="4 chữ số"></label>
         <button id="bVao" class="mt-nut chinh" type="submit">Vào phòng thi</button>
         <p id="mVao" class="mt-bao" role="alert" hidden></p>
       </form>
-      <p class="mt-phu"><button id="bDungMa" class="mt-lien" type="button">Vào bằng mã định danh</button></p>
+      <p class="mt-phu" hidden><button id="bDungMa" class="mt-lien" type="button">Vào bằng mã định danh</button></p>
       <div id="oPhieuCu" class="mt-phieu-cu" hidden></div>
       <ul class="mt-luu-y">
-        <li>Không cần đăng nhập. Em nhập mã phòng thầy cô đọc, họ tên và lớp.</li>
+        <li>Không cần đăng nhập. Em nhập mã phòng thầy cô đọc, họ tên, lớp và mã định danh (số căn cước).</li>
         <li>Mỗi em chỉ làm <b>một bài</b> ở <b>một máy</b>. Đổi máy hay được mở lại bài thì nhờ thầy cô đọc mã riêng 4 số.</li>
         <li>Bài tự lưu trên máy và trên máy chủ thi mỗi khi em làm. Mất mạng em cứ làm tiếp, có mạng lại thì bài tự gửi.</li>
         <li>Nộp xong em có phiếu bài làm kèm mã tra cứu điểm. Em lưu PDF hoặc chụp lại phiếu.</li>
@@ -96,6 +96,6 @@
 <div id="mtHop" class="mt-hop" hidden role="dialog" aria-modal="true" aria-labelledby="hopTen"><div class="mt-hop-than"><h2 id="hopTen"></h2><div id="hopNd"></div><div id="hopNut" class="mt-hop-nut"></div></div></div>
 <script src="thu-vien/hien-thi.js?v=20261225z"></script>
 <script src="nen_anh.js?v=18"></script>
-<script src="mod/thi/thi-nhanh.js?v=20261230c"></script>
+<script src="mod/thi/thi-nhanh.js?v=20261230e"></script>
 </body>
 </html>

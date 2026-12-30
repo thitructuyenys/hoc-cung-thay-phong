@@ -196,20 +196,29 @@ async function vao(env, req) {
     const ten = chuanTen(b.ho_ten), lop = chuanLop(b.lop);
     if (!tenHopLe(ten)) return loi(req, "Em ghi đủ họ và tên, chỉ gồm chữ cái, ví dụ Nguyễn Văn An. Không dùng tên đăng nhập, số hay ký hiệu.", 400, { sai_ten: true });
     if (!lop) return loi(req, "Em chọn lớp của mình nhé.", 400, { sai_lop: true });
-    const r = await env.DB.prepare("select hs_id, ho_ten, lop from hs2 where de_id = ? and upper(replace(lop, ' ', '')) = ?").bind(p.de_id, lop).all();
+    /* đợt AO 30/12 (thầy Phong 11:28–11:30 "cho hs nhập thêm cccd", "mã định danh là cccd đó", "Bắt buộc nhập"): bắt buộc mã định danh.
+       Máy chủ chỉ so mã băm (đề + mã) với danh sách đã đưa lên, không lưu mã em gõ. Khớp đúng 1 em cùng lớp thì vào;
+       chưa có mã trong danh sách, trùng tên hay không khớp thì vào hàng chờ như trước; nhập sai tính vào chặn đoán mã. */
+    const maSo = chuanMa(b.ma);
+    if (maSo.length < 9) return loi(req, "Em nhập mã định danh (số căn cước 12 chữ số) của em nhé.", 400, { can_ma: true });
+    const r = await env.DB.prepare("select hs_id, ho_ten, lop, ma_bam from hs2 where de_id = ? and upper(replace(lop, ' ', '')) = ?").bind(p.de_id, lop).all();
     const ds = (r.results || []);
     if (!ds.length) return loi(req, "Lớp " + lop + " không có trong danh sách của đề này. Em chọn lại lớp hoặc báo thầy cô.", 400, { sai_lop: true });
+    const hBam = await bam(p.de_id + ":" + maSo), theoMa = ds.filter((x) => x.ma_bam && x.ma_bam === hBam);
     const k = khoaTen(ten), dung = ds.filter((x) => khoaTen(x.ho_ten) === k);
-    if (dung.length === 1) hs = await env.DB.prepare("select * from hs2 where de_id = ? and hs_id = ?").bind(p.de_id, dung[0].hs_id).first();
+    if (theoMa.length === 1) hs = await env.DB.prepare("select * from hs2 where de_id = ? and hs_id = ?").bind(p.de_id, theoMa[0].hs_id).first();
     else {
       if (!dung.length && boDau(ten) === ten && ds.some((x) => boDau(khoaTen(x.ho_ten)) === boDau(k)))
         return loi(req, "Em gõ họ tên tiếng Việt có dấu, đúng như trong danh sách lớp nhé.", 409, { go_co_dau: true });
+      const coMa = dung.length === 1 && dung[0].ma_bam && dung[0].ma_bam !== "-";
+      if (coMa) { await ghiSai(env, req, may); if (await biChan(env, req, may)) return loi(req, "Máy này nhập sai quá nhiều lần. Em chờ 15 phút rồi thử lại, hoặc báo thầy cô.", 429); }
+      const lyDo = coMa ? "sai_ma" : dung.length === 1 ? "chua_co_ma" : dung.length ? "trung_ten" : "khong_co";
       const hid = "k:" + (await bam(p.de_id + ":" + lop + ":" + k)).slice(0, 24);
       let c = await env.DB.prepare("select * from hs_cho where de_id = ? and hs_id = ?").bind(p.de_id, hid).first();
-      if (!c) { await env.DB.prepare("insert or ignore into hs_cho (de_id, hs_id, ho_ten, lop, ly_do, trang_thai, luc) values (?, ?, ?, ?, ?, 0, ?)").bind(p.de_id, hid, ten, lop, dung.length ? "trung_ten" : "khong_co", gio()).run();
+      if (!c) { await env.DB.prepare("insert or ignore into hs_cho (de_id, hs_id, ho_ten, lop, ly_do, trang_thai, luc) values (?, ?, ?, ?, ?, 0, ?)").bind(p.de_id, hid, ten, lop, lyDo, gio()).run();
         c = { trang_thai: 0 }; }
       if (c.trang_thai === 2) return loi(req, "Thầy cô chưa cho tên này vào phòng thi. Em báo thầy cô nhé.", 403, { tu_choi: true });
-      if (c.trang_thai !== 1) return tra(req, { cho_duyet: true, ho_ten: ten, lop, tieu_de: p.tieu_de, ly_do: dung.length ? "trung_ten" : "khong_co" }, 202);
+      if (c.trang_thai !== 1) return tra(req, { cho_duyet: true, ho_ten: ten, lop, tieu_de: p.tieu_de, ly_do: lyDo }, 202);
       hs = await env.DB.prepare("select * from hs2 where de_id = ? and hs_id = ?").bind(p.de_id, c.lien_ket || hid).first();
       if (!hs) return tra(req, { cho_duyet: true, ho_ten: ten, lop, tieu_de: p.tieu_de }, 202);
     }
@@ -522,6 +531,21 @@ async function giaHan(env, req) {
     .bind(bay, phut * 60000, bay, de, h)).concat(ds.map((h) => env.DB.prepare("update bai_them set ma_rieng = null where de_id = ? and hs_id = ?").bind(de, h))));
   return tra(req, { ok: true, so: ds.length, phut });
 }
+/* đợt AP 30/12 (thầy Phong "Một em làm 2 3 lần thì cho phép giáo viên hoặc quản trị xóa bài làm của hs"): xóa bài làm thừa ở máy chủ thi.
+   Trang quản trị xóa bản đã về Sổ điểm trước (hàm xoa_bai_thi theo mã tra cứu), rồi gọi đường này. Em có trong danh sách lớp vẫn vào làm lại được;
+   em vào bằng họ tên (chưa có tài khoản) thì bỏ luôn khỏi danh sách, vào lại sẽ qua hàng chờ. */
+async function xoaBai(env, req) {
+  const b = await req.json().catch(() => ({})); const de = +b.de, ds = Array.isArray(b.hs) ? b.hs.slice(0, 200).map(String) : [];
+  if (!de || !ds.length) return loi(req, "Thiếu đề hoặc học sinh.");
+  const ma = {}; for (const h of ds) { const r = await env.DB.prepare("select ma_tc from bai_them where de_id = ? and hs_id = ?").bind(de, h).first(); if (r && r.ma_tc) ma[h] = r.ma_tc; }
+  const q = []; for (const h of ds) {
+    q.push(env.DB.prepare("delete from bai2 where de_id = ? and hs_id = ?").bind(de, h), env.DB.prepare("delete from bai_them where de_id = ? and hs_id = ?").bind(de, h),
+      env.DB.prepare("delete from hoi where de_id = ? and hs_id = ?").bind(de, h));
+    if (/^k:/.test(h)) q.push(env.DB.prepare("delete from hs2 where de_id = ? and hs_id = ?").bind(de, h), env.DB.prepare("delete from hs_cho where de_id = ? and hs_id = ?").bind(de, h));
+  }
+  await env.DB.batch(q);
+  return tra(req, { ok: true, so: ds.length, ma });
+}
 async function gvHoi(env, req) {
   const de = +new URL(req.url).searchParams.get("de"); if (!de) return loi(req, "Thiếu đề.");
   const r = await env.DB.prepare("select q.id, q.hs_id, h.ho_ten, h.lop, q.noi_dung, q.tra_loi, q.luc, q.tra_luc from hoi q left join hs2 h on h.de_id = q.de_id and h.hs_id = q.hs_id where q.de_id = ? order by q.id desc limit 100").bind(de).all();
@@ -658,6 +682,7 @@ export default {
         if (req.method === "POST" && p === "/gv/lam-moi") return await lamMoi(env, req, gv);
         if (req.method === "POST" && p === "/gv/mo-lai") return await moLai(env, req);
         if (req.method === "POST" && p === "/gv/gia-han") return await giaHan(env, req);
+        if (req.method === "POST" && p === "/gv/xoa-bai") return await xoaBai(env, req);
         if (req.method === "GET" && p === "/gv/hoi") return await gvHoi(env, req);
         if (req.method === "GET" && p === "/gv/cho-dong-bo") return await choDongBo(env, req);
         if (req.method === "GET" && p === "/gv/nhat-ky") return await nhatKy(env, req);
