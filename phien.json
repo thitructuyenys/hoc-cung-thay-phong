@@ -1,5 +1,5 @@
 {
-  "ban": "20261230g",
+  "ban": "20261230h",
   "ghi_chu": "Số phiên bản từng tệp module. Sửa một module: tải tệp đó + tệp này (đổi số). 'tat': tắt khẩn cấp module lỗi. 'quan_tri': các phần của trang quản trị, nạp theo thứ tự.",
   "module": {
     "dich-vu": {
@@ -187,7 +187,7 @@
       "id": "bang-qt",
       "ten": "Bảng dữ liệu: bấm tiêu đề sắp xếp, kéo co giãn cột",
       "tep": "core/qt-bang.js",
-      "v": "20261230b"
+      "v": "20261230h"
     },
     {
       "id": "cu-chi-qt",
