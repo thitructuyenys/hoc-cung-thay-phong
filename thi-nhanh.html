@@ -6,16 +6,24 @@
 <meta name="theme-color" content="#0f5a3c">
 <title>Phòng thi · Học cùng thầy Phong</title>
 <link rel="icon" type="image/svg+xml" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"%3E%3Crect x="2.25" y="2.25" width="59.5" height="59.5" rx="15" fill="%23f0f8f2" stroke="%23e9801a" stroke-width="2.5"/%3E%3Cpath d="M10 26Q21 22 31 27.5V52Q21 46.5 10 50Z" fill="%230f5a3c"/%3E%3Cpath d="M54 26Q43 22 33 27.5V52Q43 46.5 54 50Z" fill="%231a7a52"/%3E%3C/svg%3E'>
-<script>try{var t=localStorage.getItem('hctp-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script>try{var t=localStorage.getItem('hctp-theme'),m=JSON.parse(localStorage.getItem('mt-mau')||'{}'),d=document.documentElement;if(m.sang)t=m.sang==='may'?'':m.sang;if(t)d.setAttribute('data-theme',t);if(m.mau)d.setAttribute('data-mau',m.mau)}catch(e){}</script>
 <script src="core/chong-chep.js?v=20261223n" data-che-do="hs"></script>
 <link rel="stylesheet" href="mod/thi/thi-nhanh.css?v=20261230e">
-<link rel="stylesheet" href="mod/thi/thi-nhanh-lam.css?v=20261230f">
+<link rel="stylesheet" href="mod/thi/thi-nhanh-lam.css?v=20261230g">
 </head>
 <body>
 <!-- Đợt AG 28/12/2026 làm phòng dự phòng; đợt AH 29/12/2026 thành phòng thi chính (thầy Phong: "Chuyển thành chính thức lun đi"). Chạy trên máy chủ thi riêng, không cần Supabase. -->
 <header class="mt-dau">
   <a class="mt-logo" href="./" aria-label="Về trang chủ Học cùng thầy Phong"><span aria-hidden="true">📘</span> Học cùng thầy Phong</a>
   <span class="mt-nhan">Phòng thi</span>
+  <button id="bMau" class="mt-mau-nut" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="oMau" title="Đổi màu trang">🎨<span class="mt-mau-chu"> Màu trang</span></button>
+  <div id="oMau" class="mt-mau-bang" role="dialog" aria-label="Đổi màu trang" hidden>
+    <b>Nền trang</b>
+    <div class="mt-mau-hang" data-nhom="sang"><button type="button" data-v="light">☀️ Sáng</button><button type="button" data-v="dark">🌙 Tối</button><button type="button" data-v="may">💻 Theo máy</button></div>
+    <b>Màu chính</b>
+    <div class="mt-mau-hang mt-mau-cham" data-nhom="mau"><button type="button" data-v="" style="--c:#0f5a3c" aria-label="Xanh lá"></button><button type="button" data-v="duong" style="--c:#1d4ed8" aria-label="Xanh dương"></button><button type="button" data-v="tim" style="--c:#6d28d9" aria-label="Tím"></button><button type="button" data-v="hong" style="--c:#be185d" aria-label="Hồng"></button><button type="button" data-v="nau" style="--c:#9a3412" aria-label="Nâu cam"></button><button type="button" data-v="xam" style="--c:#334155" aria-label="Xám"></button></div>
+    <p class="mt-phu">Lưu trên máy em, đổi lúc nào cũng được, kể cả khi đang làm bài.</p>
+  </div>
 </header>
 <main id="mtMain">
   <section id="vVao" class="mt-the mt-vao" aria-labelledby="hVao">
@@ -109,6 +117,6 @@
 <div id="mtHop" class="mt-hop" hidden role="dialog" aria-modal="true" aria-labelledby="hopTen"><div class="mt-hop-than"><h2 id="hopTen"></h2><div id="hopNd"></div><div id="hopNut" class="mt-hop-nut"></div></div></div>
 <script src="thu-vien/hien-thi.js?v=20261225z"></script>
 <script src="nen_anh.js?v=18"></script>
-<script src="mod/thi/thi-nhanh.js?v=20261230f"></script>
+<script src="mod/thi/thi-nhanh.js?v=20261230g"></script>
 </body>
 </html>

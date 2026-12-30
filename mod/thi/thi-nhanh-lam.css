@@ -172,7 +172,7 @@ body:has(#vLam.lam3:not([hidden])) main{max-width:1640px}
 .mt-dau{position:sticky;top:0;z-index:30;margin:12px 16px 0;border-radius:18px;background:var(--the);color:var(--chu);border:1px solid var(--vien);box-shadow:0 8px 28px rgba(15,90,60,.10);padding:10px 16px}
 .mt-dau .mt-logo{color:var(--chinh);font-weight:800;font-size:1.05rem}
 .mt-dau .mt-nhan{background:var(--chon);color:var(--chinh);font-weight:600;border:1px solid var(--vien)}
-body:has(#vLam:not([hidden])) .mt-dau{position:static}
+body:has(#vLam:not([hidden])) .mt-dau{position:relative}
 #vVao h1,#tabThi>h1{font-size:1.5rem}
 #tabThi>h1::before,#tabLt>h1::before,#tabTc>h1::before{content:"Không cần đăng nhập";display:block;color:var(--cam);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:.76rem;margin-bottom:2px}
 #tabTc>h1::before{content:"Xem điểm"}
@@ -195,3 +195,35 @@ body:has(#vLam:not([hidden])) .mt-dau{position:static}
   #vVao .mt-de-o{min-height:84px;justify-content:center}
 }
 @media (max-width:600px){.mt-dau{margin:8px 8px 0;border-radius:14px;padding:8px 12px}}
+
+/* Đổi màu trang (đợt AR 30/12, thầy Phong: "Trong trang thi của hs cho phép đổi màu trang"): nền Sáng/Tối/Theo máy + 6 màu chính, lưu trên máy em */
+:root[data-mau=duong]{--chinh:#1d4ed8;--chinh2:#2563eb;--chon:#e3ecff}
+:root[data-mau=tim]{--chinh:#6d28d9;--chinh2:#7c3aed;--chon:#efe7ff}
+:root[data-mau=hong]{--chinh:#be185d;--chinh2:#db2777;--chon:#fde7f1}
+:root[data-mau=nau]{--chinh:#9a3412;--chinh2:#c2410c;--chon:#fdeee3}
+:root[data-mau=xam]{--chinh:#334155;--chinh2:#475569;--chon:#e8edf3}
+:root[data-theme=dark]{--chinh:#4cc38a;--chinh2:#4cc38a}
+:root[data-theme=dark][data-mau=duong]{--chinh:#7aa7ff;--chinh2:#7aa7ff;--chon:#1c2a45}
+:root[data-theme=dark][data-mau=tim]{--chinh:#b794ff;--chinh2:#b794ff;--chon:#2a2142}
+:root[data-theme=dark][data-mau=hong]{--chinh:#f48fbf;--chinh2:#f48fbf;--chon:#3d1f2e}
+:root[data-theme=dark][data-mau=nau]{--chinh:#ffa36b;--chinh2:#ffa36b;--chon:#3a2518}
+:root[data-theme=dark][data-mau=xam]{--chinh:#b4c2d4;--chinh2:#b4c2d4;--chon:#242c38}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--chinh:#4cc38a;--chinh2:#4cc38a}
+  :root:not([data-theme=light])[data-mau=duong]{--chinh:#7aa7ff;--chinh2:#7aa7ff;--chon:#1c2a45}
+  :root:not([data-theme=light])[data-mau=tim]{--chinh:#b794ff;--chinh2:#b794ff;--chon:#2a2142}
+  :root:not([data-theme=light])[data-mau=hong]{--chinh:#f48fbf;--chinh2:#f48fbf;--chon:#3d1f2e}
+  :root:not([data-theme=light])[data-mau=nau]{--chinh:#ffa36b;--chinh2:#ffa36b;--chon:#3a2518}
+  :root:not([data-theme=light])[data-mau=xam]{--chinh:#b4c2d4;--chinh2:#b4c2d4;--chon:#242c38}}
+:root[data-theme=dark] .mt-nut.chinh,:root[data-theme=dark] .lam-nav button.xong,:root[data-theme=dark] .mt-pa-o.chon>b,:root[data-theme=dark] #vLam .mt-cau-dau>b.lam-so{color:#0d1511!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mt-nut.chinh,:root:not([data-theme=light]) .lam-nav button.xong,:root:not([data-theme=light]) #vLam .mt-pa-o.chon>b,:root:not([data-theme=light]) #vLam .mt-cau-dau>b.lam-so{color:#0d1511!important}}
+.mt-mau-nut{margin-left:4px;min-height:36px;border:1px solid var(--vien);background:var(--the);color:var(--chu);border-radius:999px;padding:4px 12px;font:inherit;font-weight:600;font-size:.88rem;cursor:pointer}
+.mt-mau-nut[aria-expanded=true]{border-color:var(--chinh);color:var(--chinh)}
+.mt-mau-bang{position:absolute;right:12px;top:calc(100% + 8px);z-index:80;width:min(300px,calc(100vw - 24px));background:var(--the);color:var(--chu);border:1px solid var(--vien);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:14px;display:grid;gap:8px}
+.mt-mau-bang>b{font-size:.82rem;color:var(--phu)}
+.mt-mau-hang{display:flex;gap:6px;flex-wrap:wrap}
+.mt-mau-hang button{flex:1 1 auto;min-height:40px;border:1.5px solid var(--vien);background:var(--the);color:var(--chu);border-radius:10px;font:inherit;font-size:.9rem;cursor:pointer}
+.mt-mau-hang button[aria-pressed=true]{border-color:var(--chinh);background:var(--chon);font-weight:700}
+.mt-mau-cham button{flex:0 0 40px;width:40px;height:40px;border-radius:50%;background:var(--c);border:3px solid var(--the);box-shadow:0 0 0 1.5px var(--vien)}
+.mt-mau-cham button[aria-pressed=true]{box-shadow:0 0 0 3px var(--chu)}
+.mt-mau-bang .mt-phu{margin:0;font-size:.8rem}
+@media (max-width:600px){.mt-mau-chu{display:none}.mt-mau-nut{padding:4px 10px;flex:none}.mt-dau{flex-wrap:nowrap}.mt-dau .mt-logo{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mt-dau .mt-nhan{flex:none}}
