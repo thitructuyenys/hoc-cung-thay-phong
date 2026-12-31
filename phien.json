@@ -1,5 +1,5 @@
 {
-  "ban": "20261231c",
+  "ban": "20261231d",
   "ghi_chu": "Số phiên bản từng tệp module. Sửa một module: tải tệp đó + tệp này (đổi số). 'tat': tắt khẩn cấp module lỗi. 'quan_tri': các phần của trang quản trị, nạp theo thứ tự.",
   "module": {
     "dich-vu": {
@@ -85,7 +85,7 @@
       "id": "thi-quan-ly",
       "ten": "Ngân hàng câu hỏi, giám sát, chấm, thống kê, học sinh, dung lượng",
       "tep": "mod/thi/qt-quan-ly.js",
-      "v": "20261231b"
+      "v": "20261231d"
     },
     {
       "id": "thi-thu-muc",
@@ -109,7 +109,7 @@
       "id": "phan-quyen",
       "ten": "Phân quyền: quyền theo vai trò, quyền riêng, số phút tự đăng xuất",
       "tep": "mod/he-thong/qt-phan-quyen.js",
-      "v": "20261231b"
+      "v": "20261231d"
     },
     {
       "id": "mon-hoc",
@@ -139,7 +139,7 @@
       "id": "lop-hoc",
       "ten": "Lớp học và tài khoản học sinh",
       "tep": "mod/lop-hoc/qt.js",
-      "v": "20261226ae"
+      "v": "20261231d"
     },
     {
       "id": "hs-tro-giup",

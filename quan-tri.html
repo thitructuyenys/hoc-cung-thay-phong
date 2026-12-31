@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="mod/so-diem/qt.css?v=20261222h">
 <link rel="stylesheet" href="mod/chat/qt.css?v=20261221c">
 <link rel="stylesheet" href="core/qt-form.css?v=20261228a">
-<link rel="stylesheet" href="mod/lop-hoc/qt.css?v=20261222g">
+<link rel="stylesheet" href="mod/lop-hoc/qt.css?v=20261231d">
 <link rel="stylesheet" href="mod/he-thong/qt-dung-luong.css?v=20261221c">
 <link rel="stylesheet" href="mod/thong-bao/qt.css?v=20261221c">
 <link rel="stylesheet" href="mod/trang-chu/qt-bo-hinh.css?v=20261222h">
@@ -403,7 +403,7 @@ else if(g){g.hidden=false;}}catch(e){}})();</script>
         <button class="btn alt sm" type="button" id="hsXuat">Xuất Excel</button>
         <button class="btn danger sm" type="button" id="hsXoaLop" hidden>Xóa danh sách lớp này</button>
       </div>
-      <p class="hint" style="margin:0 0 12px"><b>Danh sách lớp</b> là danh sách họ tên theo sổ của trường (dùng cho Sổ điểm và đối chiếu bài làm). Tải lên file Excel/CSV gồm các cột <b>STT, Họ và tên, Lớp, Email, Ngày sinh</b> (mỗi lớp một file hoặc nhiều lớp chung một file; thiếu cột Lớp thì trang hỏi tên lớp). Lớp nào chưa có trong mục Lớp học thì trang tự tạo tên lớp. Học sinh tự đăng ký bằng đúng email trong danh sách sẽ được lấy họ tên, lớp theo danh sách của thầy.</p>
+      <p class="hint" style="margin:0 0 12px"><b>Danh sách lớp</b> là danh sách họ tên theo sổ của trường (dùng cho Sổ điểm và đối chiếu bài làm). Tải lên file Excel/CSV có các cột <b>STT, Mã số HS, Họ và tên (hoặc Họ và lót + Tên), Ngày sinh, Lớp, Email</b>; file của trường mỗi lớp một trang cũng được (trang hỏi ghép trang “12H” vào lớp nào trên web). Máy chủ kiểm trước rồi mới ghi, có lỗi thì không ghi gì và báo ở khung Cảnh báo dữ liệu. Không lấy cột số điện thoại.</p>
       <div class="tblwrap"><table>
         <thead id="hsHead"></thead>
         <tbody id="hsBody"></tbody>
