@@ -1,5 +1,5 @@
 {
-  "ban": "20261231b",
+  "ban": "20261231c",
   "ghi_chu": "Số phiên bản từng tệp module. Sửa một module: tải tệp đó + tệp này (đổi số). 'tat': tắt khẩn cấp module lỗi. 'quan_tri': các phần của trang quản trị, nạp theo thứ tự.",
   "module": {
     "dich-vu": {
@@ -121,7 +121,7 @@
       "id": "trang-chu-qt",
       "ten": "Soạn trang chủ, giao diện của trang",
       "tep": "mod/trang-chu/qt.js",
-      "v": "20261227c"
+      "v": "20261231c"
     },
     {
       "id": "qt-giao-dien",
