@@ -23,7 +23,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"></noscript>
 <script>try{var t=localStorage.getItem('hctp-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <!-- đợt C: giao diện quản trị tách theo phần; giữ đúng thứ tự cũ -->
-<link rel="stylesheet" href="core/qt.css?v=20261230k">
+<link rel="stylesheet" href="core/qt.css?v=20261231a">
 <link rel="stylesheet" href="mod/so-diem/qt.css?v=20261222h">
 <link rel="stylesheet" href="mod/chat/qt.css?v=20261221c">
 <link rel="stylesheet" href="core/qt-form.css?v=20261228a">
@@ -39,7 +39,7 @@
 <script src="core/giao-dien-10.js?v=20261230a" defer></script>
 <link rel="stylesheet" href="core/qt-dot-v.css?v=20261226ab">
 <link rel="stylesheet" href="core/qt-dot-x.css?v=20261228d">
-<script src="core/qt-thanh-ben.js?v=20261226ae" defer></script>
+<script src="core/qt-thanh-ben.js?v=20261231a" defer></script>
 <script src="core/thong-bao-day.js?v=20261227b" defer></script>
 </head>
 <body>
@@ -308,6 +308,7 @@ else if(g){g.hidden=false;}}catch(e){}})();</script>
         <div class="row">
           <select class="inp" id="lDe" style="width:auto;max-width:320px" aria-label="Chọn đề"></select>
           <select class="inp" id="lLop" style="width:auto" aria-label="Lọc lớp"><option value="">Mọi lớp</option></select>
+          <input class="inp tim-hs" id="lTim" type="search" placeholder="🔎 Tìm tên học sinh" aria-label="Tìm tên học sinh (gõ có dấu hay không dấu đều được)" autocomplete="off" enterkeyhint="search">
           <span class="pill m" id="lConn">Đang kết nối...</span>
           <button class="btn alt" id="lDP" type="button" hidden title="Bài học sinh nộp qua đường dự phòng khi máy chủ chính bận. Bấm để đưa ngay vào Sổ điểm.">⏳ Bài dự phòng</button>
         </div>
@@ -329,6 +330,7 @@ else if(g){g.hidden=false;}}catch(e){}})();</script>
           <select class="inp" id="gMon" style="width:auto" aria-label="Lọc theo môn"><option value="">Mọi môn</option></select>
           <select class="inp" id="gDe" style="width:auto;max-width:320px" aria-label="Chọn đề"></select>
           <select class="inp" id="gLop" style="width:auto" aria-label="Lọc lớp"><option value="">Mọi lớp</option></select>
+          <input class="inp tim-hs" id="gTim" type="search" placeholder="🔎 Tìm tên học sinh" aria-label="Tìm tên học sinh (gõ có dấu hay không dấu đều được)" autocomplete="off" enterkeyhint="search">
         </div>
       </div>
       <div class="row" style="margin-bottom:12px">

@@ -1,5 +1,5 @@
 {
-  "ban": "20261230k",
+  "ban": "20261231a",
   "ghi_chu": "Số phiên bản từng tệp module. Sửa một module: tải tệp đó + tệp này (đổi số). 'tat': tắt khẩn cấp module lỗi. 'quan_tri': các phần của trang quản trị, nạp theo thứ tự.",
   "module": {
     "dich-vu": {
@@ -85,7 +85,7 @@
       "id": "thi-quan-ly",
       "ten": "Ngân hàng câu hỏi, giám sát, chấm, thống kê, học sinh, dung lượng",
       "tep": "mod/thi/qt-quan-ly.js",
-      "v": "20261230k"
+      "v": "20261231a"
     },
     {
       "id": "thi-thu-muc",
@@ -109,7 +109,7 @@
       "id": "phan-quyen",
       "ten": "Phân quyền: quyền theo vai trò, quyền riêng, số phút tự đăng xuất",
       "tep": "mod/he-thong/qt-phan-quyen.js",
-      "v": "20261230k"
+      "v": "20261231a"
     },
     {
       "id": "mon-hoc",
@@ -133,7 +133,7 @@
       "id": "so-diem",
       "ten": "Sổ điểm",
       "tep": "mod/so-diem/qt.js",
-      "v": "20261228c"
+      "v": "20261231a"
     },
     {
       "id": "lop-hoc",
@@ -211,7 +211,7 @@
       "id": "thi-bai-ngoai",
       "ten": "Bài của em chưa có tài khoản, tải kết quả ca thi (Bảng điểm)",
       "tep": "mod/thi/qt-bai-ngoai.js",
-      "v": "20261230i"
+      "v": "20261231a"
     },
     {
       "id": "lich-su-luyen",

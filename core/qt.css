@@ -672,3 +672,8 @@ button.pill.can-cham-lai:hover { filter: brightness(.95); text-decoration: under
 .tlans.tlans-rt table{border-collapse:collapse;margin:6px 0}.tlans.tlans-rt td,.tlans.tlans-rt th{border:1px solid var(--line);padding:4px 8px}
 .tlans.tlans-rt pre{white-space:pre-wrap;background:var(--soft,#f3f6f4);padding:8px;border-radius:8px}
 .tlans.tlans-rt p{margin:0 0 6px}
+
+/* đợt AW 31/12: ô tìm tên học sinh ở Giám sát, Bảng điểm; cột trạng thái Bảng điểm */
+.tim-hs{width:210px;max-width:100%}.g-tt .pill{white-space:nowrap}.g-tt>div{margin-top:4px}
+@media (max-width:640px){.head .row .tim-hs{flex:1 1 100%;width:100%;order:9}}
+.bd-tren{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 12px}.bd-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--soft,rgba(0,0,0,.04));border:1.5px solid var(--line)}.bd-tab{border:0;background:transparent;font:inherit;font-weight:700;padding:8px 14px;border-radius:10px;cursor:pointer;color:var(--muted)}.bd-tab.on{background:var(--brand);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}.bd-tab:not(.on):hover{background:var(--surface);color:var(--ink)}.bd-cot{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}.bd-cot .inp{width:auto}#vSD>.bd-tabs{margin:0 0 12px}@media (max-width:640px){.bd-tabs{display:flex;width:100%}.bd-tab{flex:1 1 0;padding:9px 6px;font-size:.86rem}.bd-cot{width:100%}.bd-cot .inp{flex:1 1 auto}}
