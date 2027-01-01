@@ -725,7 +725,8 @@ async function soDo(env) {
     env.DB.prepare("select count(*) n from hs_cho where trang_thai = 0"),
     env.DB.prepare("select count(*) n from hoi where tra_loi is null and luc > ?").bind(bay - 86400000)]);
   const n = (i) => +((r[i].results || [])[0] || {}).n || 0, d1_ms = Date.now() - t0, tt = await layCH(env, "dong_bo_tt");
-  return { ok: true, gio: bay, d1_ms, dang_lam: n(0), vao_5p: n(1), nop_5p: n(2), luu_1p: n(3), cho_dong_bo: n(4), phong_mo: n(5), sai_15p: n(6), hang_cho: n(7), hoi_cho: n(8),
+  const vung = (r[0] && r[0].meta && (r[0].meta.served_by_region || r[0].meta.served_by_colo)) || null; // đợt BA: kho bài đặt ở vùng nào
+  return { ok: true, gio: bay, d1_ms, vung, dang_lam: n(0), vao_5p: n(1), nop_5p: n(2), luu_1p: n(3), cho_dong_bo: n(4), phong_mo: n(5), sai_15p: n(6), hang_cho: n(7), hoi_cho: n(8),
     dong_bo: tt ? { ...jsonOr(tt.v, {}), kiem_luc: tt.luc } : null };
 }
 async function theoDoi(env, req, gv) { if (!gv.qt) return loi(req, "Chỉ quản trị.", 403); return tra(req, await soDo(env)); }

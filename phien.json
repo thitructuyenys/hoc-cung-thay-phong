@@ -1,5 +1,5 @@
 {
-  "ban": "20261231d",
+  "ban": "20270101a",
   "ghi_chu": "Số phiên bản từng tệp module. Sửa một module: tải tệp đó + tệp này (đổi số). 'tat': tắt khẩn cấp module lỗi. 'quan_tri': các phần của trang quản trị, nạp theo thứ tự.",
   "module": {
     "dich-vu": {
@@ -38,7 +38,7 @@
     "phien-dung": {
       "ten": "Tự đăng xuất khi để yên, báo có bản cập nhật",
       "tep": {
-        "core/phien-dung.js": "20261228c"
+        "core/phien-dung.js": "20270101a"
       }
     },
     "app-dt": {
@@ -67,13 +67,13 @@
       "id": "qt-khung",
       "ten": "Khung quản trị: đăng nhập, danh sách đề, điều hướng tab, hộp thoại",
       "tep": "core/qt-khung.js",
-      "v": "20261229c"
+      "v": "20270101a"
     },
     {
       "id": "thi-soan-de",
       "ten": "Soạn đề: trình soạn, nhập Word/Excel, mã phòng",
       "tep": "mod/thi/qt-soan-de.js",
-      "v": "20261230f"
+      "v": "20270101a"
     },
     {
       "id": "chat-qt",
@@ -85,7 +85,7 @@
       "id": "thi-quan-ly",
       "ten": "Ngân hàng câu hỏi, giám sát, chấm, thống kê, học sinh, dung lượng",
       "tep": "mod/thi/qt-quan-ly.js",
-      "v": "20261231d"
+      "v": "20270101a"
     },
     {
       "id": "thi-thu-muc",
@@ -97,7 +97,7 @@
       "id": "ngan-hang",
       "ten": "Ngân hàng câu hỏi theo khối, chủ đề, bài",
       "tep": "mod/ngan-hang/qt.js",
-      "v": "20261231b"
+      "v": "20270101a"
     },
     {
       "id": "nguoi-dung",
@@ -109,7 +109,7 @@
       "id": "phan-quyen",
       "ten": "Phân quyền: quyền theo vai trò, quyền riêng, số phút tự đăng xuất",
       "tep": "mod/he-thong/qt-phan-quyen.js",
-      "v": "20261231d"
+      "v": "20270101a"
     },
     {
       "id": "mon-hoc",
@@ -181,7 +181,7 @@
       "id": "phien-dung",
       "ten": "Tự đăng xuất khi để yên, báo có bản cập nhật",
       "tep": "core/phien-dung.js",
-      "v": "20261228c"
+      "v": "20270101a"
     },
     {
       "id": "bang-qt",
@@ -205,7 +205,7 @@
       "id": "theo-doi",
       "ten": "Theo dõi máy chủ ở Tổng quan (đồng hồ, nút làm mới)",
       "tep": "mod/he-thong/qt-theo-doi.js",
-      "v": "20261230c"
+      "v": "20270101a"
     },
     {
       "id": "thi-bai-ngoai",
