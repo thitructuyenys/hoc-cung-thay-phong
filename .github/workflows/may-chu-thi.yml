@@ -14,7 +14,7 @@ concurrency:
 jobs:
   dua-len:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -72,15 +72,49 @@ jobs:
             ID=$(wrangler d1 list --json | jq -r '.[] | select(.name=="hctp-thi-apac") | .uuid' | head -1)
             test -n "$ID" || { echo "::error::Không tạo được kho D1 mới. Khóa cần quyền D1: Edit."; exit 1; }
             if [ -n "$ID_CU" ]; then
-              echo "Chép bài từ kho cũ sang kho mới"
-              sed -i "s/DIEN_KHI_CHAY/$ID_CU/" wrangler.toml
-              printf '\n[[d1_databases]]\nbinding = "DB_MOI"\ndatabase_name = "%s"\ndatabase_id = "%s"\n' "$TEN" "$ID" >> wrangler.toml
+              echo "Chép bài từ kho cũ sang kho mới (từng dòng, qua API, không giới hạn độ dài câu lệnh)"
               huy() { echo "::error::$1 Đã xóa kho mới; máy chủ thi vẫn dùng kho cũ."; wrangler d1 delete "$TEN" -y || true; exit 1; }
-              wrangler d1 export hctp-thi --remote --output=kho-cu.sql || huy "Chưa chép được bài từ kho cũ."
-              wrangler d1 execute "$TEN" --remote --file=kho-cu.sql -y || huy "Chưa đưa được bài vào kho mới."
-              A=$(dem hctp-thi); B=$(dem "$TEN"); echo "Kho cũ: $A"; echo "Kho mới: $B"
-              { [ "$A" != "?" ] && [ "$A" = "$B" ]; } || huy "Số bài ở kho mới khác kho cũ."
-              rm -f kho-cu.sql
+              sed -i "s/DIEN_KHI_CHAY/$ID/; s/database_name = \"hctp-thi\"/database_name = \"$TEN\"/" wrangler.toml
+              wrangler d1 execute "$TEN" --remote --file=schema.sql -y || huy "Chưa tạo được bảng ở kho mới."
+              git checkout -- wrangler.toml
+              cat > /tmp/chep-d1.mjs <<'JS'
+          const [API, CU, MOI] = process.argv.slice(2), H = { Authorization: 'Bearer ' + process.env.CLOUDFLARE_API_TOKEN, 'Content-Type': 'application/json' };
+          async function q(id, sql, params = []) {
+            for (let lan = 1; ; lan++) {
+              const r = await fetch(`${API}/${id}/query`, { method: 'POST', headers: H, body: JSON.stringify({ sql, params }) }).catch(() => null);
+              const j = r ? await r.json().catch(() => ({})) : {};
+              if (j.success) return j.result[0].results || [];
+              if (lan >= 8) throw new Error(sql.slice(0, 60) + ' → ' + JSON.stringify(j.errors || (r && r.status)));
+              const cho = r && r.status === 429 ? 1000 * (+r.headers.get('retry-after') || 30) : 1000 * lan;
+              await new Promise(o => setTimeout(o, cho));
+            }
+          }
+          const bang = await q(CU, "select name, sql from sqlite_master where type='table' and name not like 'sqlite_%' and name not like '_cf_%' and name not in ('d1_migrations', 'sai')");
+          let lech = 0;
+          for (const { name, sql } of bang) {
+            await q(MOI, sql.replace(/^create\s+table\s+(if\s+not\s+exists\s+)?/i, 'CREATE TABLE IF NOT EXISTS '));
+            const cot = (await q(MOI, `PRAGMA table_info("${name}")`)).map(x => x.name);
+            let n = 0;
+            for (let tu = 0; ; tu += 200) {
+              const dong = await q(CU, `select * from "${name}" order by rowid limit 200 offset ${tu}`);
+              const k = dong.length ? Object.keys(dong[0]).filter(c => cot.includes(c)) : [];
+              for (let i = 0; i < dong.length;) {
+                // gộp nhiều dòng một lần gửi: tối đa 90 tham số và khoảng 500 KB dữ liệu
+                const nhom = []; let co = 0;
+                while (i < dong.length && (nhom.length + 1) * k.length <= 90 && (!nhom.length || co + JSON.stringify(dong[i]).length < 500000)) { co += JSON.stringify(dong[i]).length; nhom.push(dong[i++]); }
+                const mot = `(${k.map(() => '?').join(',')})`;
+                await q(MOI, `insert or replace into "${name}" (${k.map(c => `"${c}"`).join(',')}) values ${nhom.map(() => mot).join(',')}`, nhom.flatMap(d => k.map(c => d[c])));
+                n += nhom.length;
+              }
+              if (dong.length < 200) break;
+            }
+            const a = (await q(CU, `select count(*) c from "${name}"`))[0].c, b = (await q(MOI, `select count(*) c from "${name}"`))[0].c;
+            console.log(`${name}: kho cũ ${a} · kho mới ${b}`);
+            if (a !== b) lech++;
+          }
+          if (lech) { console.log('::error::Số dòng ' + lech + ' bảng ở kho mới khác kho cũ'); process.exit(1); }
+          JS
+              node /tmp/chep-d1.mjs "$API" "$ID_CU" "$ID" || huy "Chưa chép đủ bài sang kho mới."
             fi
           fi
           git checkout -- wrangler.toml
