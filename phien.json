@@ -1,5 +1,5 @@
 {
-  "ban": "20270101b",
+  "ban": "20270101c",
   "ghi_chu": "Số phiên bản từng tệp module. Sửa một module: tải tệp đó + tệp này (đổi số). 'tat': tắt khẩn cấp module lỗi. 'quan_tri': các phần của trang quản trị, nạp theo thứ tự.",
   "module": {
     "dich-vu": {
@@ -26,7 +26,7 @@
     "tro-giup": {
       "ten": "Câu hỏi thường gặp",
       "tep": {
-        "idx_faq18.js": "20270101b"
+        "idx_faq18.js": "20270101c"
       }
     },
     "dem-luot": {
@@ -73,7 +73,7 @@
       "id": "thi-soan-de",
       "ten": "Soạn đề: trình soạn, nhập Word/Excel, mã phòng",
       "tep": "mod/thi/qt-soan-de.js",
-      "v": "20270101a"
+      "v": "20270101c"
     },
     {
       "id": "chat-qt",

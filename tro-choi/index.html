@@ -1579,7 +1579,7 @@ Mặt Trăng tự phát ra ánh sáng.
 HCTP.boMauTheoMon = (mon) => (mon === "tin_hoc" ? HCTP.boMau() : mon === "toan" ? HCTP.boMauToan() : HCTP.boMauChung());
 
 </script>
-<script>
+<script>/* src/quyen-hs.js */
 /* đợt AA 25/12/2026: quyền trò chơi của học sinh (Quản trị → Phân quyền → cột Học sinh). Máy chủ chặn phần lấy câu hỏi khi tự mở trò; trang chặn vào phòng. */
 (function () {
   var H = window.HCTP; if (!H) return; var cho = null;
@@ -1594,6 +1594,7 @@ HCTP.boMauTheoMon = (mon) => (mon === "tin_hoc" ? HCTP.boMau() : mon === "toan" 
     d.innerHTML = '<div style="max-width:440px;background:#fff;color:#14261c;border-radius:18px;padding:22px 22px 18px;text-align:center;font:600 16px/1.5 system-ui,sans-serif">Thầy cô đang tắt trò chơi cho tài khoản của em. Em nhắn thầy cô nếu cần nhé.<br><a href="../" style="display:inline-block;margin-top:14px;padding:10px 18px;border-radius:12px;background:#0f5a3c;color:#fff;text-decoration:none">Về trang chủ</a></div>';
     document.body.appendChild(d); });
 })();
+
 </script>
 <script>/* src/ba-chieu.js */
 /* ===== Khung 3D dùng chung cho trò chơi (HCTP.ba) =====
@@ -13325,6 +13326,750 @@ try {
 })();
 
 } catch (e) { console.warn('Trò xay-pho.js lỗi:', e); }
+</script>
+<script>/* games/xuyen-viet.js */
+try {
+/* ===== Hành Trình Xuyên Việt =====
+   Bàn cờ vòng quanh các điểm đến Việt Nam (thầy cô chọn 32, 40 hoặc 48 ô), 2–6 đội, mỗi đội một nhân vật đội nón.
+   Mỗi lượt đội trả lời một câu rồi gieo 2 xúc xắc (đổ đôi được thêm lượt).
+   Đúng: +50 xu, được mua đất, xây lên Nhà phố → Chung cư → Khách sạn → Biểu tượng, được mua lại đất đội khác, dùng Bến xe, mở Lễ hội; trả nửa phí tham quan.
+   Sai: không mua, không xây, trả đủ phí. Gom đủ số bộ màu thầy cô chọn thì thắng ngay; hết lượt thì đội nhiều tài sản nhất thắng.
+   Tên, luật, hình đều tự soạn (không dùng tên hay hình của trò chơi khác). */
+(() => {
+  const ID = "xuyen-viet";
+  const H = window.HCTP;
+
+  /* ---- dữ liệu ---- */
+  const NHOM = [
+    { mau: "#8d5a3b", ds: ["Cà Mau", "Bạc Liêu", "Sóc Trăng"] },
+    { mau: "#22b8cf", ds: ["Phú Quốc", "Cần Thơ", "Châu Đốc"] },
+    { mau: "#f06595", ds: ["Mỹ Tho", "Bến Tre", "Vĩnh Long"] },
+    { mau: "#12b886", ds: ["Vũng Tàu", "Biên Hòa", "Tây Ninh"] },
+    { mau: "#fd7e14", ds: ["Phan Thiết", "Mũi Né", "Phan Rang"] },
+    { mau: "#845ef7", ds: ["Bảo Lộc", "Di Linh", "Đức Trọng"] },
+    { mau: "#e03131", ds: ["Buôn Ma Thuột", "Pleiku", "Kon Tum"] },
+    { mau: "#f59f00", ds: ["Nha Trang", "Tuy Hòa", "Quy Nhơn"] },
+    { mau: "#2f9e44", ds: ["Đà Nẵng", "Hội An", "Huế"] },
+    { mau: "#1c7ed6", ds: ["Đồng Hới", "Vinh", "Thanh Hóa"] },
+    { mau: "#d6336c", ds: ["Hạ Long", "Sa Pa", "Ninh Bình"] },
+    { mau: "#0b5394", ds: ["Hà Nội", "TP. Hồ Chí Minh", "Đà Lạt"] },
+  ];
+  const GOC = [
+    { k: "xp", ten: "XUẤT PHÁT", phu: "Qua: +200", icon: "🚩" },
+    { k: "dao", ten: "ĐẢO HOANG", phu: "Mắc kẹt", icon: "🏝️" },
+    { k: "le", ten: "LỄ HỘI", phu: "Nhận Quỹ lớp", icon: "🏮" },
+    { k: "xe", ten: "BẾN XE", phu: "Chọn nơi đến", icon: "🚌" },
+  ];
+  const DAC = {
+    co: { ten: "CƠ HỘI", phu: "Rút thẻ", icon: "🎁" },
+    quy: { ten: "QUỸ LỚP", phu: "Góp 10%", icon: "🏫" },
+    thu: { ten: "THỬ THÁCH", phu: "Đúng +150", icon: "🧠" },
+  };
+  // L = đất, S = ô đặc biệt. Mỗi cụm L liền nhau là một bộ màu.
+  const MAU_CANH = { 32: "LLLSLLL", 40: "LLSLLSLLL", 48: "LLLSLLLSLLL" };
+  const NHOM_DUNG = { 32: [0, 1, 3, 5, 7, 8, 10, 11] };
+  const DAC_THU_TU = { 32: ["co", "quy", "thu", "co"], 40: ["co", "thu", "quy", "co", "thu", "co", "quy", "thu"], 48: ["co", "thu", "quy", "co", "thu", "co", "quy", "thu"] };
+  const lamTron = (n) => Math.max(10, Math.round(n / 10) * 10);
+
+  const taoBan = (soO) => {
+    const mau = MAU_CANH[soO], s = mau.length, L = s + 1, N = s + 2;
+    const soCum = mau.split("S").filter(Boolean).length * 4;
+    const chonNhom = NHOM_DUNG[soO] || NHOM.map((_, i) => i);
+    const O = []; let dac = 0;
+    for (let canh = 0; canh < 4; canh++) {
+      O.push({ ...GOC[canh] });
+      for (const ch of mau) {
+        if (ch === "S") { const k = DAC_THU_TU[soO][dac++ % DAC_THU_TU[soO].length]; O.push({ k, ...DAC[k] }); }
+        else O.push({ k: "dat" });
+      }
+    }
+    // gán tên, giá theo cụm liền nhau
+    let i = 0, n = 0;
+    while (i < O.length) {
+      if (O[i].k !== "dat") { i++; continue; }
+      const dau = i; while (i < O.length && O[i].k === "dat") i++;
+      const ng = NHOM[chonNhom[n % chonNhom.length]], goc = 60 + Math.round((n * 360) / Math.max(1, soCum - 1) / 10) * 10;
+      for (let j = dau; j < i; j++) { const t = j - dau; Object.assign(O[j], { n, mau: ng.mau, ten: ng.ds[t] || ng.ds[ng.ds.length - 1], gia: goc + t * 10 }); }
+      n++;
+    }
+    const viTri = (i) => (i <= L ? [N - 1 - i, N - 1] : i <= 2 * L ? [0, N - 1 - (i - L)] : i <= 3 * L ? [i - 2 * L, 0] : [N - 1, i - 3 * L]);
+    return { O, N, L, soNhom: n, viTri, O_DAO: L, O_LE: 2 * L, O_XE: 3 * L };
+  };
+
+  const CAP_TEN = ["", "Đất nền", "Nhà phố", "Chung cư", "Khách sạn", "Biểu tượng"];
+  const CAP_ICON = ["", "🚩", "🏠", "🏢", "🏨", "🏯"];
+  const HS_XAY = [0, 1, 0.5, 0.6, 0.8, 1.2];
+  const HS_PHI = [0, 0.12, 0.4, 0.9, 1.6, 2.6];
+
+  const THE = [
+    { chu: "Đội được bình chọn hướng dẫn viên giỏi: +150 xu", tien: 150 },
+    { chu: "Mưa bão, hoãn chuyến: góp 80 xu vào Quỹ lớp", tien: -80, quy: true },
+    { chu: "Vé xe giá rẻ: tới Bến xe", toi: "xe" },
+    { chu: "Đi đường tắt qua đèo: tiến 3 ô", buoc: 3 },
+    { chu: "Quên hành lý, quay lại lấy: lùi 2 ô", buoc: -2 },
+    { chu: "Thuyền lạc hướng: dạt vào Đảo hoang", dao: true },
+    { chu: "Sinh nhật đội: mỗi đội tặng 30 xu", moiDoi: 30 },
+    { chu: "Mời cả lớp ăn đặc sản: trả mỗi đội 30 xu", moiDoi: -30 },
+    { chu: "Bảo dưỡng công trình: trả 20 xu mỗi cấp nhà", sua: 20 },
+    { chu: "Nhận học bổng du lịch: +100 xu", tien: 100 },
+    { chu: "Về Xuất phát nhận thưởng", toi: 0 },
+    { chu: "Vé tham quan miễn phí: lần tới dừng ở đất đội khác không phải trả phí", mien: true },
+    { chu: "Săn mây Đà Lạt: tới Đà Lạt", toi: "Đà Lạt" },
+  ];
+
+  const tienStr = (n) => Math.round(n).toLocaleString("vi-VN");
+  const motDong = (s) => String(s).replace(/\n/g, " ");
+  const tachTen = (t) => { if (t.length <= 9 || !t.includes(" ")) return [t]; const c = t.split(" "), g = Math.ceil(c.length / 2); return [c.slice(0, g).join(" "), c.slice(g).join(" ")]; };
+
+  const chenCss = () => {
+    if (document.getElementById("css-" + ID)) return;
+    const st = document.createElement("style");
+    st.id = "css-" + ID;
+    st.textContent = `
+.g-xv{height:100%;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,32%);gap:clamp(8px,1.4vw,18px);padding:clamp(6px,1vw,14px);font-variant-numeric:tabular-nums}
+.g-xv .xv-trai{position:relative;min-height:0;height:100%;display:flex;align-items:center;justify-content:center}
+.g-xv .xv-ban{display:block;width:100%;height:auto;max-height:100%;aspect-ratio:1;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.18);user-select:none}
+.g-xv .xv-3d{position:absolute;inset:0;border-radius:20px;overflow:hidden;background:#0d1b2e}
+.g-xv.co3d .xv-ban{visibility:hidden}
+.g-xv .xv-phu3{position:absolute;inset:0;pointer-events:none;z-index:1}
+.g-xv .xv-goc{position:absolute;inset:8px 8px 48px;display:grid;grid-template-columns:repeat(2,minmax(0,186px));justify-content:space-between;align-content:space-between;gap:8px}
+.g-xv .xv-td{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:14px;background:rgba(8,16,30,.66);border:2.5px solid var(--m);color:#fff;backdrop-filter:blur(4px);transition:transform .3s,background .3s}
+.g-xv .xv-td.luot{background:var(--m);transform:scale(1.05);box-shadow:0 0 18px var(--m)}
+.g-xv .xv-td.pha{opacity:.45}
+.g-xv .xv-td i,.g-xv .xv-d i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--m);border:2px solid #fff;color:#fff;font-style:normal;font-weight:900;display:grid;place-items:center}
+.g-xv .xv-td div{min-width:0;line-height:1.15}.g-xv .xv-td b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(.78rem,1.05vw,1rem)}
+.g-xv .xv-td span{font-size:clamp(.74rem,1vw,.92rem);color:#ffe066;font-weight:800;white-space:nowrap}
+.g-xv .xv-goc.nhieu{grid-template-columns:repeat(3,minmax(0,176px))}.g-xv .xv-goc.nhieu .xv-td{padding:5px 8px}.g-xv .xv-giua.nhieu{top:70px}
+.g-xv .xv-giua{position:absolute;left:50%;top:10px;transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:rgba(8,16,30,.66);color:#fff;font-weight:700;white-space:nowrap;font-size:clamp(.78rem,1.05vw,1rem)}
+.g-xv .xv-phai{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:clamp(8px,1vw,12px)}
+.g-xv .xv-doi{display:none;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
+.g-xv .xv-d{display:flex;align-items:center;gap:8px;padding:5px 9px;border-radius:12px;background:var(--surface);border:2px solid var(--line);min-height:48px;transition:border-color .3s}
+.g-xv .xv-d.luot{border-color:var(--m);box-shadow:0 0 0 3px color-mix(in srgb,var(--m) 30%,transparent)}
+.g-xv .xv-d.pha{opacity:.45}
+.g-xv .xv-d div{min-width:0;flex:1;line-height:1.15}
+.g-xv .xv-d b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(.82rem,1.1vw,1rem)}
+.g-xv .xv-d span{font-size:clamp(.74rem,1vw,.9rem);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.g-xv .xv-d .tien{color:var(--ink);font-weight:800}
+.g-xv .xv-the .hc-nd{max-height:26vh}.g-xv .xv-the .hc-hinh img{max-height:18vh}
+.g-xv .xv-hang{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;min-height:52px}
+.g-xv .xv-tt{flex:1 1 240px;min-width:0;font-weight:700;font-size:clamp(.95rem,1.5vw,1.25rem)}
+.g-xv .xv-tt b{color:var(--accent)}.g-xv .xv-tt .ok{color:var(--good)}.g-xv .xv-tt .sai{color:var(--bad)}
+.g-xv .xv-nut{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.g-xv .xv-nut .nut{min-width:150px}
+.g-xv .xv-nk{list-style:none;margin:0;padding:8px 12px;border-radius:12px;background:var(--soft);font-size:clamp(.82rem,1.05vw,1rem);display:flex;flex-direction:column;gap:2px;min-height:4.4em}
+.g-xv .xv-nk li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-xv .xv-nk li:first-child{font-weight:800}
+.g-xv .xv-trong{margin:auto;text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:12px;align-items:center}
+.g-xv .xv-hop{border-radius:18px;overflow:hidden;background:var(--surface);border:2px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.g-xv .xv-hop-dau{background:linear-gradient(135deg,var(--m),color-mix(in srgb,var(--m) 70%,#000));color:#fff;padding:10px 14px;display:flex;flex-direction:column;gap:2px}
+.g-xv .xv-hop-dau b{font-size:clamp(1.05rem,1.6vw,1.35rem)}.g-xv .xv-hop-dau span{font-size:clamp(.82rem,1.1vw,1rem);opacity:.95}
+.g-xv .xv-hop-ds{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;padding:10px}
+.g-xv .xv-hop.luoi .xv-hop-ds{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));max-height:38vh;overflow:auto}
+.g-xv .xv-lc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;padding:8px 6px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-weight:800;cursor:pointer;text-align:center;line-height:1.15;border-top:6px solid var(--m,var(--line))}
+.g-xv .xv-lc small{font-weight:700;color:var(--muted);font-size:.82em}
+.g-xv .xv-lc .to{font-size:1.5em}
+.g-xv .xv-lc.chinh{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.g-xv .xv-lc:disabled{opacity:.42;cursor:not-allowed}
+.g-xv .xv-lc.bo{border-top-color:var(--line)}
+@media (max-aspect-ratio:1/1){.g-xv{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.g-xv .xv-trai{height:auto}.g-xv .xv-doi{display:grid}.g-xv .xv-goc{display:none}.g-xv .xv-giua{top:auto;bottom:8px}}
+@media (max-width:560px){.g-xv{padding:4px;gap:6px}.g-xv .xv-doi{grid-template-columns:repeat(2,minmax(0,1fr))}.g-xv .xv-d{min-height:42px;padding:4px 7px}.g-xv .xv-d i{width:24px;height:24px;font-size:.8rem}
+  .g-xv .xv-nut{width:100%}.g-xv .xv-nut .nut{flex:1;min-width:0}.g-xv .xv-hop-ds{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px}.g-xv .xv-hop.luoi .xv-hop-ds{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g-xv .xv-lc{min-height:56px;font-size:.9rem}.g-xv .xv-nk{min-height:0}.g-xv .xv-ban,.g-xv .xv-3d{border-radius:14px}}
+@media (prefers-reduced-motion:reduce){.g-xv .xv-td,.g-xv .xv-d{transition:none}}
+`;
+    document.head.appendChild(st);
+  };
+
+  H.dangKy({
+    id: ID,
+    ten: "Hành Trình Xuyên Việt",
+    mo_ta: "2–6 đội đi vòng quanh các điểm đến Việt Nam trên bàn cờ 3D. Trả lời đúng mới được mua đất, xây lên Biểu tượng; gom đủ bộ màu thì thắng.",
+    icon: "🗺️",
+    mau: ["#0b5394", "#f59f00"],
+    nhan: ["2–6 đội", "Điện thoại", "3D"],
+    mon: null,
+    canCauHoi: true,
+    loaiCau: ["mc", "tf"],
+    dienThoai: "doi",
+    doi: { min: 2, max: 6, macDinh: 4 },
+    canTen: false,
+    nhom: "gv",
+    macDinh: { soCau: 40, giay: 20 },
+    tuyChon: [
+      { id: "soO", nhan: "Số ô bàn cờ", kieu: "chon", giaTri: "40", ds: ["32", "40", "48"] },
+      { id: "soBo", nhan: "Gom đủ bao nhiêu bộ màu thì thắng", kieu: "chon", giaTri: "3", ds: ["2", "3", "4"] },
+      { id: "von", nhan: "Vốn ban đầu mỗi đội", kieu: "chon", giaTri: "2000", ds: ["1500", "2000", "3000"] },
+    ],
+
+    chay(el, ctx) {
+      chenCss();
+      const S = (k) => { try { H.amVui && H.amVui.phat(k); } catch (e) {} };
+      let song = true;
+      const henGio = new Set(), demNguoc = new Set();
+      const hen = (f, ms) => { const t = setTimeout(() => { henGio.delete(t); if (song) f(); }, ms); henGio.add(t); return t; };
+      const cho = (ms) => new Promise((r) => hen(r, H.giamChuyenDong ? Math.min(ms, 120) : ms));
+      const phong = ctx.phong || null;
+      const tc = ctx.tuyChon || {};
+      const soCau = Math.max(1, +ctx.soCau || 40);
+      const giay = Math.max(0, +ctx.giay || 0);
+      const von = Math.max(500, +tc.von || 2000);
+      const soO = [32, 40, 48].includes(+tc.soO) ? +tc.soO : 40;
+      const soBo = Math.max(1, Math.min(6, +tc.soBo || 3));
+      const B0 = taoBan(soO), O = B0.O, N = B0.N, SO_O = O.length, viTri = B0.viTri;
+      const nguon = ctx.doi && ctx.doi.length >= 2 ? ctx.doi.slice(0, 6) : [0, 1, 2, 3].map((i) => ({ id: "d" + i, ten: H.tenDoiMacDinh[i], mau: H.mauDoi[i] }));
+      const doi = nguon.map((d, i) => ({ id: d.id, ten: d.ten || "Đội " + (i + 1), mau: d.mau || H.mauDoi[i % H.mauDoi.length], so: i + 1, tien: von, o: 0, dao: 0, pha: false, dung: 0, luot: 0, mien: false }));
+      const chu = new Array(SO_O).fill(null), cap = new Array(SO_O).fill(0);
+      let quy = 0, leHoi = -1, giaiDoan = "cho", daTL = new Set(), xx = [3, 4], dangLuot = null;
+      const caNhan = new Map(), nhatKy = [], noiChu = [];
+
+      const giaCap = (o, c) => lamTron(o.gia * HS_XAY[c]);
+      const tongXay = (o, tu, den) => { let s = 0; for (let c = tu + 1; c <= den; c++) s += giaCap(o, c); return s; };
+      const giaTri = (i) => tongXay(O[i], 0, cap[i]);
+      const duBo = (i) => O.every((o, j) => o.k !== "dat" || o.n !== O[i].n || chu[j] === chu[i]);
+      const phi = (i) => lamTron(O[i].gia * HS_PHI[cap[i]]) * (duBo(i) ? 2 : 1) * (leHoi === i ? 2 : 1);
+      const soBoDu = (d) => { let k = 0; for (let n = 0; n < B0.soNhom; n++) { const ds = O.map((o, j) => (o.k === "dat" && o.n === n ? j : -1)).filter((j) => j >= 0); if (ds.length && ds.every((j) => chu[j] === d)) k++; } return k; };
+      const taiSan = (d) => d.tien + chu.reduce((s, c, i) => s + (c === d ? giaTri(i) : 0), 0);
+      const noi = (i, t, mau) => { noiChu.push({ i, t, mau: mau || "#ffe066", het: Date.now() + 1600 }); };
+
+      const goc = H.el("div", "g-xv");
+      goc.innerHTML = `<div class="xv-trai"><svg class="xv-ban" viewBox="0 0 600 600" role="img" aria-label="Bàn cờ Hành Trình Xuyên Việt">${veTinh()}<g class="xv-dong"></g></svg></div>
+        <div class="xv-phai"><div class="xv-doi"></div><div class="xv-the"></div>
+          <div class="xv-hang"><div class="xv-tt" aria-live="polite"></div><div class="xv-nut"></div></div><ul class="xv-nk"></ul></div>`;
+      el.innerHTML = ""; el.appendChild(goc);
+      if (H.amVui) { try { goc.querySelector(".xv-nk").after(H.amVui.bang()); H.amVui.nen(true); } catch (e) {} }
+      const gDong = goc.querySelector(".xv-dong"), oDoi = goc.querySelector(".xv-doi"), oThe = goc.querySelector(".xv-the");
+      const oTT = goc.querySelector(".xv-tt"), oNut = goc.querySelector(".xv-nut"), oNK = goc.querySelector(".xv-nk");
+      const ghi = (t) => { nhatKy.unshift(t); nhatKy.length = Math.min(nhatKy.length, 3); oNK.innerHTML = nhatKy.map((x) => `<li>${H.escape(x)}</li>`).join(""); };
+
+      /* ===== Hình phẳng (máy không có 3D): nhìn từ trên xuống ===== */
+      function veTinh() {
+        const C = 600 / N; let s = `<defs><radialGradient id="xvNen" cx=".5" cy=".5" r=".7"><stop offset="0" stop-color="#1b4d6e"/><stop offset="1" stop-color="#0b1a2c"/></radialGradient></defs>`;
+        s += `<rect width="600" height="600" rx="20" fill="url(#xvNen)"/>`;
+        O.forEach((o, i) => {
+          const [c, r] = viTri(i), x = c * C, y = r * C, goc4 = ["xp", "dao", "le", "xe"].includes(o.k);
+          const nen = o.k === "dat" ? "#fffdf6" : goc4 ? "#ffe8a3" : "#d9f2ef";
+          s += `<rect x="${x + 1.5}" y="${y + 1.5}" width="${C - 3}" height="${C - 3}" rx="5" fill="${nen}" stroke="rgba(0,0,0,.25)"/>`;
+          if (o.k === "dat") {
+            s += `<rect x="${x + 1.5}" y="${y + 1.5}" width="${C - 3}" height="${C * 0.24}" rx="5" fill="${o.mau}"/>`;
+            tachTen(o.ten).forEach((d, j, a) => { s += `<text x="${x + C / 2}" y="${y + C * (a.length > 1 ? 0.5 : 0.58) + j * C * 0.17}" text-anchor="middle" font-size="${(C * (d.length > 8 ? 0.14 : 0.17)).toFixed(1)}" font-weight="800" fill="#2b2418">${H.escape(d)}</text>`; });
+            s += `<text x="${x + C / 2}" y="${y + C * 0.9}" text-anchor="middle" font-size="${(C * 0.14).toFixed(1)}" font-weight="700" fill="#7a5c12">${o.gia}</text>`;
+          } else {
+            s += `<text x="${x + C / 2}" y="${y + C * 0.48}" text-anchor="middle" font-size="${(C * 0.36).toFixed(1)}">${o.icon}</text>`;
+            s += `<text x="${x + C / 2}" y="${y + C * 0.8}" text-anchor="middle" font-size="${(C * (o.ten.length > 8 ? 0.12 : 0.14)).toFixed(1)}" font-weight="900" fill="#5a3a0a">${H.escape(o.ten)}</text>`;
+          }
+        });
+        s += `<text x="300" y="268" text-anchor="middle" font-size="34" font-weight="900" fill="#fff" stroke="#0b3d6b" stroke-width="6" paint-order="stroke">HÀNH TRÌNH</text>`;
+        s += `<text x="300" y="308" text-anchor="middle" font-size="34" font-weight="900" fill="#ffd43b" stroke="#0b3d6b" stroke-width="6" paint-order="stroke">XUYÊN VIỆT</text>`;
+        return s;
+      }
+      const veDong = () => {
+        const C = 600 / N; let s = "";
+        const bayGio = Date.now();
+        O.forEach((o, i) => {
+          if (!chu[i]) return;
+          const [c, r] = viTri(i), m = chu[i].mau;
+          s += `<rect x="${c * C + 3}" y="${r * C + 3}" width="${C - 6}" height="${C - 6}" rx="5" fill="none" stroke="${m}" stroke-width="3.5"/>`;
+          s += `<text x="${c * C + C - 5}" y="${r * C + C * 0.22}" text-anchor="end" font-size="${(C * 0.2).toFixed(1)}">${CAP_ICON[cap[i]]}</text>`;
+        });
+        if (leHoi >= 0) { const [c, r] = viTri(leHoi); s += `<text x="${c * C + 5}" y="${r * C + C * 0.22}" font-size="${(C * 0.2).toFixed(1)}">🏮</text>`; }
+        const theoO = new Map(); doi.forEach((d) => { if (!d.pha) { if (!theoO.has(d.o)) theoO.set(d.o, []); theoO.get(d.o).push(d); } });
+        theoO.forEach((ds, i) => {
+          const [c, r] = viTri(i);
+          ds.forEach((d, k) => { const x = c * C + C * (0.22 + (k % 3) * 0.28), y = r * C + C * (0.62 + Math.floor(k / 3) * 0.2);
+            s += `<circle cx="${x}" cy="${y}" r="${C * 0.13}" fill="${d.mau}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y + C * 0.05}" text-anchor="middle" font-size="${(C * 0.14).toFixed(1)}" font-weight="900" fill="#fff">${d.so}</text>`; });
+        });
+        s += `<text x="300" y="350" text-anchor="middle" font-size="26" font-weight="900" fill="#fff">🎲 ${xx[0]} + ${xx[1]}</text>`;
+        s += `<text x="300" y="382" text-anchor="middle" font-size="17" font-weight="800" fill="#e8f7ff">🏫 Quỹ lớp: ${tienStr(quy)} xu</text>`;
+        if (dangLuot) s += `<text x="300" y="410" text-anchor="middle" font-size="18" font-weight="900" fill="#fff" stroke="${dangLuot.mau}" stroke-width="5" paint-order="stroke">Lượt: ${H.escape(dangLuot.ten)}</text>`;
+        noiChu.splice(0, noiChu.length, ...noiChu.filter((x) => x.het > bayGio));
+        gDong.innerHTML = s;
+        if (v3) { try { v3.capNhat(); } catch (e) { console.warn(e); } }
+        oDoi.innerHTML = doi.map((d) => `<div class="xv-d${d === dangLuot ? " luot" : ""}${d.pha ? " pha" : ""}" style="--m:${d.mau}"><i>${d.so}</i><div><b>${H.escape(d.ten)}</b><span><span class="tien">${tienStr(d.tien)} xu</span> · ${chu.filter((c) => c === d).length} đất · 🏆${soBoDu(d)}/${soBo}${d.dao ? " · 🏝️" : ""}${d.pha ? " · phá sản" : ""}</span></div></div>`).join("");
+      };
+
+      /* ===== Bàn cờ 3D (three.js qua HCTP.ba) ===== */
+      let v3 = null;
+      const oTrai = goc.querySelector(".xv-trai");
+      const lop3 = H.el("div", "xv-3d"); lop3.hidden = true; oTrai.appendChild(lop3);
+      const phu3 = H.el("div", "xv-phu3"); lop3.appendChild(phu3);
+      const taoBa = (k) => {
+        const T = k.THREE, sc = k.scene, B = H.ba;
+        const vl = (mau, o = {}) => new T.MeshStandardMaterial({ color: mau, roughness: o.r ?? 0.35, metalness: o.m ?? 0.06, ...o.x });
+        const bong = (m, c = true, n = true) => { m.castShadow = c; m.receiveShadow = n; return m; };
+        const giua = (N - 1) / 2, X = (c) => c - giua, Z = (r) => r - giua, CAO = 0.16;
+        const huong = (i) => { const [c, r] = viTri(i); return [c === 0 ? 1 : c === N - 1 ? -1 : 0, r === 0 ? 1 : r === N - 1 ? -1 : 0]; };
+        // sân khấu tròn + vòng trang trí
+        const san = bong(new T.Mesh(new T.CylinderGeometry(N * 0.82, N * 0.86, 0.5, 72), vl(0x16243a, { r: 0.5 })), false, true); san.position.y = -0.62; sc.add(san);
+        const texVong = B.chu(T, [], { w: 1024, h: 1024, ve: (g, w) => {
+          g.fillStyle = "#16243a"; g.fillRect(0, 0, w, w); g.translate(w / 2, w / 2);
+          for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(0, 0, w * (0.49 - i * 0.012), 0, 7); g.strokeStyle = i % 2 ? "rgba(255,212,59,.35)" : "rgba(125,249,255,.18)"; g.lineWidth = 3; g.stroke(); }
+          for (let i = 0; i < 48; i++) { g.rotate(Math.PI / 24); g.fillStyle = i % 2 ? "rgba(255,212,59,.5)" : "rgba(255,255,255,.25)"; g.fillRect(w * 0.455, -3, 14, 6); }
+        } });
+        const mVong = new T.Mesh(new T.CircleGeometry(N * 0.82, 72), new T.MeshStandardMaterial({ map: texVong, roughness: 0.6 })); mVong.rotation.x = -Math.PI / 2; mVong.position.y = -0.365; mVong.receiveShadow = true; sc.add(mVong);
+        // đế bàn
+        const de = bong(new T.Mesh(B.hopBo(T, N + 0.5, 0.34, N + 0.5, 0.3), vl(0x233247, { r: 0.4, m: 0.2 })), false, true); de.position.y = -0.34; sc.add(de);
+        const vien = new T.Mesh(B.hopBo(T, N + 0.62, 0.08, N + 0.62, 0.32), vl(0xd4a72c, { r: 0.25, m: 0.7 })); vien.position.y = -0.36; sc.add(vien);
+        // giữa bàn: dải đất nước hình chữ S, la bàn, tên trò
+        const rg = N - 2.2;
+        const texGiua = B.chu(T, [], { w: 1024, h: 1024, ve: (g, w) => {
+          const gr = g.createRadialGradient(w / 2, w / 2, 40, w / 2, w / 2, w * 0.72); gr.addColorStop(0, "#1f6e8c"); gr.addColorStop(1, "#0c2a45"); g.fillStyle = gr; g.fillRect(0, 0, w, w);
+          g.save(); g.translate(w * 0.24, w * 0.3); g.globalAlpha = 0.22;
+          for (let i = 0; i < 16; i++) { g.rotate(Math.PI / 8); g.fillStyle = i % 2 ? "#ffd43b" : "#e7f5ff"; g.beginPath(); g.moveTo(0, 0); g.lineTo(i % 2 ? 60 : 130, -10); g.lineTo(0, 10); g.fill(); }
+          g.restore();
+          // dải chữ S
+          const duong = [[0.52, 0.1], [0.44, 0.2], [0.5, 0.3], [0.62, 0.42], [0.66, 0.55], [0.62, 0.68], [0.52, 0.78], [0.4, 0.88]];
+          g.lineCap = "round"; g.lineJoin = "round";
+          const veDuong = (rong, mau) => { g.beginPath(); duong.forEach(([x, y], i) => { const px = x * w, py = y * w; if (!i) g.moveTo(px, py); else { const [x0, y0] = duong[i - 1]; g.quadraticCurveTo(x0 * w, y0 * w, (x0 * w + px) / 2, (y0 * w + py) / 2); } }); g.lineTo(duong[duong.length - 1][0] * w, duong[duong.length - 1][1] * w); g.strokeStyle = mau; g.lineWidth = rong; g.stroke(); };
+          veDuong(60, "rgba(64,192,87,.22)"); veDuong(34, "rgba(105,219,124,.5)"); veDuong(5, "rgba(255,255,255,.45)");
+          duong.forEach(([x, y], i) => { g.beginPath(); g.arc(x * w, y * w, i === 0 ? 16 : 10, 0, 7); g.fillStyle = i === 0 ? "#ff6b6b" : "#ffd43b"; g.fill(); g.lineWidth = 4; g.strokeStyle = "#fff"; g.stroke(); });
+          g.textAlign = "center"; g.textBaseline = "middle";
+          const font = "'Be Vietnam Pro', system-ui, Arial, sans-serif";
+          const chu2 = (t, y, co, mau, vienM) => { g.font = `900 ${co}px ${font}`; g.lineWidth = co * 0.18; g.strokeStyle = vienM; g.lineJoin = "round"; g.strokeText(t, w * 0.5, y); g.fillStyle = mau; g.fillText(t, w * 0.5, y); };
+          chu2("HÀNH TRÌNH", w * 0.3, 104, "#ffffff", "#0b3d6b");
+          chu2("XUYÊN VIỆT", w * 0.415, 104, "#ffd43b", "#7a3e00");
+          g.font = `800 34px ${font}`; g.fillStyle = "#e7f5ff"; g.fillText("Trả lời đúng · Mua đất · Xây biểu tượng", w * 0.5, w * 0.5);
+        } });
+        const mGiua = new T.Mesh(new T.PlaneGeometry(rg, rg), new T.MeshStandardMaterial({ map: texGiua, roughness: 0.55 }));
+        mGiua.rotation.x = -Math.PI / 2; mGiua.position.y = 0.002; mGiua.receiveShadow = true; sc.add(mGiua);
+        // ô
+        O.forEach((o, i) => {
+          const [c, r] = viTri(i), laDat = o.k === "dat", goc4 = ["xp", "dao", "le", "xe"].includes(o.k);
+          const mau = laDat ? o.mau : goc4 ? "#f2c14e" : "#3bc9db";
+          const hop = bong(new T.Mesh(B.hopBo(T, 0.95, CAO, 0.95, 0.1), vl(mau, { r: 0.4 })));
+          hop.position.set(X(c), 0, Z(r)); sc.add(hop);
+          const nhan = [];
+          let veChu = null;
+          if (laDat) {
+            // chữ dồn về phía mép ngoài, nửa phía trong để dành cho nhà
+            const [hx, hz] = huong(i), dong = tachTen(o.ten);
+            const vung = hz > 0 ? [0, 0.02, 1, 0.64] : hz < 0 ? [0, 0.36, 1, 0.98] : hx > 0 ? [0.02, 0.06, 0.66, 0.94] : [0.34, 0.06, 0.98, 0.94];
+            veChu = (g, w) => {
+              const gr = g.createLinearGradient(0, 0, 0, w); gr.addColorStop(0, "rgba(255,255,255,.28)"); gr.addColorStop(1, "rgba(0,0,0,.12)"); g.fillStyle = gr; g.fillRect(0, 0, w, w);
+              const [x0, y0, x1, y1] = vung.map((v) => v * w), rong = x1 - x0, cx = (x0 + x1) / 2, font = "'Be Vietnam Pro', system-ui, Arial, sans-serif";
+              const ds = [...dong.map((t) => ({ t, co: 46, mau: "#fff", vien: true })), { t: o.gia + " xu", co: 30, mau: "#fff8d6" }];
+              const caoDong = ds.map((d) => d.co * 1.08), tong = caoDong.reduce((a, b) => a + b, 0);
+              let y = (y0 + y1) / 2 - tong / 2;
+              g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
+              ds.forEach((d, k) => { let co = d.co; g.font = `900 ${co}px ${font}`; while (g.measureText(d.t).width > rong * 0.94 && co > 12) { co -= 2; g.font = `900 ${co}px ${font}`; }
+                const yy = y + caoDong[k] / 2; if (d.vien) { g.lineWidth = 9; g.strokeStyle = "rgba(0,0,0,.45)"; g.strokeText(d.t, cx, yy); } g.fillStyle = d.mau; g.fillText(d.t, cx, yy); y += caoDong[k]; });
+            };
+          } else { nhan.push({ t: o.icon, y: 0.36, co: 92 }); nhan.push({ t: o.ten, y: 0.75, co: 36, mau: goc4 ? "#5a3a0a" : "#083b44" }); nhan.push({ t: o.phu, y: 0.9, co: 24, mau: goc4 ? "#7a4a0a" : "#0b5e6b", dam: 700 }); }
+          const tex = B.chu(T, nhan, { w: 256, h: 256, nen: laDat ? o.mau : goc4 ? "#ffe8a3" : "#c5f6fa", bo: 26, ve: veChu });
+          const mat = new T.Mesh(new T.PlaneGeometry(0.88, 0.88), new T.MeshStandardMaterial({ map: tex, roughness: 0.55, transparent: true }));
+          mat.rotation.x = -Math.PI / 2; mat.position.set(X(c), CAO + 0.006, Z(r)); mat.receiveShadow = true; sc.add(mat);
+        });
+        // đồ trang trí 4 góc
+        const vat = (i, g) => { const [c, r] = viTri(i); g.position.set(X(c), CAO, Z(r)); sc.add(g); };
+        { const g = new T.Group(); const cot = bong(new T.Mesh(new T.CylinderGeometry(0.02, 0.025, 0.75, 8), vl(0xdee2e6, { m: 0.6 }))); cot.position.set(-0.28, 0.375, -0.28); g.add(cot);
+          const co = bong(new T.Mesh(new T.PlaneGeometry(0.32, 0.2), vl(0xe03131, { x: { side: T.DoubleSide } }))); co.position.set(-0.11, 0.64, -0.28); g.add(co);
+          const mo = bong(new T.Mesh(new T.CylinderGeometry(0.07, 0.09, 0.2, 12), vl(0xffffff))); mo.position.set(0.28, 0.1, -0.28); g.add(mo);
+          const dau = bong(new T.Mesh(new T.SphereGeometry(0.07, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), vl(0xe03131))); dau.position.set(0.28, 0.2, -0.28); g.add(dau); vat(0, g); }
+        { const g = new T.Group(); const dat = bong(new T.Mesh(new T.SphereGeometry(0.34, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), vl(0xf1d38a, { r: 0.9 }))); dat.scale.y = 0.35; dat.position.set(0, 0, -0.18); g.add(dat);
+          const than = bong(new T.Mesh(new T.CylinderGeometry(0.025, 0.04, 0.5, 8), vl(0x8b5a2b))); than.position.set(0.05, 0.3, -0.2); than.rotation.z = -0.25; g.add(than);
+          for (let j = 0; j < 6; j++) { const tru = new T.Group(); tru.position.set(0.11, 0.54, -0.2); tru.rotation.y = (j / 6) * Math.PI * 2; const la = bong(new T.Mesh(new T.BoxGeometry(0.3, 0.018, 0.1), vl(j % 2 ? 0x2f9e44 : 0x37b24d, { r: 0.7 }))); la.position.x = 0.14; la.rotation.z = -0.45; tru.add(la); g.add(tru); }
+          const dua = bong(new T.Mesh(new T.SphereGeometry(0.04, 8, 6), vl(0x7a4a20))); dua.position.set(0.13, 0.5, -0.18); g.add(dua);
+          vat(B0.O_DAO, g); }
+        { const g = new T.Group(); [-0.3, 0.3].forEach((x) => { const t = bong(new T.Mesh(new T.CylinderGeometry(0.035, 0.035, 0.55, 8), vl(0xc92a2a))); t.position.set(x, 0.275, -0.25); g.add(t); });
+          const xa = bong(new T.Mesh(new T.BoxGeometry(0.78, 0.07, 0.1), vl(0xc92a2a))); xa.position.set(0, 0.57, -0.25); g.add(xa);
+          const mai = bong(new T.Mesh(new T.BoxGeometry(0.9, 0.04, 0.16), vl(0xf2c14e, { m: 0.5 }))); mai.position.set(0, 0.62, -0.25); g.add(mai);
+          [-0.18, 0, 0.18].forEach((x) => { const l = new T.Mesh(new T.SphereGeometry(0.06, 12, 10), vl(0xff6b6b, { x: { emissive: 0xff4d4d, emissiveIntensity: 0.9 } })); l.scale.y = 1.2; l.position.set(x, 0.45, -0.25); g.add(l); });
+          vat(B0.O_LE, g); }
+        { const g = new T.Group(); const texXe = B.chu(T, [{ t: "XE KHÁCH", y: 0.5, co: 38, mau: "#fff" }], { w: 256, h: 64, nen: "#1c7ed6" });
+          const than = bong(new T.Mesh(B.hopBo(T, 0.6, 0.26, 0.3, 0.06), [vl(0x1c7ed6)])); than.position.set(0, 0.06, -0.15); g.add(than);
+          const kinh = new T.Mesh(new T.PlaneGeometry(0.5, 0.1), new T.MeshStandardMaterial({ map: texXe })); kinh.position.set(0, 0.22, 0.006); g.add(kinh);
+          [[-0.18, 0.02], [0.18, 0.02], [-0.18, -0.32], [0.18, -0.32]].forEach(([x, z]) => { const b = bong(new T.Mesh(new T.CylinderGeometry(0.055, 0.055, 0.05, 14), vl(0x212529))); b.rotation.x = Math.PI / 2; b.position.set(x, 0.055, z); g.add(b); });
+          vat(B0.O_XE, g); }
+        // xúc xắc + quỹ lớp (chồng xu)
+        const xx3 = [B.xucXac(T, 0.55), B.xucXac(T, 0.55)];
+        xx3.forEach((x, j) => { x.position.set(-0.5 + j * 1.0, 0.3, rg * 0.17); sc.add(x); x.userData.so = 0; });
+        const lopXu = new T.Group(); lopXu.position.set(0, 0, rg * 0.3); sc.add(lopXu);
+        const gXu = new T.CylinderGeometry(0.14, 0.14, 0.045, 20), mXu = vl(0xf2c14e, { r: 0.25, m: 0.75 });
+        let soXu = -1;
+        const veXu = () => { const n = Math.min(24, Math.ceil(quy / 40)); if (n === soXu) return; soXu = n; lopXu.clear(); for (let j = 0; j < n; j++) { const m = bong(new T.Mesh(gXu, mXu)); const cot = j % 3; m.position.set((cot - 1) * 0.3, 0.03 + Math.floor(j / 3) * 0.047, 0); lopXu.add(m); } };
+        // nhân vật đội nón
+        const taoNhanVat = (d, j) => {
+          const g = new T.Group(), da = vl(0xffd8b8, { r: 0.65 }), ao = vl(d.mau, { r: 0.4 }), toc = vl(0x3b2314, { r: 0.7 });
+          [-0.055, 0.055].forEach((x) => { const c = bong(new T.Mesh(new T.CylinderGeometry(0.04, 0.045, 0.16, 10), vl(0x343a40))); c.position.set(x, 0.08, 0); g.add(c); });
+          const than = bong(new T.Mesh(new T.CapsuleGeometry(0.12, 0.13, 6, 14), ao)); than.position.y = 0.27; g.add(than);
+          [-1, 1].forEach((s) => { const tay = bong(new T.Mesh(new T.CapsuleGeometry(0.035, 0.12, 4, 8), ao)); tay.position.set(s * 0.15, 0.29, 0); tay.rotation.z = s * 0.45; g.add(tay); });
+          const dau = bong(new T.Mesh(new T.SphereGeometry(0.16, 20, 16), da)); dau.position.y = 0.55; g.add(dau);
+          const t2 = bong(new T.Mesh(new T.SphereGeometry(0.168, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), toc)); t2.position.y = 0.56; t2.rotation.x = -0.35; g.add(t2);
+          [-0.055, 0.055].forEach((x) => { const m = new T.Mesh(new T.SphereGeometry(0.026, 10, 8), vl(0x111111, { r: 0.2 })); m.position.set(x, 0.55, 0.145); g.add(m);
+            const s2 = new T.Mesh(new T.SphereGeometry(0.009, 6, 6), new T.MeshBasicMaterial({ color: 0xffffff })); s2.position.set(x + 0.01, 0.563, 0.168); g.add(s2);
+            const ma = new T.Mesh(new T.SphereGeometry(0.024, 8, 6), vl(0xff8fa3, { r: 0.8 })); ma.scale.z = 0.3; ma.position.set(x * 1.7, 0.51, 0.138); g.add(ma); });
+          if (j % 2 === 0) { // nón lá + quai màu đội
+            const non = bong(new T.Mesh(new T.ConeGeometry(0.2, 0.12, 28), vl(0xf3e2b3, { r: 0.8 }))); non.position.y = 0.74; non.rotation.x = -0.28; g.add(non);
+            const quai = new T.Mesh(new T.TorusGeometry(0.14, 0.016, 8, 28), vl(d.mau)); quai.rotation.x = Math.PI / 2 - 0.28; quai.position.set(0, 0.7, -0.01); g.add(quai);
+          } else { // mũ bảo hiểm màu đội
+            const mu = bong(new T.Mesh(new T.SphereGeometry(0.185, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), vl(d.mau, { r: 0.25, m: 0.2 }))); mu.position.y = 0.6; g.add(mu);
+            const luoi = bong(new T.Mesh(new T.CylinderGeometry(0.12, 0.12, 0.02, 16, 1, false, -Math.PI / 2, Math.PI), vl(d.mau))); luoi.position.set(0, 0.61, 0.12); g.add(luoi);
+          }
+          const so = new T.Sprite(new T.SpriteMaterial({ map: B.chu(T, [{ t: String(d.so), y: 0.54, co: 80, mau: "#fff" }], { w: 128, h: 128, ve: (c, w) => { c.fillStyle = d.mau; c.beginPath(); c.arc(w / 2, w / 2, w * 0.42, 0, 7); c.fill(); c.lineWidth = 10; c.strokeStyle = "#fff"; c.stroke(); } }), depthTest: false }));
+          so.scale.set(0.2, 0.2, 1); so.position.y = 1.0; g.add(so);
+          g.scale.setScalar(N > 11 ? 0.92 : 1.02); sc.add(g);
+          return { g, tu: null, toi: null, t: 1 };
+        };
+        const quan3 = doi.map(taoNhanVat);
+        // công trình các mức
+        const texCuaSo = B.chu(T, [], { w: 128, h: 256, ve: (g, w, h) => { g.fillStyle = "#f8f9fa"; g.fillRect(0, 0, w, h); for (let y = 10; y < h - 8; y += 26) for (let x = 12; x < w - 10; x += 28) { g.fillStyle = Math.random() < 0.7 ? "#ffe8a3" : "#74c0fc"; g.fillRect(x, y, 18, 16); } } });
+        const lopDat = new T.Group(); sc.add(lopDat);
+        const congTrinh = (m, c) => {
+          const g = new T.Group();
+          if (c === 1) { const cot = bong(new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 0.45, 6), vl(0x5c4a2a))); cot.position.y = 0.225; g.add(cot);
+            const co = bong(new T.Mesh(new T.PlaneGeometry(0.2, 0.13), vl(m, { x: { side: T.DoubleSide } }))); co.position.set(0.1, 0.38, 0); g.add(co); }
+          else if (c === 2) { const than = bong(new T.Mesh(new T.BoxGeometry(0.3, 0.24, 0.26), vl(0xfff3df))); than.position.y = 0.12; g.add(than);
+            const mai = bong(new T.Mesh(new T.ConeGeometry(0.25, 0.18, 4), vl(m, { r: 0.4 }))); mai.rotation.y = Math.PI / 4; mai.position.y = 0.33; g.add(mai);
+            const cua = new T.Mesh(new T.PlaneGeometry(0.07, 0.11), vl(0x7a4a20)); cua.position.set(0, 0.055, 0.131); g.add(cua); }
+          else if (c === 3) { const than = bong(new T.Mesh(new T.BoxGeometry(0.32, 0.52, 0.3), new T.MeshStandardMaterial({ map: texCuaSo, roughness: 0.5 }))); than.position.y = 0.26; g.add(than);
+            const nap = bong(new T.Mesh(new T.BoxGeometry(0.36, 0.05, 0.34), vl(m))); nap.position.y = 0.545; g.add(nap); }
+          else if (c === 4) { const than = bong(new T.Mesh(new T.BoxGeometry(0.34, 0.82, 0.32), new T.MeshStandardMaterial({ map: texCuaSo, roughness: 0.4, metalness: 0.15 }))); than.position.y = 0.41; g.add(than);
+            const dinh = bong(new T.Mesh(new T.CylinderGeometry(0.1, 0.2, 0.14, 4), vl(m, { m: 0.3 }))); dinh.rotation.y = Math.PI / 4; dinh.position.y = 0.89; g.add(dinh);
+            const bien = new T.Mesh(new T.BoxGeometry(0.36, 0.06, 0.02), vl(m, { x: { emissive: m, emissiveIntensity: 0.6 } })); bien.position.set(0, 0.7, 0.17); g.add(bien); }
+          else if (c === 5) { const vang = vl(0xf2c14e, { r: 0.22, m: 0.75 }), doDo = vl(0xc92a2a, { r: 0.4 });
+            const nen = bong(new T.Mesh(new T.CylinderGeometry(0.3, 0.33, 0.08, 8), vl(0xf8f9fa))); nen.position.y = 0.04; g.add(nen);
+            [0, 1, 2, 3].forEach((t) => { const w = 0.34 - t * 0.065, y = 0.08 + t * 0.22;
+              const tang = bong(new T.Mesh(new T.BoxGeometry(w * 0.8, 0.15, w * 0.8), doDo)); tang.position.y = y + 0.075; g.add(tang);
+              const mai = bong(new T.Mesh(new T.ConeGeometry(w * 0.85, 0.1, 4), vang)); mai.rotation.y = Math.PI / 4; mai.position.y = y + 0.19; g.add(mai); });
+            const chop = bong(new T.Mesh(new T.ConeGeometry(0.03, 0.22, 8), vang)); chop.position.y = 1.08; g.add(chop);
+            const vong = new T.Mesh(new T.TorusGeometry(0.36, 0.02, 8, 36), new T.MeshBasicMaterial({ color: m, toneMapped: false })); vong.rotation.x = Math.PI / 2; vong.position.y = 0.02; g.add(vong); }
+          return g;
+        };
+        const veDat = () => {
+          lopDat.children.slice().forEach((x) => { lopDat.remove(x); x.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material && m.material.map !== texCuaSo) m.material.dispose(); }); });
+          O.forEach((o, i) => {
+            if (leHoi === i) { const [c, r] = viTri(i); const l = new T.Mesh(new T.SphereGeometry(0.09, 14, 10), vl(0xff6b6b, { x: { emissive: 0xff3b3b, emissiveIntensity: 1 } })); l.scale.y = 1.25; l.position.set(X(c) + 0.3, CAO + 0.62, Z(r) - 0.3); lopDat.add(l);
+              const d2 = new T.Sprite(new T.SpriteMaterial({ map: B.chu(T, [{ t: "×2", y: 0.55, co: 90, mau: "#fff", vien: 14, mauVien: "#c92a2a" }], { w: 128, h: 128 }), depthTest: false })); d2.scale.set(0.34, 0.34, 1); d2.position.set(X(c) + 0.3, CAO + 0.9, Z(r) - 0.3); lopDat.add(d2); }
+            if (!chu[i]) return;
+            const [c, r] = viTri(i), x = X(c), z = Z(r), m = chu[i].mau, [hx, hz] = huong(i);
+            [[0, -0.46, 0.95, 0.05], [0, 0.46, 0.95, 0.05], [-0.46, 0, 0.05, 0.95], [0.46, 0, 0.05, 0.95]].forEach(([dx, dz, w, dd]) => { const v = new T.Mesh(new T.BoxGeometry(w, 0.04, dd), vl(m, { x: { emissive: m, emissiveIntensity: 0.45 } })); v.position.set(x + dx, CAO + 0.02, z + dz); lopDat.add(v); });
+            const ct = congTrinh(m, cap[i]); ct.position.set(x + hx * 0.3, CAO, z + hz * 0.3); ct.scale.setScalar(0.72); lopDat.add(ct);
+          });
+        };
+        // cột sáng khi mua/xây, chữ bay
+        const tiaTex = B.chu(T, [], { w: 16, h: 128, ve: (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "rgba(125,249,255,0)"); gr.addColorStop(1, "rgba(255,243,160,1)"); g.fillStyle = gr; g.fillRect(0, 0, w, h); } });
+        const banTia = (i) => {
+          const [c, r] = viTri(i);
+          const m = new T.Mesh(new T.CylinderGeometry(0.34, 0.46, 3.2, 24, 1, true), new T.MeshBasicMaterial({ map: tiaTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide }));
+          m.position.set(X(c), CAO + 1.6, Z(r)); sc.add(m);
+          let t = 0; k.hoat((dt) => { t += dt; const p = t / 1.8; m.material.opacity = p < 0.2 ? p / 0.2 : Math.max(0, 1 - (p - 0.2) / 0.8); m.scale.set(1 + p * 0.3, Math.min(1, p * 3), 1 + p * 0.3); m.rotation.y += dt * 2; if (p >= 1) { sc.remove(m); m.geometry.dispose(); m.material.dispose(); return false; } });
+        };
+        const chuBay = (x) => {
+          const [c, r] = viTri(x.i);
+          const sp = new T.Sprite(new T.SpriteMaterial({ map: B.chu(T, [{ t: x.t, y: 0.5, co: 64, mau: x.mau, vien: 12, mauVien: "#1b1b2f" }], { w: 512, h: 128 }), transparent: true, depthTest: false }));
+          sp.scale.set(1.7, 0.42, 1); sp.position.set(X(c), CAO + 1.1, Z(r)); sc.add(sp);
+          let t = 0; k.hoat((dt) => { t += dt; const p = t / 1.5; sp.position.y = CAO + 1.1 + p * 0.8; sp.material.opacity = p < 0.7 ? 1 : Math.max(0, 1 - (p - 0.7) / 0.3); if (p >= 1) { sc.remove(sp); sp.material.map.dispose(); sp.material.dispose(); return false; } });
+        };
+        const daTia = new Set(), daBay = new Set();
+        let dangHoat = false;
+        const hoatQuan = (dt) => { let con = false; quan3.forEach((q) => { if (q.t < 1) { q.t = Math.min(1, q.t + dt / 0.2); const p = q.t; q.g.position.lerpVectors(q.tu, q.toi, p); q.g.position.y = CAO + Math.sin(Math.PI * p) * 0.35; con = con || q.t < 1; } }); dangHoat = con; return con; };
+        const hoatXx = (dt) => { let con = false; xx3.forEach((x) => { const u = x.userData; if (u.t < 1) { u.t = Math.min(1, u.t + dt / 0.28); x.quaternion.slerpQuaternions(u.q0, u.q1, u.t); x.position.y = 0.3 + Math.sin(Math.PI * u.t) * 0.5; con = con || u.t < 1; } }); return con; };
+        const h2 = N / 2 + 0.32;
+        const led = B.led ? B.led(k, [[-h2, 0.03, -h2], [h2, 0.03, -h2], [h2, 0.03, h2], [-h2, 0.03, h2]], { cach: 0.24, r: 0.055, song: 6 }) : null;
+        const quangLuot = B.quang ? B.quang(k, { r: 0.3 }) : null;
+        let chuKy = "";
+        return {
+          sang(i) { banTia(i); if (led) led.nhay(chu[i] ? chu[i].mau : 0xffd43b, 1.8); },
+          thang(m) { if (led) led.nhay(m, 5); },
+          capNhat() {
+            const ky = chu.map((c) => (c ? c.so : 0)).join() + "|" + cap.join() + "|" + leHoi;
+            if (ky !== chuKy) { chuKy = ky; veDat(); }
+            veXu();
+            noiChu.forEach((x) => { const id = x.i + ":" + x.het + ":" + x.t; if (!daBay.has(id)) { daBay.add(id); chuBay(x); } });
+            if (quangLuot) { if (dangLuot && !dangLuot.pha) { const [c, r] = viTri(dangLuot.o); quangLuot.dat(X(c), CAO + 0.012, Z(r), dangLuot.mau); } else quangLuot.an(); }
+            const theoO = new Map(); doi.forEach((d, j) => { if (!d.pha) { if (!theoO.has(d.o)) theoO.set(d.o, []); theoO.get(d.o).push(j); } });
+            quan3.forEach((q, j) => { q.g.visible = !doi[j].pha; });
+            theoO.forEach((ds, i) => {
+              const [c, r] = viTri(i), [vx, vz] = huong(i), doc2 = vx !== 0 && vz === 0;
+              const cot = Math.min(ds.length, 3), hang = Math.ceil(ds.length / 3);
+              ds.forEach((j, n) => { const u = ((n % 3) - (Math.min(ds.length - Math.floor(n / 3) * 3, 3) - 1) / 2) * 0.28, v = hang > 1 ? (Math.floor(n / 3) ? -0.13 : 0.13) : 0; void cot;
+                // u: dọc theo cạnh bàn, v: hướng ra ngoài mép bàn
+                const goc2 = vx !== 0 && vz !== 0, ox = goc2 ? vx * 0.12 : -vx * 0.12, oz = goc2 ? vz * 0.12 : -vz * 0.12, x = X(c) + ox + (doc2 ? -vx * v : u), z = Z(r) + oz + (doc2 ? u : -vz * v);
+                const q = quan3[j], toi = new T.Vector3(x, CAO, z);
+                if (!q.toi) { q.g.position.copy(toi); q.toi = toi; } else if (q.toi.distanceTo(toi) > 0.01) { if (q.t < 1) q.g.position.copy(q.toi); /* máy chậm: không để nhân vật tụt lại sau nhiều ô */ q.tu = q.g.position.clone(); q.toi = toi; q.t = 0; if (!dangHoat) { dangHoat = true; k.hoat(hoatQuan); } } });
+            });
+            xx3.forEach((x, j) => { if (x.userData.so !== xx[j]) { x.userData.so = xx[j]; const [a, b, c] = x.userData.xoayToi(xx[j]); x.userData.q0 = x.quaternion.clone(); x.userData.q1 = new T.Quaternion().setFromEuler(new T.Euler(a, b + (Math.random() - 0.5) * 0.6, c)); x.userData.t = 0; k.hoat(hoatXx); } });
+            const L = doi.map((d) => `<div class="xv-td${d === dangLuot ? " luot" : ""}${d.pha ? " pha" : ""}" style="--m:${d.mau}"><i>${d.so}</i><div><b>${H.escape(d.ten)}</b><span>💰 ${tienStr(d.tien)} · 🏆 ${soBoDu(d)}/${soBo}${d.pha ? " · phá sản" : d.dao ? " · 🏝️" : ""}</span></div></div>`).join("");
+            phu3.innerHTML = `<div class="xv-goc${doi.length > 4 ? " nhieu" : ""}">${L}</div><div class="xv-giua${doi.length > 4 ? " nhieu" : ""}">🏫 Quỹ lớp: <b>${tienStr(quy)}</b> xu${dangLuot ? ` · Lượt: <b style="color:${dangLuot.mau}">${H.escape(dangLuot.ten)}</b>` : ""}</div>`;
+            k.veLai();
+          },
+        };
+      };
+      if (H.ba) H.ba.canh(lop3, { nen: 0x0d1b2e, phanChieuManh: 0.7, den: { troi: [0xd3ebff, 0x1c2a42, 0.75], nang: [0xffe6c2, 2.5], phu: [0x74c0fc, 1.0], phoi: 1.1 }, tam: [0, 0, 1.1], xa: N * 1.8, ngang: 0.96, goc: 36, tamBong: N * 0.7,
+        vuaKhung: (cam, a) => { cam.fov = a < 1 ? Math.min(72, 36 / a) : 36; } }).then((k) => {
+        if (!k || !song) { if (k) k.don(); return; }
+        try { v3 = taoBa(k); v3.don = k.don; lop3.hidden = false; goc.classList.add("co3d"); veDong(); }
+        catch (e) { console.warn("3D Xuyên Việt lỗi, dùng hình phẳng:", e); try { k.don(); } catch (e2) {} v3 = null; lop3.hidden = true; }
+      });
+      const sang = (i) => { if (v3) { try { v3.sang(i); } catch (e) {} } };
+
+      if (window.HCTP_THU) window.HCTP_THU.xv = { O, chu, cap, doi, veDong, datLeHoi: (i) => { leHoi = i; } };
+      const datNut = (ds) => { if (typeof ds[0] === "string") ds = [ds]; oNut.innerHTML = ""; return ds.map(([c, cls]) => { const b = H.el("button", "nut " + (cls || ""), H.escape(c)); b.type = "button"; b.setAttribute("data-bam", ""); oNut.appendChild(b); return b; }); };
+      const choBam = (c, s) => new Promise((ok) => {
+        const [b] = datNut([c, "cam to"]); let con = s, xong = false;
+        const v = () => { b.textContent = `${c} (${con})`; };
+        const ket = () => { if (xong) return; xong = true; clearInterval(t); demNguoc.delete(t); H.am.bam(); ok(); };
+        v(); const t = setInterval(() => { if (!song) { clearInterval(t); return; } if (--con <= 0) ket(); else v(); }, 1000); demNguoc.add(t);
+        b.addEventListener("click", ket);
+      });
+      /* Bảng chọn (mua, xây, bến xe…): ds [{nhan, phu, tat, mau, to}]; hết giờ chọn macDinh */
+      const chonMo = (o) => new Promise((ok) => {
+        giaiDoan = "chon";
+        const hop = H.el("div", "xv-hop" + (o.luoi ? " luoi" : ""));
+        hop.innerHTML = `<div class="xv-hop-dau" style="--m:${o.mau || "#1c7ed6"}"><b>${H.escape(o.tieuDe)}</b>${o.moTa ? `<span>${H.escape(o.moTa)}</span>` : ""}</div><div class="xv-hop-ds"></div>`;
+        const oDs = hop.querySelector(".xv-hop-ds");
+        let xong = false, con = o.giay || 12, t = null;
+        const ket = (i) => { if (xong) return; xong = true; clearInterval(t); demNguoc.delete(t); try { H.am.bam(); } catch (e) {} ok(i); };
+        const nut = o.ds.map((x, i) => {
+          const b = H.el("button", "xv-lc" + (i === o.macDinh ? " chinh" : "") + (x.bo ? " bo" : ""));
+          b.type = "button"; b.setAttribute("data-bam", ""); if (x.mau) b.style.setProperty("--m", x.mau);
+          b.innerHTML = `${x.to ? `<span class="to">${x.to}</span>` : ""}<span>${H.escape(x.nhan)}</span>${x.phu ? `<small>${H.escape(x.phu)}</small>` : ""}`;
+          b.disabled = !!x.tat; b.addEventListener("click", () => ket(i)); oDs.appendChild(b); return b;
+        });
+        oThe.replaceChildren(hop); oNut.innerHTML = "";
+        const md = o.macDinh != null && o.macDinh >= 0 && !o.ds[o.macDinh].tat ? o.macDinh : -1;
+        const nhanMd = md >= 0 ? nut[md].querySelector("span:not(.to)") : null, goc0 = nhanMd ? nhanMd.textContent : "";
+        const v = () => { if (nhanMd) nhanMd.textContent = `${goc0} (${con})`; oTT.innerHTML = o.loiTT || `Thầy cô bấm chọn cho <b>${H.escape(dangLuot ? dangLuot.ten : "")}</b>`; };
+        v(); t = setInterval(() => { if (!song) { clearInterval(t); return; } if (--con <= 0) ket(md); else v(); }, 1000); demNguoc.add(t);
+      });
+      const tenDA = (c) => (c.loai === "tf" ? (c.dung === 0 ? "Đúng" : "Sai") : H.chuCai[c.dung] || "?");
+
+      if (phong) phong.on("traloi", (x) => {
+        if (!song || giaiDoan !== "hoi" || !x || !x.id) return;
+        daTL.add(x.id);
+        const on = [...phong.nguoiChoi.values()].filter((n) => n.online).length;
+        oTT.innerHTML = `<b>${daTL.size}</b>/${Math.max(on, daTL.size)} bạn đã trả lời`;
+      });
+
+      /* Hỏi một câu cho đội d. Trả về true/false, hoặc null nếu hết câu. */
+      const hoiLuot = async (d, nhanThe) => {
+        const cau = ctx.lay(); if (!cau) return null;
+        giaiDoan = "hoi"; d.luot++;
+        if (phong) {
+          daTL = new Set();
+          const the = H.theCau(cau, { chonDuoc: false, demGio: giay || 0, nhan: nhanThe });
+          oThe.replaceChildren(the.el);
+          oTT.innerHTML = `Cả lớp trả lời · <b>${H.escape(d.ten)}</b> cần đúng từ một nửa`;
+          const [nK] = datNut(["⏹ Kết thúc câu", "phu"]); nK.disabled = true; hen(() => { nK.disabled = false; }, 1200);
+          nK.addEventListener("click", () => { if (giaiDoan === "hoi") { try { phong.dongCau(); } catch (e) {} } });
+          H.am.hoi();
+          let kq = null;
+          try { const pr = phong.hoi(cau, giay || 900); kq = giay ? await Promise.race([pr, cho(giay * 1000 + 4000).then(() => null)]) : await pr; } catch (e) { kq = null; }
+          if (!song) return null;
+          if (!kq || typeof kq.get !== "function") kq = new Map();
+          the.dungDem(); the.hien(cau.dung); giaiDoan = "kq";
+          const han = (giay || 20) * 1000, ketQua = {};
+          let tv = 0, dg = 0, ca = 0, caDung = 0;
+          phong.nguoiChoi.forEach((nc, id) => {
+            const tl = kq.get(id); if (!tl && !nc.online) return;
+            let c = caNhan.get(id); if (!c) { c = { id, ten: nc.ten, diem: 0, dung: 0, tong: 0 }; caNhan.set(id, c); }
+            c.ten = nc.ten; c.tong++;
+            const ok = !!tl && tl.chon === cau.dung;
+            const diem = ok ? 100 + Math.round(50 * Math.max(0, 1 - (+tl.t || 0) / han)) : 0;
+            if (ok) { c.dung++; c.diem += diem; nc.diem = (nc.diem || 0) + diem; }
+            ca++; if (ok) caDung++;
+            if (nc.doi === d.id) { tv++; if (ok) dg++; }
+            ketQua[id] = { dung: ok, diem, ghi_chu: !tl ? "Em chưa chọn kịp" : nc.doi === d.id ? (ok ? "Đội em được mua, xây!" : "Câu sau cố lên!") : ok ? "Chính xác!" : "Câu sau nhé!" };
+          });
+          try { phong.baoKetQua(cau.dung, ketQua); } catch (e) {}
+          const ok = tv ? dg * 2 >= tv && dg > 0 : ca > 0 && caDung * 2 >= ca;
+          oTT.innerHTML = `Đáp án: <span class="ok">${H.escape(tenDA(cau))}</span> · ${H.escape(d.ten)} ${tv ? `${dg}/${tv} đúng` : ""} → ${ok ? '<span class="ok">ĐẠT</span>' : '<span class="sai">CHƯA ĐẠT</span>'}`;
+          oNut.innerHTML = "";
+          ok ? H.am.dung() : H.am.sai();
+          await cho(1500);
+          return ok;
+        }
+        let hetGio; const het = new Promise((r) => (hetGio = r));
+        const the = H.theCau(cau, { chonDuoc: true, demGio: giay || 0, nhan: nhanThe, hetGio: () => hetGio(-1) });
+        oThe.replaceChildren(the.el);
+        oTT.innerHTML = `Lượt của <b>${H.escape(d.ten)}</b>: bấm phương án đội chọn`;
+        const [nB] = datNut(["Bỏ qua", "phu"]); nB.addEventListener("click", () => hetGio(-1));
+        const chon = await Promise.race([the.chon, het]);
+        if (!song) return null;
+        the.khoa(); the.dungDem(); the.hien(cau.dung); giaiDoan = "kq";
+        const ok = chon === cau.dung;
+        oTT.innerHTML = `Đáp án: <span class="ok">${H.escape(tenDA(cau))}</span> · ${H.escape(d.ten)} ${ok ? '<span class="ok">trả lời đúng</span>' : '<span class="sai">chưa đúng</span>'}`;
+        oNut.innerHTML = ""; ok ? H.am.dung() : H.am.sai();
+        await cho(1300);
+        return ok;
+      };
+
+      /* ---- tiền ---- */
+      const banBot = (d) => { // bán dần từng cấp nhà (lấy lại nửa tiền xây) tới khi hết nợ
+        while (d.tien < 0) {
+          let j = -1; chu.forEach((c, i) => { if (c === d && (j < 0 || cap[i] > cap[j])) j = i; });
+          if (j < 0) break;
+          d.tien += Math.round(giaCap(O[j], cap[j]) / 2); cap[j]--;
+          if (cap[j] <= 0) { chu[j] = null; cap[j] = 0; if (leHoi === j) leHoi = -1; ghi(`${d.ten} bán ${O[j].ten}`); }
+        }
+        if (d.tien < 0) { d.pha = true; d.tien = 0; ghi(`💸 ${d.ten} phá sản!`); H.am.no && H.am.no(); }
+      };
+      const tra = (d, n, nguoiNhan) => { d.tien -= n; if (nguoiNhan === "quy") quy += n; else if (nguoiNhan) nguoiNhan.tien += n; if (d.tien < 0) banBot(d); };
+
+      const gieo = async () => {
+        S("xucXac");
+        for (let k = 0; k < 8 && song; k++) { xx = [1 + H.ngauNhien(6), 1 + H.ngauNhien(6)]; veDong(); await cho(70); }
+        xx = [1 + H.ngauNhien(6), 1 + H.ngauNhien(6)]; veDong();
+        return xx;
+      };
+      const diBuoc = async (d, n) => {
+        const huong = n < 0 ? -1 : 1;
+        for (let k = 0; k < Math.abs(n) && song; k++) {
+          d.o = (d.o + huong + SO_O) % SO_O;
+          if (d.o === 0 && huong > 0) { d.tien += 200; noi(0, "+200", "#8ce99a"); ghi(`${d.ten} qua Xuất phát: +200`); H.am.vao(); }
+          veDong(); S("buoc"); await cho(N > 11 ? 150 : 180);
+        }
+      };
+      const toiO = async (d, dich) => { const n = (dich - d.o + SO_O) % SO_O; await diBuoc(d, n); };
+      const raDao = (d) => { S("chieu"); d.o = B0.O_DAO; d.dao = 2; ghi(`🏝️ ${d.ten} mắc kẹt ở Đảo hoang`); H.am.sai(); veDong(); };
+
+      let daXong = false;
+      const kiemThang = async (d) => { if (daXong || d.pha || soBoDu(d) < soBo) return false; await ketThucVan(d); return true; };
+
+      const xuLyO = async (d, ok, lan = 0) => {
+        const i = d.o, o = O[i];
+        if (o.k === "dat") {
+          const c = chu[i];
+          if (!c) {
+            if (!ok) { ghi(`${d.ten} trả lời sai, chưa mua được ${o.ten}`); return; }
+            const ds = [1, 2, 3].map((cc) => ({ nhan: cc === 1 ? "Mua đất nền" : "Mua + " + CAP_TEN[cc], phu: tienStr(tongXay(o, 0, cc)) + " xu", to: CAP_ICON[cc], tat: d.tien < tongXay(o, 0, cc), mau: o.mau }));
+            ds.push({ nhan: "Bỏ qua", phu: "Không mua", to: "✋", bo: true });
+            const chon = await chonMo({ tieuDe: `${o.ten} · còn trống`, moTa: `Phí tham quan khi có Đất nền: ${tienStr(lamTron(o.gia * HS_PHI[1]))} xu · Tiền đội: ${tienStr(d.tien)} xu`, mau: o.mau, ds, macDinh: ds[0].tat ? 3 : 0, giay: 12 });
+            if (!song) return;
+            if (chon >= 0 && chon < 3) { const cc = chon + 1, gia = tongXay(o, 0, cc); d.tien -= gia; chu[i] = d; cap[i] = cc; sang(i); noi(i, "-" + tienStr(gia), "#ffa8a8"); ghi(`${CAP_ICON[cc]} ${d.ten} mua ${o.ten}${cc > 1 ? " và xây " + CAP_TEN[cc] : ""} (${tienStr(gia)})`); S("an"); H.am.thang(); }
+            else ghi(`${d.ten} không mua ${o.ten}`);
+          } else if (c === d) {
+            if (!ok) { ghi(`${d.ten} về đất nhà ở ${o.ten} (trả lời sai nên chưa xây)`); return; }
+            if (cap[i] >= 5) { ghi(`${d.ten} thăm Biểu tượng của đội ở ${o.ten}`); return; }
+            const den = cap[i] === 4 ? [5] : [2, 3, 4].filter((cc) => cc > cap[i]);
+            const ds = den.map((cc) => ({ nhan: "Xây " + CAP_TEN[cc], phu: tienStr(tongXay(o, cap[i], cc)) + " xu", to: CAP_ICON[cc], tat: d.tien < tongXay(o, cap[i], cc), mau: o.mau }));
+            ds.push({ nhan: "Bỏ qua", phu: "Không xây", to: "✋", bo: true });
+            const chon = await chonMo({ tieuDe: `${o.ten} · đang có ${CAP_TEN[cap[i]]}`, moTa: cap[i] === 4 ? "Biểu tượng: phí tham quan rất cao, đội khác không mua lại được" : `Tiền đội: ${tienStr(d.tien)} xu`, mau: o.mau, ds, macDinh: ds[0].tat ? ds.length - 1 : 0, giay: 12 });
+            if (!song) return;
+            if (chon >= 0 && chon < den.length) { const cc = den[chon], gia = tongXay(o, cap[i], cc); d.tien -= gia; cap[i] = cc; sang(i); noi(i, CAP_TEN[cc] + "!", "#ffe066"); ghi(`${CAP_ICON[cc]} ${d.ten} xây ${CAP_TEN[cc]} ở ${o.ten} (${tienStr(gia)})`); S("an"); cc === 5 ? H.am.thang() : H.am.dung(); if (cc === 5) H.bao(`🏯 ${d.ten} xây Biểu tượng ở ${o.ten}!`, 2200); }
+            else ghi(`${d.ten} chưa xây thêm ở ${o.ten}`);
+          } else {
+            let t = phi(i);
+            if (d.mien) { d.mien = false; ghi(`🎫 ${d.ten} dùng vé miễn phí ở ${o.ten}`); noi(i, "Miễn phí", "#8ce99a"); }
+            else { if (ok) t = lamTron(t / 2); tra(d, t, c); noi(i, "-" + tienStr(t), "#ffa8a8"); ghi(`💰 ${d.ten} trả ${c.ten} ${tienStr(t)} xu phí tham quan${ok ? " (giảm nửa)" : ""}`); H.am.sai(); }
+            if (!d.pha && ok && cap[i] < 5 && chu[i] === c) {
+              const gia = lamTron(giaTri(i) * 1.5);
+              if (d.tien >= gia) {
+                veDong();
+                const chon = await chonMo({ tieuDe: `Mua lại ${o.ten}?`, moTa: `Của ${c.ten}, đang có ${CAP_TEN[cap[i]]}. Giá mua lại gấp rưỡi giá trị, trả cho ${c.ten}.`, mau: c.mau, ds: [{ nhan: "Mua lại", phu: tienStr(gia) + " xu", to: "🤝", mau: d.mau }, { nhan: "Bỏ qua", phu: "Giữ tiền", to: "✋", bo: true }], macDinh: 1, giay: 10 });
+                if (!song) return;
+                if (chon === 0) { tra(d, gia, c); chu[i] = d; sang(i); noi(i, "Mua lại!", "#ffe066"); ghi(`🤝 ${d.ten} mua lại ${o.ten} của ${c.ten} (${tienStr(gia)})`); S("an"); H.am.thang(); }
+              }
+            }
+          }
+        } else if (o.k === "quy") { const t = lamTron(Math.max(50, d.tien * 0.1)); tra(d, t, "quy"); noi(i, "-" + t, "#ffa8a8"); ghi(`🏫 ${d.ten} góp ${t} xu vào Quỹ lớp`); }
+        else if (o.k === "thu") {
+          H.bao("🧠 Thử thách: trả lời đúng được +150 xu", 1800); await cho(900);
+          const ok2 = await hoiLuot(d, `🧠 Thử thách · ${d.ten}`);
+          if (!song) return;
+          if (ok2) { d.tien += 150; d.dung++; noi(i, "+150", "#8ce99a"); ghi(`🧠 ${d.ten} vượt thử thách: +150`); }
+          else if (ok2 === false) ghi(`🧠 ${d.ten} chưa vượt thử thách`);
+        } else if (o.k === "dao") raDao(d);
+        else if (o.k === "le") {
+          if (quy > 0) { d.tien += quy; noi(i, "+" + tienStr(quy), "#8ce99a"); ghi(`🏮 ${d.ten} nhận Quỹ lớp: +${tienStr(quy)}`); quy = 0; H.am.thang(); }
+          const dsDat = O.map((x, j) => (chu[j] === d ? j : -1)).filter((j) => j >= 0);
+          if (ok && dsDat.length) {
+            veDong();
+            const ds = dsDat.map((j) => ({ nhan: O[j].ten, phu: CAP_TEN[cap[j]] + " · phí " + tienStr(lamTron(O[j].gia * HS_PHI[cap[j]]) * (duBo(j) ? 2 : 1) * 2), mau: O[j].mau, to: CAP_ICON[cap[j]] }));
+            ds.push({ nhan: "Bỏ qua", to: "✋", bo: true });
+            const j0 = dsDat.reduce((a, b) => (phi(b) > phi(a) ? b : a), dsDat[0]);
+            const chon = await chonMo({ tieuDe: "Mở Lễ hội ở đâu?", moTa: "Điểm có Lễ hội thu phí tham quan gấp đôi (tới khi có Lễ hội ở nơi khác)", mau: "#c92a2a", ds, macDinh: dsDat.indexOf(j0), giay: 12, luoi: ds.length > 6 });
+            if (!song) return;
+            if (chon >= 0 && chon < dsDat.length) { leHoi = dsDat[chon]; sang(leHoi); noi(leHoi, "Lễ hội ×2", "#ffa8a8"); ghi(`🏮 ${d.ten} mở Lễ hội ở ${O[leHoi].ten}: phí ×2`); H.bao("🏮 Tăng phí tham quan ở " + O[leHoi].ten, 2000); }
+          }
+        } else if (o.k === "xe") {
+          if (!ok) { ghi(`🚌 ${d.ten} trả lời sai nên chưa đi xe`); return; }
+          veDong();
+          const dsO = O.map((x, j) => j).filter((j) => j !== i && O[j].k !== "dao");
+          const ds = dsO.map((j) => { const x = O[j]; return { nhan: x.k === "dat" ? x.ten : x.ten.charAt(0) + x.ten.slice(1).toLowerCase(), phu: x.k === "dat" ? (chu[j] ? (chu[j] === d ? "đất đội mình" : "của " + chu[j].ten) : x.gia + " xu") : x.phu, mau: x.mau || "#3bc9db" }; });
+          ds.push({ nhan: "Ở lại", to: "✋", bo: true });
+          const chon = await chonMo({ tieuDe: "🚌 Bến xe: chọn nơi đến", moTa: "Qua Xuất phát vẫn được +200", mau: "#1c7ed6", ds, macDinh: ds.length - 1, giay: 15, luoi: true });
+          if (!song) return;
+          if (chon >= 0 && chon < dsO.length) { ghi(`🚌 ${d.ten} đi xe tới ${motDong(O[dsO[chon]].ten)}`); await toiO(d, dsO[chon]); if (lan < 1) await xuLyO(d, ok, lan + 1); }
+        } else if (o.k === "co") {
+          const t = THE[H.ngauNhien(THE.length)];
+          ghi(`🎁 ${d.ten}: ${t.chu}`); H.bao("🎁 " + t.chu, 2600);
+          await cho(1000);
+          if (t.tien > 0) { d.tien += t.tien; noi(i, "+" + t.tien, "#8ce99a"); }
+          else if (t.tien < 0) tra(d, -t.tien, t.quy ? "quy" : null);
+          else if (t.moiDoi) doi.forEach((k2) => { if (k2 !== d && !k2.pha) { if (t.moiDoi < 0) tra(d, -t.moiDoi, k2); else tra(k2, t.moiDoi, d); } });
+          else if (t.sua) tra(d, t.sua * cap.reduce((s, v, j) => s + (chu[j] === d ? v : 0), 0), "quy");
+          else if (t.dao) raDao(d);
+          else if (t.mien) d.mien = true;
+          else if (t.toi != null) { const dich = t.toi === "xe" ? B0.O_XE : typeof t.toi === "string" ? O.findIndex((x) => x.ten === t.toi) : t.toi; if (dich >= 0) { await toiO(d, dich); if (lan < 1) await xuLyO(d, ok, lan + 1); } }
+          else if (t.buoc) { await diBuoc(d, t.buoc); if (lan < 1) await xuLyO(d, ok, lan + 1); }
+        }
+        veDong();
+      };
+
+      const ketThucVan = async (thang) => {
+        if (daXong) return; daXong = true; giaiDoan = "cho"; dangLuot = null; veDong();
+        const khac = doi.filter((x) => x !== thang).sort((a, b) => (a.pha - b.pha) || taiSan(b) - taiSan(a));
+        const xh = thang ? [thang, ...khac] : khac;
+        if (v3 && v3.thang) { try { v3.thang(xh[0].mau); } catch (e) {} }
+        S("thang"); H.phaoGiay && H.phaoGiay(110); try { H.amVui && H.amVui.nen(false); } catch (e) {}
+        oThe.innerHTML = `<div class="xv-trong"><b style="font-size:1.4em">🏆 ${H.escape(xh[0].ten)} ${thang ? `gom đủ ${soBo} bộ màu!` : "giàu nhất hành trình!"}</b><span>${thang ? "Thắng ngay khi sở hữu trọn các bộ màu" : "Tài sản = tiền + giá trị đất và công trình"}</span></div>`;
+        oTT.textContent = "Ván Hành Trình Xuyên Việt đã kết thúc."; oNut.innerHTML = "";
+        await choBam("Xem kết quả", 5);
+        if (!song) return;
+        const xepHang = xh.map((d) => ({ ten: d.ten, diem: d.pha ? 0 : taiSan(d), mau: d.mau, phu: d.pha ? "phá sản" : `${chu.filter((c) => c === d).length} đất · ${soBoDu(d)} bộ màu · ${d.dung}/${d.luot} câu đúng` }));
+        if (phong) ctx.ketThuc(xepHang, { canhan: [...caNhan.values()].sort((a, b) => b.diem - a.diem).map((c) => ({ id: c.id, ten: c.ten, diem: c.diem, dung: c.dung, tong: c.tong })) });
+        else ctx.ketThuc(xepHang);
+      };
+
+      const choi = async () => {
+        veDong(); ghi(`Bàn ${SO_O} ô. Các đội xuất phát, vốn mỗi đội ${tienStr(von)} xu`);
+        H.bao(`🗺️ Hành Trình Xuyên Việt bắt đầu! Gom đủ ${soBo} bộ màu để thắng`, 1800); await cho(1200);
+        let luot = 0, k = 0, daHoi = 0;
+        while (luot < soCau && song && !daXong) {
+          if (doi.filter((x) => !x.pha).length <= 1) break;
+          const d = doi[k++ % doi.length]; if (d.pha) continue;
+          luot++; dangLuot = d; veDong();
+          const ok = await hoiLuot(d, `Lượt ${luot}/${soCau} · ${d.ten}`);
+          if (!song) return;
+          if (ok === null) break;
+          daHoi++;
+          if (ok) { d.dung++; d.tien += 50; noi(d.o, "+50", "#8ce99a"); }
+          if (d.dao > 0) {
+            if (ok) { d.dao = 0; ghi(`✅ ${d.ten} trả lời đúng, rời Đảo hoang!`); }
+            else { d.dao--; ghi(`🏝️ ${d.ten} vẫn mắc kẹt${d.dao ? "" : " (lượt sau được đi)"}`); veDong(); if (luot < soCau) await choBam("Lượt tiếp ▶", 6); continue; }
+          }
+          let doiDoi = 0;
+          while (song && !daXong) {
+            const [a, b] = await gieo();
+            ghi(`🎲 ${d.ten} gieo ${a} + ${b} = ${a + b}`);
+            await cho(350);
+            await diBuoc(d, a + b);
+            await xuLyO(d, ok);
+            if (!song || await kiemThang(d)) break;
+            if (d.pha || d.dao || a !== b || ++doiDoi > 1) break;
+            H.bao("🎲 Đổ đôi! Thêm lượt", 1400); noi(d.o, "Thêm lượt!", "#74c0fc"); await cho(900);
+          }
+          if (!song || daXong) return;
+          veDong();
+          if (luot < soCau && doi.filter((x) => !x.pha).length > 1) await choBam("Lượt tiếp ▶", 7);
+        }
+        if (!song || daXong) return;
+        if (!daHoi) {
+          oThe.innerHTML = `<div class="xv-trong"><b>Chưa có câu hỏi nào.</b><span>Thầy cô chọn đề hoặc dán câu hỏi ở màn thiết lập.</span></div>`;
+          const [b] = datNut(["Về thiết lập", ""]); b.addEventListener("click", () => ctx.thoat && ctx.thoat()); return;
+        }
+        await ketThucVan(null);
+      };
+      choi().catch((e) => { if (song) console.error(e && e.stack); });
+      return () => {
+        song = false; try { H.amVui && H.amVui.nen(false); } catch (e) {} if (v3 && v3.don) { try { v3.don(); } catch (e) {} } henGio.forEach(clearTimeout); henGio.clear(); demNguoc.forEach(clearInterval); demNguoc.clear();
+        if (phong && giaiDoan === "hoi") { try { phong.dongCau(); } catch (e) {} }
+      };
+    },
+  });
+})();
+
+} catch (e) { console.warn('Trò xuyen-viet.js lỗi:', e); }
 </script>
 <script>/* src/kho.js */
 /* ===== Kho câu hỏi trò chơi (#/kho) – theo môn =====
