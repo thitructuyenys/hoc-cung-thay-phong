@@ -1,0 +1,34 @@
+name: Sắp xếp tệp đợt BD
+# Chạy một lần: đưa 3 tệp trong gói zip về đúng chỗ (kiểm mã từng tệp), đẩy lên, rồi tự xóa tệp này.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sap-xep-dot-bd.yml']
+permissions:
+  contents: write
+concurrency:
+  group: sap-xep-dot-bd
+  cancel-in-progress: false
+jobs:
+  sapxep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Đổi tên tệp
+        run: |
+          set -euo pipefail
+          kiem() { h=$(git hash-object "$1"); case "$h" in "$2"*) ;; *) echo "Sai mã $1 ($h)"; exit 1;; esac; }
+          test -f upload-9041011ecc7cd92b.zip || { echo 'Thiếu gói zip'; exit 1; }
+          mkdir -p /tmp/z && unzip -q upload-9041011ecc7cd92b.zip -d /tmp/z
+          test -f upload-0a57350f629a099f.zip || { echo 'Thiếu gói zip 2'; exit 1; }
+          mkdir -p /tmp/z2 && unzip -q upload-0a57350f629a099f.zip -d /tmp/z2
+          kiem /tmp/z2/cai-app.html f4184335; cp -f /tmp/z2/cai-app.html cai-app.html; git add cai-app.html
+          kiem /tmp/z/idx_faq18.js ad60dc51; mkdir -p "$(dirname idx_faq18.js)"; cp -f /tmp/z/idx_faq18.js idx_faq18.js; git add idx_faq18.js
+          kiem /tmp/z/phien.json 71fb4f6c; mkdir -p "$(dirname phien.json)"; cp -f /tmp/z/phien.json phien.json; git add phien.json
+          git rm -q upload-9041011ecc7cd92b.zip upload-0a57350f629a099f.zip
+          git rm -q .github/workflows/sap-xep-dot-bd.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Sắp xếp tệp đợt BD (3 tệp, 2 gói)"
+          git push
