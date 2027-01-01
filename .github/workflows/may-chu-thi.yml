@@ -50,19 +50,40 @@ jobs:
           test -n "$S" || { echo "::error::Không có tên miền workers.dev. Khóa cần quyền Workers Scripts: Edit."; exit 1; }
           echo "Tên miền: $S.workers.dev"
           echo "s=$S" >> "$GITHUB_OUTPUT"
-      - name: Kho D1
+      - name: Kho D1 (đặt ở châu Á)
+        # Đợt BA 1/1/2027 (thầy Phong 31/12 "3 ngày nữa không ai thi nên cứ làm thoải mái"): kho bài cũ hctp-thi đặt xa (Bắc Mỹ) thì
+        # tạo kho mới hctp-thi-apac ở châu Á, chép đủ bài sang, máy chủ thi dùng kho mới; kho cũ giữ nguyên để dự phòng.
         working-directory: may-chu-thi
         run: |
           set -euo pipefail
           npm i -g wrangler@4 >/dev/null 2>&1
-          ID=$(wrangler d1 list --json 2>/dev/null | jq -r '.[] | select(.name=="hctp-thi") | .uuid' | head -1)
-          if [ -z "$ID" ]; then
-            wrangler d1 create hctp-thi
-            ID=$(wrangler d1 list --json | jq -r '.[] | select(.name=="hctp-thi") | .uuid' | head -1)
+          API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database"
+          vung() { curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API/$1" | jq -r '.result.running_in_region // .result.primary_location_hint // .result.region // "?"'; }
+          dem() { wrangler d1 execute "$1" --remote --json --command "select (select count(*) from bai2) bai, (select count(*) from hs2) hs, (select count(*) from phong) phong" 2>/dev/null | jq -c '.[0].results[0]' || echo '?'; }
+          ID_CU=$(wrangler d1 list --json 2>/dev/null | jq -r '.[] | select(.name=="hctp-thi") | .uuid' | head -1)
+          ID=$(wrangler d1 list --json 2>/dev/null | jq -r '.[] | select(.name=="hctp-thi-apac") | .uuid' | head -1)
+          TEN=hctp-thi-apac
+          if [ -n "$ID_CU" ]; then V=$(vung "$ID_CU"); echo "Kho cũ hctp-thi đang ở vùng: $V"; else V=""; fi
+          if [ -z "$ID" ] && [ -n "$ID_CU" ] && [ "$(echo "$V" | tr a-z A-Z)" = "APAC" ]; then
+            echo "Kho cũ đã ở châu Á, giữ kho cũ."; TEN=hctp-thi; ID=$ID_CU
+          elif [ -z "$ID" ]; then
+            echo "Tạo kho mới ở châu Á: $TEN"
+            wrangler d1 create "$TEN" --location=apac
+            ID=$(wrangler d1 list --json | jq -r '.[] | select(.name=="hctp-thi-apac") | .uuid' | head -1)
+            test -n "$ID" || { echo "::error::Không tạo được kho D1 mới. Khóa cần quyền D1: Edit."; exit 1; }
+            if [ -n "$ID_CU" ]; then
+              echo "Chép bài từ kho cũ sang kho mới"
+              huy() { echo "::error::$1 Đã xóa kho mới; máy chủ thi vẫn dùng kho cũ."; wrangler d1 delete "$TEN" -y || true; exit 1; }
+              wrangler d1 export hctp-thi --remote --output=kho-cu.sql || huy "Chưa chép được bài từ kho cũ."
+              wrangler d1 execute "$TEN" --remote --file=kho-cu.sql -y || huy "Chưa đưa được bài vào kho mới."
+              A=$(dem hctp-thi); B=$(dem "$TEN"); echo "Kho cũ: $A"; echo "Kho mới: $B"
+              { [ "$A" != "?" ] && [ "$A" = "$B" ]; } || huy "Số bài ở kho mới khác kho cũ."
+              rm -f kho-cu.sql
+            fi
           fi
-          test -n "$ID" || { echo "::error::Không tạo được kho D1. Khóa cần quyền D1: Edit."; exit 1; }
-          sed -i "s/DIEN_KHI_CHAY/$ID/" wrangler.toml
-          wrangler d1 execute hctp-thi --remote --file=schema.sql -y
+          echo "Máy chủ thi dùng kho: $TEN ($(vung "$ID"))"
+          sed -i "s/database_name = \"hctp-thi\"/database_name = \"$TEN\"/; s/DIEN_KHI_CHAY/$ID/" wrangler.toml
+          wrangler d1 execute "$TEN" --remote --file=schema.sql -y
       - name: Đưa máy chủ thi lên
         working-directory: may-chu-thi
         run: |
