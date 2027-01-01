@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Thử kết nối Google Drive · Học cùng thầy Phong</title>
+<title>Thử kết nối Google Drive · Phong Edu</title>
 <style>
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f0f8f2;color:#14261c;display:grid;place-items:center;min-height:100vh;padding:16px;box-sizing:border-box}
   .the{background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(15,40,28,.12);padding:24px;max-width:480px;width:100%;box-sizing:border-box}
@@ -43,7 +43,7 @@
   }
   function taoTep(tok) {
     var ranh = "thu" + Date.now(), luc = new Date().toLocaleString("vi-VN");
-    var meta = { name: "thu-sao-luu.txt", mimeType: "text/plain", description: "Tệp thử kết nối của trang Học cùng thầy Phong" };
+    var meta = { name: "thu-sao-luu.txt", mimeType: "text/plain", description: "Tệp thử kết nối của trang Phong Edu" };
     var than = "--" + ranh + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + JSON.stringify(meta) + "\r\n--" + ranh +
       "\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\nThử kết nối Google Drive thành công lúc " + luc + ".\r\n--" + ranh + "--";
     return fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink", {

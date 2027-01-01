@@ -451,3 +451,11 @@ footer.ft{background:var(--brand);color:var(--brand-ink);padding:40px 20px 22px;
 .tk-av{width:32px;height:32px;border-radius:50%;background:var(--brand);color:var(--brand-ink,#fff);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;flex:none;overflow:hidden;line-height:1}
 .tk-av img{width:100%;height:100%;object-fit:cover;display:block}
 @media (max-width:900px){.hbtn.co-ten{padding:3px!important;max-width:none}.hbtn.co-ten .tx{display:none!important}}
+/* Đợt BB 1/1/2027 (việc 149, thầy Phong "Biểu tượng tìm kiếm và học cùng thầy phong chồng lên nhau"): tên trang co gọn "…" khi thiếu chỗ,
+   không để nút tìm/đăng nhập/chuông/giao diện/menu đè lên chữ; màn rất hẹp chỉ giữ biểu tượng. Mọi giao diện dùng chung. */
+header.top .top-in>a.logo{min-width:0;flex-shrink:1;overflow:hidden}
+header.top .top-in>a.logo .logo-mark{flex:none}
+header.top .top-in>a.logo .logo-tx{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header.top .top-in>:not(a.logo):not(nav){flex-shrink:0}
+@media (max-width:420px){header.top .top-in{gap:5px}header.top .top-in>.hbtn:not(.burger),header.top .top-in>.burger,header.top .top-in>.tb-chuong:not([hidden]){min-width:38px;min-height:38px;width:38px;height:38px}}
+@media (max-width:340px){header.top .top-in>a.logo .logo-tx{display:none}header.top .top-in>a.logo{flex:1 1 auto}}

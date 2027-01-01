@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Trò chơi lớp học · Học cùng Thầy Phong</title>
+<title>Trò chơi lớp học · Phong Edu</title>
 <meta name="description" content="Trò chơi ôn bài trên lớp: chiếu máy chiếu, học sinh dùng điện thoại làm tay cầm.">
 <meta name="theme-color" content="#0f5a3c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -443,7 +443,7 @@ a.the-tro{color:var(--ink);text-decoration:none}
 <div id="app"><div class="dang-tai">Đang tải…</div></div>
 <noscript>Trang này cần bật JavaScript.</noscript>
 <script>/* src/chung.js */
-/* ===== HCTP – lõi trò chơi lớp học (Học cùng Thầy Phong) =====
+/* ===== HCTP – lõi trò chơi lớp học (Phong Edu) =====
    Mọi trò dùng window.HCTP. Không chứa đáp án gửi xuống điện thoại. */
 const SB_URL = "https://qoigfrlxvkekimkkzydk.supabase.co";
 const SB_KEY = "sb_publishable_7pQgfP01rwPhTF5JJsmgcw_4pFDj5Z0";
@@ -714,7 +714,7 @@ HCTP.goiKho = async (hanh_dong, du) => {
   const sb = await HCTP.hanGio(HCTP.sb());
   const { data } = await HCTP.hanGio(sb.auth.getSession());
   const token = data && data.session && data.session.access_token;
-  if (!token && hanh_dong !== "ds_bo") throw new Error(hanh_dong === "lay_bo" ? "Cần đăng nhập trang Học cùng Thầy Phong để dùng bộ câu hỏi trong kho game" : "Thầy cô cần đăng nhập ở trang Học cùng Thầy Phong");
+  if (!token && hanh_dong !== "ds_bo") throw new Error(hanh_dong === "lay_bo" ? "Cần đăng nhập trang Phong Edu để dùng bộ câu hỏi trong kho game" : "Thầy cô cần đăng nhập ở trang Phong Edu");
   const r = await HCTP.hanGio(fetch(SBG_URL + "/functions/v1/kho-game", { method: "POST", headers: Object.assign({ "Content-Type": "application/json", apikey: SBG_KEY }, token ? { Authorization: "Bearer " + token } : {}), body: JSON.stringify({ hanh_dong, ...du }) }), 20000);
   let j = null; try { j = await r.json(); } catch (e) {}
   if (!r.ok || !j || !j.ok) throw new Error((j && j.loi) || "Kho trò chơi không phản hồi (mã " + r.status + ")");
@@ -8097,7 +8097,7 @@ ${S}.doc .pn-chu{display:none}
 </script>
 <script>/* games/ruong-bac-thang.js */
 try {
-/* ===== Chia Ruộng Bậc Thang – trò tư duy tự chơi (Học cùng Thầy Phong) =====
+/* ===== Chia Ruộng Bậc Thang – trò tư duy tự chơi (Phong Edu) =====
    Lưới ô vuông có một số ô ghi số. Chia cả lưới thành các mảnh ruộng hình chữ nhật,
    mỗi mảnh chứa đúng một số và có số ô bằng số đó. */
 (() => {
@@ -8685,7 +8685,7 @@ try {
 </script>
 <script>/* games/san-khau.js */
 try {
-/* ===== Sân Khấu Tri Thức – gameshow chọn ô (Học cùng Thầy Phong) =====
+/* ===== Sân Khấu Tri Thức – gameshow chọn ô (Phong Edu) =====
    Các đội lần lượt chọn ô trên bảng 4 chặng; lật ô, trả lời câu hỏi để ghi điểm.
    Ô sự kiện: Ngôi sao may mắn, Hộp quà, Cơ hội cho tất cả. GV bấm thay các đội. */
 (() => {
@@ -13848,7 +13848,7 @@ try {
     const veTren = (trangThaiKetNoi) => {
       const d = tt && (tt.doi || []).find((x) => x.id === doiCuaToi);
       tren.innerHTML = p ? `<span>Phòng ${esc(ma)}${trangThaiKetNoi ? ` · <em class="tc-mang">${esc(trangThaiKetNoi)}</em>` : ""}</span><span class="tc-ai"><span class="tc-ten">${esc(ten)}</span>${d ? `<span class="tc-doi" style="background:${esc(d.mau)}">${esc(d.ten)}</span>` : ""}</span>`
-        : `<a class="tc-ve" href="../">← Học cùng Thầy Phong</a><span></span>`;
+        : `<a class="tc-ve" href="../">← Phong Edu</a><span></span>`;
     };
     let tatSanh = null, nhapTenDoi = null;
     const man = (html, cls = "") => { dungGio(); if (tatSanh) { const t = tatSanh; tatSanh = null; Promise.resolve(t).then((f) => f && f()).catch(() => {}); } than.className = "tc-than " + cls; than.innerHTML = html; return than; };
@@ -14139,7 +14139,7 @@ try {
   /* ---------- thanh trên ---------- */
   const veTren = () => {
     const t = el("header", "s-tren");
-    t.innerHTML = `<a class="ve" href="../" aria-label="Về trang chủ Học cùng Thầy Phong"><span class="logo" aria-hidden="true">P</span><span class="s-ten">Học cùng Thầy Phong</span></a>
+    t.innerHTML = `<a class="ve" href="../" aria-label="Về trang chủ Phong Edu"><span class="logo" aria-hidden="true">P</span><span class="s-ten">Phong Edu</span></a>
       <a class="s-nut s-ve-sanh" href="#/" title="Sảnh trò chơi"><span aria-hidden="true">🎮</span><span class="chu">Trò chơi</span></a>
       <span class="gian"></span><span class="nd"></span>
       <span class="s-gv" hidden><a class="s-nut" href="#/kho" title="Kho câu hỏi"><span aria-hidden="true">📚</span><span class="chu">Kho câu hỏi</span></a><a class="s-nut" href="#/ket-qua" title="Kết quả"><span aria-hidden="true">📊</span><span class="chu">Kết quả</span></a></span>
