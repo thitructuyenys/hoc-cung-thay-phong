@@ -73,6 +73,8 @@ jobs:
             test -n "$ID" || { echo "::error::Không tạo được kho D1 mới. Khóa cần quyền D1: Edit."; exit 1; }
             if [ -n "$ID_CU" ]; then
               echo "Chép bài từ kho cũ sang kho mới"
+              sed -i "s/DIEN_KHI_CHAY/$ID_CU/" wrangler.toml
+              printf '\n[[d1_databases]]\nbinding = "DB_MOI"\ndatabase_name = "%s"\ndatabase_id = "%s"\n' "$TEN" "$ID" >> wrangler.toml
               huy() { echo "::error::$1 Đã xóa kho mới; máy chủ thi vẫn dùng kho cũ."; wrangler d1 delete "$TEN" -y || true; exit 1; }
               wrangler d1 export hctp-thi --remote --output=kho-cu.sql || huy "Chưa chép được bài từ kho cũ."
               wrangler d1 execute "$TEN" --remote --file=kho-cu.sql -y || huy "Chưa đưa được bài vào kho mới."
@@ -81,6 +83,7 @@ jobs:
               rm -f kho-cu.sql
             fi
           fi
+          git checkout -- wrangler.toml
           echo "Máy chủ thi dùng kho: $TEN ($(vung "$ID"))"
           sed -i "s/database_name = \"hctp-thi\"/database_name = \"$TEN\"/; s/DIEN_KHI_CHAY/$ID/" wrangler.toml
           wrangler d1 execute "$TEN" --remote --file=schema.sql -y
