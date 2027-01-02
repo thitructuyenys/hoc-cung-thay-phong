@@ -1,5 +1,5 @@
 {
-  "ban": "20270102c",
+  "ban": "20270102d",
   "ghi_chu": "Số phiên bản từng tệp module. Sửa một module: tải tệp đó + tệp này (đổi số). 'tat': tắt khẩn cấp module lỗi. 'quan_tri': các phần của trang quản trị, nạp theo thứ tự.",
   "module": {
     "dich-vu": {
@@ -26,7 +26,7 @@
     "tro-giup": {
       "ten": "Câu hỏi thường gặp",
       "tep": {
-        "idx_faq18.js": "20270102c"
+        "idx_faq18.js": "20270102d"
       }
     },
     "dem-luot": {
@@ -67,13 +67,13 @@
       "id": "qt-khung",
       "ten": "Khung quản trị: đăng nhập, danh sách đề, điều hướng tab, hộp thoại",
       "tep": "core/qt-khung.js",
-      "v": "20270102a"
+      "v": "20270102d"
     },
     {
       "id": "thi-soan-de",
       "ten": "Soạn đề: trình soạn, nhập Word/Excel, mã phòng",
       "tep": "mod/thi/qt-soan-de.js",
-      "v": "20270102c"
+      "v": "20270102d"
     },
     {
       "id": "chat-qt",
@@ -85,7 +85,7 @@
       "id": "thi-quan-ly",
       "ten": "Ngân hàng câu hỏi, giám sát, chấm, thống kê, học sinh, dung lượng",
       "tep": "mod/thi/qt-quan-ly.js",
-      "v": "20270102a"
+      "v": "20270102d"
     },
     {
       "id": "thi-thu-muc",
@@ -133,7 +133,7 @@
       "id": "so-diem",
       "ten": "Sổ điểm",
       "tep": "mod/so-diem/qt.js",
-      "v": "20261231b"
+      "v": "20270102d"
     },
     {
       "id": "lop-hoc",
@@ -229,7 +229,7 @@
       "id": "cham-phieu",
       "ten": "Chấm phiếu trắc nghiệm giấy bằng ảnh hoặc camera",
       "tep": "mod/cham-phieu/qt.js",
-      "v": "20270102c"
+      "v": "20270102d"
     }
   ]
 }
