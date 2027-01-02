@@ -1,0 +1,90 @@
+/* mod/trang-chu/gon-2-3.css — thu gọn các khối trang chủ còn khoảng ⅔ (24/12/2026).
+   Thầy Phong: "tất cả các khối chưa thu gọn lại thành ⅔ ở giao diện trang chủ".
+   Chỉ đổi kích thước (khoảng cách, cỡ chữ, bề rộng tối thiểu của thẻ), không đổi màu: hợp với cả 10 giao diện (core/giao-dien-10.css).
+   Nạp SAU mọi tệp CSS khác của index.html. Bỏ tệp này là trang về như cũ.
+   Máy tính, iPad (từ 700px): thẻ nhỏ còn ⅔ nên một hàng chứa nhiều thẻ hơn. Điện thoại (dưới 700px, bố cục riêng): thẻ trò chơi 2 cột, thẻ gọn hơn. */
+
+/* ---------- máy tính + iPad ---------- */
+@media (min-width:700px){
+  /* khối mở đầu */
+  html body .hero{padding:19px 22px;gap:21px;border-radius:20px}
+  html body .hero h1{font-size:clamp(1.5rem,3.3vw,2.2rem)}
+  html body .hero p.lead{margin-top:9px;font-size:.98rem}
+  html body .hero .actions{margin-top:15px;gap:9px}
+  html body .hero>div:last-child{font-size:.88em}
+  /* 4 ô Bài giảng / Luyện tập / Công cụ / Hoạt động */
+  html body .grid4{grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:11px;margin-top:19px}
+  html body .grid4>.card{padding:17px 17px 18px;min-height:0}
+  html body .grid4 .card h3,html body .grid4 .go.kcard h3{font-size:1.1rem}
+  html body .grid4 .card p{font-size:.88rem;line-height:1.45}
+  /* lộ trình theo lớp */
+  html body .path{gap:11px;margin-top:11px}
+  html body .path>.card{padding:17px 17px 18px}
+  html body .path h3{font-size:1.02rem;margin-bottom:5px}
+  html body .path ul{font-size:.86rem}
+  /* thẻ trò chơi */
+  html body .ggrid{grid-template-columns:repeat(auto-fill,minmax(167px,1fr));gap:12px}
+  html body .ggrid>.card{padding:10px 10px 11px;gap:5px}
+  html body .ggrid .kcard h3,html body .ggrid .card h3{font-size:1rem;line-height:1.2}
+  html body .ggrid .kcard p,html body .ggrid .card p{font-size:.82rem;line-height:1.4}
+  html body .ggrid .gm-acts{gap:6px;margin-top:3px}
+  html body .ggrid .btn{padding:5px 11px;font-size:.82rem}
+  html body .ggrid img{max-height:110px;object-fit:cover}
+  /* bài giảng, hoạt động */
+  html body .lessons{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:11px}
+  html body .lessons>.card{padding:13px}
+  html body .lessons .card h3{font-size:1rem}
+  html body .lessons .card p{font-size:.85rem}
+  html body .acts{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:17px 15px}
+  html body .acts>.card{padding:13px}
+  html body .acts .card h3{font-size:1.02rem}
+  html body .acts .card p{font-size:.86rem}
+  /* bài viết mới */
+  html body .tbb-khu{margin-top:30px}
+  html body .tbb-ds{gap:15px}
+  html body .tbb-the{grid-template-columns:minmax(0,26%) minmax(0,1fr);gap:19px;padding:15px;border-radius:18px}
+  html body .tbb-anh{border-radius:14px}
+  html body .tbb-anh-chu{font-size:2rem}
+  html body .tbb-tt{font-size:clamp(1rem,1.5vw,1.2rem)}
+  html body .tbb-tom{margin-top:8px;line-height:1.55;-webkit-line-clamp:3}
+  html body .tbb-nut{margin-top:12px;padding:8px 18px;font-size:.85rem}
+  /* cách học */
+  html body .hoc2{gap:23px;margin-top:13px}
+  html body .gbig{padding:20px 20px 17px!important;gap:9px}
+  html body .gbig .gtt{font-size:clamp(1.2rem,2.2vw,1.55rem)!important}
+  html body .gbig p{font-size:.95rem}
+  html body .mcard{padding:15px 14px 13px}
+  html body .mcard .m-q{font-size:1.05rem}
+  /* đầu mỗi mục */
+  html body .sec-head h2{font-size:clamp(1.25rem,2.4vw,1.7rem)}
+}
+@media (min-width:700px) and (max-width:900px){
+  html body .tbb-the{grid-template-columns:minmax(0,32%) minmax(0,1fr);gap:14px;padding:13px}
+  html body .tbb-anh{aspect-ratio:4/3}
+  html body .path{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* ---------- điện thoại (bố cục riêng) ---------- */
+@media (max-width:699px){
+  html body .ggrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  html body .ggrid>.card{padding:10px;gap:4px}
+  html body .ggrid .kcard h3,html body .ggrid .card h3{font-size:.95rem;line-height:1.2}
+  html body .ggrid .kcard p,html body .ggrid .card p{font-size:.8rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  html body .ggrid .btn{padding:5px 10px;font-size:.8rem}
+  html body .lessons{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  html body .lessons>.card{padding:11px}
+  html body .lessons .card h3{font-size:.95rem}
+  html body .lessons .card p{font-size:.8rem}
+  html body .acts{gap:12px}
+  html body .acts>.card{padding:12px}
+  html body .tbb-ds{gap:12px}
+  html body .tbb-the{grid-template-columns:minmax(0,34%) minmax(0,1fr);align-items:start;padding:10px;gap:11px;border-radius:16px}
+  html body .tbb-anh{aspect-ratio:1/1;border-radius:12px}
+  html body .tbb-anh-chu{font-size:1.6rem}
+  html body .tbb-meta{font-size:.74rem;margin-bottom:3px}
+  html body .tbb-tt{font-size:.98rem}
+  html body .tbb-tom{-webkit-line-clamp:2;margin-top:4px;font-size:.85rem;line-height:1.45}
+  html body .tbb-nut{width:auto;margin-top:7px;padding:6px 13px;font-size:.78rem;gap:6px}
+  html body .gbig{padding:16px 15px 14px!important}
+  html body .mcard{padding:13px 12px 11px}
+}

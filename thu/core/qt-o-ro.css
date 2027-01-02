@@ -1,0 +1,65 @@
+/* đợt R 24/12/2026 — Phong: "các ô cho viền đậm lên màu đậm lên cho dễ nhìn", "khoảng cách trên dưới sao sát vậy làm cách ra",
+   "nếu diện tích ô dài quá thì thu nhỏ lại để tiết kiệm không gian chứ gì mà làm dài ra rồi nhảy xuống dưới".
+   Nạp sau cùng trong quan-tri.html. Chỉ đổi viền, khoảng cách, lưới ô; không đổi chức năng. */
+:root{--o-vien:#94ad9d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--o-vien:#56786a}}
+:root[data-theme="dark"]{--o-vien:#56786a}
+
+/* viền ô đậm, rõ */
+.inp,.rtf,.oitem,.qcard{border-width:2px;border-color:var(--o-vien)}
+.main .fm-o .inp,.dlg .fm-o .inp,.fm-o .inp{border:2px solid var(--o-vien)}
+.inp:hover,.rtf:hover,.fm-o .inp:hover{border-color:var(--muted)}
+.inp:focus,.fm-o .inp:focus,.main .fm-o .inp:focus,.dlg .fm-o .inp:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 20%,transparent)}
+.rtf:focus,.rtf:focus-within{border-color:var(--brand)}
+.oitem.right{border-color:var(--good)}
+.qcard.bad{border-color:var(--bad)}
+
+/* khoảng cách trên dưới thoáng hơn */
+.field{gap:6px}
+.form{gap:18px 18px}
+.qcard{padding:16px 18px}
+.qcard+.qcard{margin-top:18px}
+.ogrid{gap:12px 12px;margin-top:12px}
+.oitem{padding:6px 10px}
+.dsrow{margin-top:12px}
+.qcard details.lg-sua{margin-top:14px}
+.qcard details.lg-sua>summary{padding:4px 0;cursor:pointer}
+.qcard details.lg-sua[open]>summary{margin-bottom:8px}
+.qcard .qmeta{margin-top:12px}
+
+/* lưới ô thẳng hàng: ô không kéo giãn theo ô bên cạnh, chữ ghi chú nằm dưới ô */
+.form{align-items:start}
+.form>.field{align-content:start;min-width:0}
+.form .field>.hint{font-weight:400;font-size:.82rem;color:var(--muted);line-height:1.4;display:block}
+.form .inp.o-ngan{max-width:240px}
+.form .field.f-chk{padding-top:28px;gap:8px}
+@media (max-width:900px){.form .field.f-chk{padding-top:0}}
+
+/* mục Cách thi: dòng ghi chú của ô camera nằm dưới chữ, không tách thành cột; ô mã phòng vừa đủ */
+#vEdit #wCamera{flex-wrap:wrap}
+#vEdit #wCamera>.hint{flex:1 0 100%;padding-left:28px;margin-top:-4px}
+#vEdit #fMaPhong{max-width:280px}
+#vEdit .row[style*="nowrap"]:has(#fMaPhong){justify-content:flex-start}
+
+/* ---- gom gọn mọi màn quản trị (Phong: "tất cả đều gom gọn lại chứ không riêng phần đó") ---- */
+/* lưới ô mẫu form quản trị: ô không kéo giãn theo ô cạnh, ghi chú nằm dưới ô */
+.fm-luoi{align-items:start;gap:16px 18px}
+.fm-o{gap:6px}
+/* ô số, ô ngày, ô giờ: vừa nội dung, không kéo dài hết hàng */
+.main .fm-o>input.inp[type=number],.dlg .fm-o>input.inp[type=number],.main .field>input.inp[type=number],.dlg .field>input.inp[type=number]{max-width:240px}
+.main .fm-o>input.inp[type=date],.main .fm-o>input.inp[type=time],.main .fm-o>input.inp[type=datetime-local],.dlg .fm-o>input.inp[type=date],.dlg .fm-o>input.inp[type=datetime-local],
+.main .field>input.inp[type=date],.main .field>input.inp[type=time],.main .field>input.inp[type=datetime-local]{max-width:280px}
+.main .card input.inp[type=number]:not(td input):not(.row input){max-width:240px}
+/* ô thống kê nhỏ gọn, không rớt một ô lẻ xuống hàng dưới */
+.kpis{grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px}
+.kpi{padding:10px 12px}.kpi b{font-size:1.4rem}.kpi span{font-size:.82rem}
+/* thanh lọc ở đầu mỗi màn: xếp gọn, xuống hàng đều */
+.main .head{gap:12px 16px;flex-wrap:wrap}
+.main .head>.row{gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:600px){.main .head>.row{justify-content:flex-start}}
+#vBank .kpis{margin-top:14px}
+
+/* Phân quyền: bảng có giới hạn chiều cao mà không cuộn nên các dòng tràn đè lên dòng ghi chú và nút Lưu quyền (Phong 09:09 "bố cục ở đây bị lỗi") */
+.fm-bang{overflow:auto}
+.pq-bang{max-height:none;overflow:visible}
+@media (max-width:600px){.pq-bang{overflow:visible}}

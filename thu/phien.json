@@ -1,0 +1,235 @@
+{
+  "ban": "20270102b",
+  "ghi_chu": "Số phiên bản từng tệp module. Sửa một module: tải tệp đó + tệp này (đổi số). 'tat': tắt khẩn cấp module lỗi. 'quan_tri': các phần của trang quản trị, nạp theo thứ tự.",
+  "module": {
+    "dich-vu": {
+      "ten": "Nén ảnh, người online",
+      "tep": {
+        "nen_anh.js": "18",
+        "online.js": "20261225y2",
+        "core/online-cham.js": "20261222g"
+      }
+    },
+    "thong-bao": {
+      "ten": "Thông báo & bài đăng",
+      "tep": {
+        "idx_tb.js": "20261230a"
+      }
+    },
+    "chat": {
+      "ten": "Nhắn tin",
+      "tep": {
+        "chat18_core.js": "20261226ab",
+        "idx_chat.js": "20261230a"
+      }
+    },
+    "tro-giup": {
+      "ten": "Câu hỏi thường gặp",
+      "tep": {
+        "idx_faq18.js": "20270102a"
+      }
+    },
+    "dem-luot": {
+      "ten": "Bộ đếm lượt ghé",
+      "tep": {
+        "dem_luot.js": "20261230a"
+      }
+    },
+    "phien-dung": {
+      "ten": "Tự đăng xuất khi để yên, báo có bản cập nhật",
+      "tep": {
+        "core/phien-dung.js": "20270101b"
+      }
+    },
+    "app-dt": {
+      "ten": "Điện thoại kiểu app: lưới chức năng, thanh dưới, nhân vật trợ giúp; báo tin nhắn mới; báo đề đang chờ làm",
+      "tep": {
+        "core/bao-tin.js": "20261225y2",
+        "mod/trang-chu/app-dt.js": "20270101b",
+        "core/de-cho.js": "20261225z"
+      }
+    }
+  },
+  "trang": {
+    "chu": [
+      "dich-vu",
+      "thong-bao",
+      "chat",
+      "tro-giup",
+      "dem-luot",
+      "phien-dung",
+      "app-dt"
+    ]
+  },
+  "tat": [],
+  "quan_tri": [
+    {
+      "id": "qt-khung",
+      "ten": "Khung quản trị: đăng nhập, danh sách đề, điều hướng tab, hộp thoại",
+      "tep": "core/qt-khung.js",
+      "v": "20270102a"
+    },
+    {
+      "id": "thi-soan-de",
+      "ten": "Soạn đề: trình soạn, nhập Word/Excel, mã phòng",
+      "tep": "mod/thi/qt-soan-de.js",
+      "v": "20270102a"
+    },
+    {
+      "id": "chat-qt",
+      "ten": "Tin nhắn của giáo viên",
+      "tep": "mod/chat/qt.js",
+      "v": "20261227b"
+    },
+    {
+      "id": "thi-quan-ly",
+      "ten": "Ngân hàng câu hỏi, giám sát, chấm, thống kê, học sinh, dung lượng",
+      "tep": "mod/thi/qt-quan-ly.js",
+      "v": "20270102a"
+    },
+    {
+      "id": "thi-thu-muc",
+      "ten": "Thư mục gom đề thi",
+      "tep": "mod/thi/qt-thu-muc.js",
+      "v": "20261225x"
+    },
+    {
+      "id": "ngan-hang",
+      "ten": "Ngân hàng câu hỏi theo khối, chủ đề, bài",
+      "tep": "mod/ngan-hang/qt.js",
+      "v": "20270102a"
+    },
+    {
+      "id": "nguoi-dung",
+      "ten": "Người dùng và phân quyền",
+      "tep": "mod/he-thong/qt-nguoi-dung.js",
+      "v": "20261228d"
+    },
+    {
+      "id": "phan-quyen",
+      "ten": "Phân quyền: quyền theo vai trò, quyền riêng, số phút tự đăng xuất",
+      "tep": "mod/he-thong/qt-phan-quyen.js",
+      "v": "20270102a"
+    },
+    {
+      "id": "mon-hoc",
+      "ten": "Môn học",
+      "tep": "mod/he-thong/qt-mon.js",
+      "v": "20261221b"
+    },
+    {
+      "id": "trang-chu-qt",
+      "ten": "Soạn trang chủ, giao diện của trang",
+      "tep": "mod/trang-chu/qt.js",
+      "v": "20270102a"
+    },
+    {
+      "id": "qt-giao-dien",
+      "ten": "Giao diện quản trị: tài khoản, chế độ sáng/tối, tổng quan",
+      "tep": "core/qt-giao-dien.js",
+      "v": "20261224u"
+    },
+    {
+      "id": "so-diem",
+      "ten": "Sổ điểm",
+      "tep": "mod/so-diem/qt.js",
+      "v": "20261231b"
+    },
+    {
+      "id": "lop-hoc",
+      "ten": "Lớp học và tài khoản học sinh",
+      "tep": "mod/lop-hoc/qt.js",
+      "v": "20261231d"
+    },
+    {
+      "id": "hs-tro-giup",
+      "ten": "HS trợ giúp: cấp quyền, soạn đề luyện tập, ngân hàng",
+      "tep": "mod/lop-hoc/tro-giup.js",
+      "v": "20261227a"
+    },
+    {
+      "id": "dung-luong",
+      "ten": "Dung lượng và lưu trữ",
+      "tep": "mod/he-thong/qt-dung-luong.js",
+      "v": "20261226ae"
+    },
+    {
+      "id": "sao-luu",
+      "ten": "Sao lưu và khôi phục dữ liệu lên Google Drive",
+      "tep": "mod/he-thong/qt-sao-luu.js",
+      "v": "20270101b"
+    },
+    {
+      "id": "thong-bao-qt",
+      "ten": "Thông báo và bài đăng",
+      "tep": "mod/thong-bao/qt.js",
+      "v": "20261226ae"
+    },
+    {
+      "id": "dem-luot-qt",
+      "ten": "Bộ đếm lượt ghé",
+      "tep": "mod/trang-chu/qt-dem-luot.js",
+      "v": "20261226ae"
+    },
+    {
+      "id": "bo-hinh-qt",
+      "ten": "Hình thẻ trò chơi trang chủ",
+      "tep": "mod/trang-chu/qt-bo-hinh.js",
+      "v": "20261226ae"
+    },
+    {
+      "id": "phien-dung",
+      "ten": "Tự đăng xuất khi để yên, báo có bản cập nhật",
+      "tep": "core/phien-dung.js",
+      "v": "20270101b"
+    },
+    {
+      "id": "bang-qt",
+      "ten": "Bảng dữ liệu: bấm tiêu đề sắp xếp, kéo co giãn cột",
+      "tep": "core/qt-bang.js",
+      "v": "20270101e"
+    },
+    {
+      "id": "cu-chi-qt",
+      "ten": "Menu chuột phải ở mọi mục, cử chỉ điện thoại (nhấn giữ, vuốt, kéo làm mới)",
+      "tep": "core/qt-cu-chi.js",
+      "v": "20261227a"
+    },
+    {
+      "id": "may-chu-thi-qt",
+      "ten": "Phòng thi (máy chủ thi riêng) ở Giám sát",
+      "tep": "mod/thi/qt-may-chu-thi.js",
+      "v": "20261230j"
+    },
+    {
+      "id": "theo-doi",
+      "ten": "Theo dõi máy chủ ở Tổng quan (đồng hồ, nút làm mới)",
+      "tep": "mod/he-thong/qt-theo-doi.js",
+      "v": "20270101a"
+    },
+    {
+      "id": "thi-bai-ngoai",
+      "ten": "Bài của em chưa có tài khoản, tải kết quả ca thi (Bảng điểm)",
+      "tep": "mod/thi/qt-bai-ngoai.js",
+      "v": "20261231a"
+    },
+    {
+      "id": "lich-su-luyen",
+      "ten": "Lịch sử luyện tập của học sinh vào không đăng nhập",
+      "tep": "mod/thi/qt-lich-su-luyen.js",
+      "v": "20261230k"
+    },
+    {
+      "id": "bai-giang-nhanh",
+      "ten": "Bài giảng rẽ nhánh theo ngưỡng điểm",
+      "tep": "mod/bai-giang/qt.js",
+      "v": "20270102a"
+    },
+    {
+      "id": "cham-phieu",
+      "ten": "Chấm phiếu trắc nghiệm giấy bằng ảnh hoặc camera",
+      "tep": "mod/cham-phieu/qt.js",
+      "v": "20270102b"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+/* Giao diện quản trị, tách từ core/qt.css (đợt C 21/12/2026). quan-tri.html nạp các tệp theo đúng thứ tự cũ. */
+/* qt_dl.css (18/12): Dung lượng đã dùng, Đang online (Tổng quan), tab Dung lượng & lưu trữ */
+.qdl-hang{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin:12px 0 4px;min-width:0}
+.qdl-the{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 6px 18px rgba(15,40,28,.06);min-width:0}
+.qdl-the[hidden]{display:none}
+.qdl-dau{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.qdl-dau>b{display:inline-flex;align-items:center;gap:6px;font-size:1rem;font-weight:800}
+.qdl-lk{font-size:.84rem;font-weight:700;color:var(--brand);text-decoration:none;white-space:nowrap}
+.qdl-lk:hover{text-decoration:underline}
+.qdl-dlnd .dl-row{margin:6px 0}
+.qdl-dlnd .dl-row>b{font-size:.9rem}
+/* cảnh báo dung lượng: vàng > 80%, đỏ > 95% */
+.qdl-bao{display:flex;flex-direction:column;gap:2px;border-radius:12px;padding:9px 12px;margin:2px 0 8px;font-size:.88rem;line-height:1.45;border:1px solid}
+.qdl-bao.vang{background:#fef6dc;border-color:#f5c542;color:#6b4a00}
+.qdl-bao.do{background:#fde7e4;border-color:#ef6b55;color:#8a1f0f}
+:root[data-theme="dark"] .qdl-bao.vang{background:rgba(245,197,66,.13);border-color:rgba(245,197,66,.55);color:#ffd977}
+:root[data-theme="dark"] .qdl-bao.do{background:rgba(239,107,85,.15);border-color:rgba(239,107,85,.6);color:#ffb3a6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .qdl-bao.vang{background:rgba(245,197,66,.13);border-color:rgba(245,197,66,.55);color:#ffd977}:root:not([data-theme="light"]) .qdl-bao.do{background:rgba(239,107,85,.15);border-color:rgba(239,107,85,.6);color:#ffb3a6}}
+/* Đang online */
+.qdl-cham{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.22);animation:qdlNhip 2s ease-in-out infinite}
+@keyframes qdlNhip{50%{box-shadow:0 0 0 6px rgba(34,197,94,.06)}}
+@media (prefers-reduced-motion:reduce){.qdl-cham{animation:none}}
+.qdl-dem{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 7px;border-radius:99px;background:var(--brand);color:var(--brand-ink);font-size:.78rem;font-weight:800;margin-left:4px}
+.qdl-ds{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px;max-height:340px;overflow:auto;padding:2px}
+.qdl-ng{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);box-shadow:0 2px 10px rgba(15,40,28,.05);min-width:0}
+.qdl-av{--av:150;flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.2rem;color:#fff;background:linear-gradient(135deg,hsl(var(--av) 62% 48%),hsl(calc(var(--av) + 40) 62% 38%))}
+.qdl-ng.khach .qdl-av{background:var(--line);color:var(--muted)}
+.qdl-tt{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.qdl-r1{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;min-width:0}
+.qdl-ten{font-weight:800;font-size:.98rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.qdl-vai{font-size:.72rem;font-weight:700;color:var(--muted);background:var(--soft);border-radius:99px;padding:1px 8px;white-space:nowrap}
+.qdl-vai.v-giao_vien,.qdl-vai.v-quan_tri{color:var(--brand)}
+.qdl-lam{font-size:.9rem;color:var(--ink);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.qdl-luc{font-size:.8rem;color:var(--muted)}
+.qdl-rong{margin:4px 0}
+.qdl-mo{display:none;margin-top:10px}
+@media (max-width:600px){
+  .qdl-the{padding:12px;border-radius:16px}
+  .qdl-ds{grid-template-columns:1fr;max-height:none;overflow:visible}
+  .qdl-ds.qdl-gon .qdl-ng:nth-child(n+4){display:none}
+  .qdl-mo:not([hidden]){display:inline-flex}
+  .qdl-av{width:44px;height:44px;font-size:1.05rem}
+  .qdl-ng{border-radius:18px}
+}
+/* tab Dung lượng & lưu trữ */
+#vDL .qdl-tieude h1{font-size:1.5rem;font-weight:800;margin:2px 0 4px}
+#vDL .qdl-tieude{margin-bottom:12px;max-width:900px}
+#vDL .qdl-fm{margin:0 0 16px;max-width:1100px}
+.qdl-buoc{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.qdl-b{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.qdl-so{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--soft);color:var(--brand)}
+.qdl-b.xong .qdl-so{background:var(--good);color:#fff;font-size:0}
+.qdl-b.xong .qdl-so::after{content:"✓";font-size:.95rem}
+.qdl-btx{display:flex;flex-direction:column;min-width:0}
+.qdl-bst{color:var(--muted);font-size:.82rem;line-height:1.4}
+.qdl-b.xong .qdl-bst{color:var(--good)}
+.qdl-b.khoa{opacity:.75}
+.qdl-b>.btn{white-space:nowrap}
+.qdl-b .btn.alt{grid-column:2/-1;justify-self:start}
+.qdl-xn ul{margin:4px 0 8px;padding-left:20px}
+.qdl-xn li{margin:2px 0;font-weight:600}
+.qdl-xn .inp{max-width:180px}
+@media (max-width:600px){
+  .qdl-b{grid-template-columns:30px minmax(0,1fr)}
+  .qdl-b>.btn{grid-column:1/-1;justify-self:stretch}
+  #vDL .qdl-tieude h1{font-size:1.3rem}
+}

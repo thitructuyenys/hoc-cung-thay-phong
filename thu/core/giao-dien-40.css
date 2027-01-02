@@ -1,0 +1,124 @@
+/* core/giao-dien-40.css — đợt AY 31/12/2026: 10 giao diện thế hệ mới.
+   Thầy Phong 09:32 31/12: "thiết kế thêm 10 theme của trang web này bởi vì mình làm việc với nó nhiều nên làm cho nó đẹp xịn
+   có sử dụng công nghệ mới nhất của iphone hoặc android vào nếu trên đt hoặc ipad còn trên web cũng công nghệ mới nhất vào".
+   Màu do core/giao-dien-10.js gắn lên <html> (như 20 giao diện đợt AC3); tệp này chỉ thêm hiệu ứng theo data-gd-fx:
+     kinh-long   : kính lỏng kiểu iOS mới (mờ + bão hòa màu, viền phản quang, thanh dưới nổi)
+     m3          : Material You kiểu Android mới (mặt nền theo tông màu, nút đổi hình khi bấm, lớp trạng thái)
+     dao-dong    : thanh trên thành viên thuốc đen nổi như "đảo" trên iPhone
+     khong-gian  : kính không gian nhiều lớp, thẻ nổi nghiêng nhẹ khi rê chuột
+     titan       : kim loại chải xước, viền bạc
+     luoi-mau    : nền lưới màu loang chuyển động chậm
+     xa-cu       : viền ánh xà cừ đổi màu
+   Công nghệ: backdrop-filter, color-mix(), @property, @starting-style, view transitions khi đổi giao diện, scroll-driven animation
+   (thanh trên thu gọn khi cuộn), :has(), dvh, env(safe-area-inset-*). Trình duyệt cũ: @supports giữ mặt nền đặc, không vỡ trang.
+   Máy bật "giảm chuyển động" hoặc quản trị chọn hiệu ứng "nhẹ"/"tắt" thì không chạy chuyển động. Chỉ thêm, không sửa tệp CSS cũ. */
+
+/* ---------- đổi giao diện mượt (View Transitions API) ---------- */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-new(root){animation-name:gd40-hien}
+@keyframes gd40-hien{from{opacity:0;filter:blur(6px) saturate(1.4)}to{opacity:1;filter:none}}
+
+/* ---------- chung cho 10 giao diện mới (fx "g40") ---------- */
+:root[data-gd2][data-gd-fx~="g40"]{--gd40-r:22px;--gd40-chuyen:cubic-bezier(.2,.8,.2,1)}
+:root[data-gd2][data-gd-fx~="g40"] :is(.btn,.side button,.bd-tab,.pill,.card,.hd-the){transition:transform .22s var(--gd40-chuyen),box-shadow .22s var(--gd40-chuyen),background-color .22s,border-radius .22s var(--gd40-chuyen)}
+:root[data-gd2][data-gd-fx~="g40"] .btn:active{transform:scale(.96)}
+:root[data-gd2][data-gd-fx~="g40"] .card.dlg{border-radius:28px}
+/* hộp thoại hiện lên mượt (@starting-style: Chrome 117+, Safari 17.5+) */
+@supports (transition-behavior:allow-discrete){
+  :root[data-gd2][data-gd-fx~="g40"] #dlgBack.on .card.dlg{transition:transform .32s var(--gd40-chuyen),opacity .32s}
+  @starting-style{:root[data-gd2][data-gd-fx~="g40"] #dlgBack.on .card.dlg{transform:translateY(18px) scale(.96);opacity:0}}
+}
+/* thanh trên thu gọn khi cuộn (scroll-driven animation: Chrome 115+) */
+@supports (animation-timeline:scroll()){
+  :root[data-gd2][data-gd-fx~="g40"]:not([data-gd-hu="tat"]) header.top{animation:gd40-thu linear both;animation-timeline:scroll(root);animation-range:0 160px}
+  @keyframes gd40-thu{to{box-shadow:0 10px 30px color-mix(in srgb,var(--brand) 18%,transparent);backdrop-filter:blur(22px) saturate(170%)}}
+}
+/* điện thoại: thanh dưới nổi, chừa vùng an toàn (tai thỏ, thanh vuốt) */
+@media (max-width:860px){
+  :root[data-gd2][data-gd-fx~="g40"] #appThanh{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));border-radius:26px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent)!important}
+  :root[data-gd2][data-gd-fx~="g40"] .app-o:active,:root[data-gd2][data-gd-fx~="g40"] .side button:active{transform:scale(.92)}
+}
+
+/* ---------- kính lỏng (iOS) ---------- */
+@supports ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+  :root[data-gd2][data-gd-fx~="kinh-long"] :where(.card,.hd-the,header.top .top-in,.side button:not([aria-current="page"]),#appThanh,#appDT .app-luoi,.popmenu,.bd-tabs,.tb-xep-bar){
+    -webkit-backdrop-filter:blur(26px) saturate(185%) brightness(1.04);backdrop-filter:blur(26px) saturate(185%) brightness(1.04);
+    background-color:color-mix(in srgb,var(--gd2-mat) 52%,transparent)!important}
+  :root[data-gd2][data-gd-fx~="kinh-long"] :where(.card,.hd-the,#appDT .app-luoi,.popmenu){
+    border:1px solid color-mix(in srgb,#fff 55%,transparent)!important;
+    box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 75%,transparent),inset 0 -1px 0 color-mix(in srgb,#fff 18%,transparent),0 18px 46px color-mix(in srgb,var(--brand) 16%,transparent)!important}
+  :root[data-gd2][data-gd-fx~="kinh-long"] .card.dlg{background-color:color-mix(in srgb,var(--gd2-mat) 82%,transparent)!important}
+  :root[data-theme="dark"][data-gd2][data-gd-fx~="kinh-long"] :where(.card,.hd-the,#appDT .app-luoi,.popmenu){border-color:color-mix(in srgb,#fff 16%,transparent)!important;
+    box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 22%,transparent),0 18px 46px rgba(0,0,0,.5)!important}
+}
+:root[data-gd2][data-gd-fx~="kinh-long"] .card{position:relative}
+:root[data-gd2][data-gd-fx~="kinh-long"] .btn:not(.alt){box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 22px color-mix(in srgb,var(--brand) 35%,transparent)}
+:root[data-gd2][data-gd-fx~="kinh-long"] body{background-attachment:fixed}
+
+/* ---------- Material You (Android) ---------- */
+:root[data-gd2][data-gd-fx~="m3"] .btn{border-radius:999px}
+:root[data-gd2][data-gd-fx~="m3"] .btn:active{border-radius:12px;transform:none}
+:root[data-gd2][data-gd-fx~="m3"] .btn.alt{background:color-mix(in srgb,var(--brand) 12%,var(--surface))!important;border-color:transparent!important}
+:root[data-gd2][data-gd-fx~="m3"] .btn:hover{box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor 8%,transparent)}
+:root[data-gd2][data-gd-fx~="m3"] :is(.card,.hd-the){border-radius:28px;border-color:transparent!important;background:color-mix(in srgb,var(--brand) 5%,var(--surface))!important;box-shadow:none!important}
+:root[data-gd2][data-gd-fx~="m3"] .side button{border-radius:20px!important}
+:root[data-gd2][data-gd-fx~="m3"] .side button[aria-current="page"]{border-radius:999px!important}
+:root[data-gd2][data-gd-fx~="m3"] .inp{border-radius:14px}
+:root[data-gd2][data-gd-fx~="m3"] #appThanh{border-radius:30px}
+
+/* ---------- đảo động (thanh trên viên thuốc đen) ---------- */
+:root[data-gd2][data-gd-fx~="dao-dong"] header.top{background:transparent!important;box-shadow:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation:none!important}
+:root[data-gd2][data-gd-fx~="dao-dong"] header.top .top-in{background:#05060a!important;color:#f5f6fa;border-radius:999px;border:0!important;box-shadow:0 14px 36px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.08)!important}
+:root[data-gd2][data-gd-fx~="dao-dong"] header.top .top-in :is(a,b,small,strong,time){color:inherit}
+:root[data-gd2][data-gd-fx~="dao-dong"] header.top .top-in :is(button,.tbtn,a.tbtn){background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.14)!important;color:#f5f6fa!important}
+:root[data-gd2][data-gd-fx~="dao-dong"] header.top .top-in .eyebrow{background:#ff9f0a!important;color:#1c1300!important;border-color:transparent!important}
+:root[data-gd2][data-gd-fx~="dao-dong"] #appThanh{background:#05060a!important;color:#f5f6fa}
+:root[data-gd2][data-gd-fx~="dao-dong"] #appThanh button{color:rgba(245,246,250,.72)}
+:root[data-gd2][data-gd-fx~="dao-dong"] #appThanh button[aria-current=page]{color:#ff9f0a!important}
+
+/* ---------- kính không gian (nhiều lớp, nổi) ---------- */
+:root[data-gd2][data-gd-fx~="khong-gian"] :is(.card,.hd-the){box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 30px 60px -18px rgba(0,0,0,.6),0 12px 24px -12px rgba(0,0,0,.45)!important}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  :root[data-gd2][data-gd-fx~="khong-gian"]:not([data-gd-hu="tat"]) .hd-the:hover{transform:perspective(900px) rotateX(3deg) translateY(-4px)}
+  :root[data-gd2][data-gd-fx~="khong-gian"]:not([data-gd-hu="tat"]) .side button:hover{transform:translateX(3px) scale(1.03)}
+}
+
+/* ---------- titan (kim loại chải) ---------- */
+:root[data-gd2][data-gd-fx~="titan"] :is(.card,.hd-the,header.top){background-image:repeating-linear-gradient(100deg,rgba(255,255,255,.05) 0 2px,transparent 2px 5px),linear-gradient(160deg,color-mix(in srgb,#fff 40%,var(--surface)),var(--surface))!important}
+:root[data-gd2][data-gd-fx~="titan"] :is(.card,.hd-the){border:1px solid color-mix(in srgb,#9aa3ad 55%,transparent)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 12px 28px rgba(30,40,50,.12)!important}
+:root[data-gd2][data-gd-fx~="titan"] .btn:not(.alt){background:linear-gradient(180deg,#7d8794,#4d5560)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 14px rgba(20,25,30,.3)!important;color:#fff!important}
+
+/* ---------- lưới màu loang (nền chuyển động chậm) ---------- */
+@property --gd40-x{syntax:"<percentage>";inherits:true;initial-value:20%}
+@property --gd40-y{syntax:"<percentage>";inherits:true;initial-value:10%}
+:root[data-gd2][data-gd-fx~="luoi-mau"] body{background:radial-gradient(60vmax 50vmax at var(--gd40-x) var(--gd40-y),color-mix(in srgb,var(--gd2-a1) 38%,transparent),transparent 70%),
+  radial-gradient(55vmax 45vmax at calc(100% - var(--gd40-x)) 85%,color-mix(in srgb,var(--gd2-a2) 34%,transparent),transparent 70%),
+  radial-gradient(45vmax 40vmax at 90% var(--gd40-y),color-mix(in srgb,var(--gd2-a3) 30%,transparent),transparent 70%),var(--bg)!important;background-attachment:fixed!important}
+@media (prefers-reduced-motion:no-preference){
+  :root[data-gd2][data-gd-fx~="luoi-mau"][data-gd-hu="day-du"]{animation:gd40-loang 26s ease-in-out infinite alternate}
+}
+@keyframes gd40-loang{50%{--gd40-x:70%;--gd40-y:40%}100%{--gd40-x:35%;--gd40-y:75%}}
+
+/* ---------- pha lê (viền xà cừ) ---------- */
+@property --gd40-goc{syntax:"<angle>";inherits:false;initial-value:0deg}
+:root[data-gd2][data-gd-fx~="xa-cu"] :is(.card,.hd-the,#appDT .app-luoi,.bd-tabs){border:1.5px solid transparent!important;
+  background:linear-gradient(var(--surface),var(--surface)) padding-box,conic-gradient(from var(--gd40-goc),#ff9ad5,#9ad0ff,#b8ffd9,#fff3a6,#ff9ad5) border-box!important}
+@media (prefers-reduced-motion:no-preference){
+  :root[data-gd2][data-gd-fx~="xa-cu"][data-gd-hu="day-du"] :is(.card.dlg,.hd-the:hover,.bd-tabs){animation:gd40-xoay 6s linear infinite}
+}
+@keyframes gd40-xoay{to{--gd40-goc:360deg}}
+
+/* ---------- tắt chuyển động ---------- */
+@media (prefers-reduced-motion:reduce){:root[data-gd2][data-gd-fx~="g40"] *{animation:none!important;transition:none!important}::view-transition-group(*){animation:none!important}}
+:root[data-gd2][data-gd-fx~="g40"][data-gd-hu="tat"] *{animation:none!important}
+
+/* ---------- hộp chọn giao diện: nhãn "Theo máy", ô màu động ---------- */
+.gd10-nhan.may{background:linear-gradient(135deg,#0a84ff,#5e5ce6)}
+.gd10-dong-mau{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:.74rem;color:var(--muted)}
+.gd10-dong-mau input[type=color]{width:30px;height:26px;padding:0;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer}
+.gd10-cham{width:20px;height:20px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.gd10-cham:hover{transform:scale(1.15)}
+@media (max-width:640px){.gd10-cham{width:26px;height:26px}.gd10-dong-mau input[type=color]{width:36px;height:30px}}
+
+/* điện thoại hẹp (≤420px): tên trang ở thanh trên tự rút gọn "…" thay vì nằm dưới các nút (mọi giao diện) */
+@media (max-width:420px){header.top .top-in>a.logo{min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header.top .top-in>a.logo .logo-mark{flex:none}}

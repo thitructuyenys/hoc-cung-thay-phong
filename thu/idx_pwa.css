@@ -1,0 +1,25 @@
+/* 18/12: nút "Cài ứng dụng" (PWA) trong menu Hỗ trợ và trong thẻ tài khoản */
+.hs-pop .hs-app .hs-i{background:linear-gradient(135deg,var(--accent,#e9801a),#f5a623);color:#1b1206}
+.hs-app b .hs-moi{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--accent,#e9801a) 18%,var(--surface,#fff));color:var(--accent,#e9801a);font-size:.68rem;font-weight:800;letter-spacing:.02em;vertical-align:1px}
+#btnCaiApp{display:inline-flex;align-items:center;gap:6px}
+.cai-app-tb{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:80;max-width:min(420px,calc(100vw - 32px));background:var(--ink,#14261c);color:var(--surface,#fff);border-radius:14px;padding:10px 16px;font:600 .92rem/1.45 var(--font,system-ui,sans-serif);box-shadow:0 10px 30px rgba(0,0,0,.28);animation:caiAppIn .2s ease-out}
+@keyframes caiAppIn{from{opacity:0;transform:translate(-50%,8px)}}
+/* Khi đang mở dưới dạng ứng dụng đã cài: ẩn các nút cài */
+html.la-app .hs-app,html.la-app #btnCaiApp{display:none!important}
+@media (prefers-reduced-motion:reduce){.cai-app-tb{animation:none}}
+@media print{.cai-app-tb{display:none}}
+/* 19/12: gợi ý cài trên iPhone (Safari), nằm sát thanh dưới, mũi tên chỉ nút Chia sẻ */
+.goi-y-ios{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;width:min(380px,calc(100vw - 24px));background:var(--surface,#fff);color:var(--ink,#14261c);border:1.5px solid color-mix(in srgb,var(--brand,#0f5a3c) 45%,var(--line,#d9e4dc));border-radius:18px;padding:14px 16px 12px;box-shadow:0 14px 38px rgba(0,0,0,.28);font:15px/1.5 var(--font,system-ui,sans-serif);animation:caiAppIn .25s ease-out}
+.goi-y-ios>b{display:block;padding-right:28px;font-size:1rem}
+.goi-y-ios ol{margin:8px 0 10px;padding-left:20px}
+.goi-y-ios li{margin:2px 0}
+.goi-y-ios .gy-ic{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:color-mix(in srgb,#2563eb 14%,transparent);color:#2563eb;vertical-align:-6px}
+.goi-y-ios .gy-ic svg{width:17px;height:17px}
+.goi-y-ios .gy-n{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.goi-y-ios .gy-n a{font-weight:700;color:var(--brand,#0f5a3c)}
+.goi-y-ios .gy-sau{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line,#d9e4dc);background:transparent;color:var(--ink,#14261c);font:600 .92rem var(--font,system-ui,sans-serif);cursor:pointer}
+.goi-y-ios .gy-x{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--muted,#56685d);font-size:24px;line-height:1;cursor:pointer}
+.goi-y-ios .gy-mui{position:absolute;left:50%;bottom:-9px;width:16px;height:16px;margin-left:-8px;background:var(--surface,#fff);border-right:1.5px solid color-mix(in srgb,var(--brand,#0f5a3c) 45%,var(--line,#d9e4dc));border-bottom:1.5px solid color-mix(in srgb,var(--brand,#0f5a3c) 45%,var(--line,#d9e4dc));transform:rotate(45deg)}
+@media (min-width:768px){.goi-y-ios{animation:none;bottom:auto;top:calc(76px + env(safe-area-inset-top,0px));left:auto;right:16px;transform:none}.goi-y-ios .gy-mui{bottom:auto;top:-9px;left:auto;right:56px;transform:rotate(225deg)}}
+@media (prefers-reduced-motion:reduce){.goi-y-ios{animation:none}}
+@media print{.goi-y-ios{display:none}}

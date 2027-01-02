@@ -1,0 +1,70 @@
+/* Giao diện quản trị, tách từ core/qt.css (đợt C 21/12/2026). quan-tri.html nạp các tệp theo đúng thứ tự cũ. */
+/* ===== Sổ điểm TT22 ===== */
+#vSD .head{margin-bottom:12px}
+#vSD .sd-nut{gap:8px}
+#vSD .sd-loc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 12px;margin-top:0;padding:14px 16px}
+#vSD .sd-loc .field{margin:0;min-width:0}
+#vSD .sd-loc .inp{min-height:0;padding:7px 10px;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;width:100%}
+.sd-tt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:14px 2px 10px;font-size:.88rem;color:var(--muted)}
+.sd-tt #sdTT{font-weight:600;color:var(--ink)}
+.sd-doi{color:var(--accent);font-weight:800}
+.sd-chu{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-left:auto;font-size:.78rem}
+.sd-mau{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid var(--line);margin-left:6px;vertical-align:middle}
+.sd-mau.tu-de{background:color-mix(in srgb,var(--teal) 16%,var(--surface))}
+.sd-mau.khoa{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--muted) 18%,var(--surface)) 0 3px,var(--surface) 3px 6px)}
+.sd-mau.doi{background:color-mix(in srgb,var(--accent) 22%,var(--surface))}
+.sd-wrap{max-height:72vh;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.sd-tbl{min-width:1060px;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.sd-tbl thead th{position:sticky;top:0;z-index:4;text-align:center;vertical-align:middle;padding:7px 6px;border-right:1px solid color-mix(in srgb,var(--brand) 18%,transparent)}
+.sd-tbl thead tr:nth-child(2) th{top:var(--sd-h1,31px);border-top:1px solid color-mix(in srgb,var(--brand) 22%,transparent)}
+.sd-tbl thead th.sd-ten{left:0;z-index:5;text-align:left}
+.sd-tbl thead th.sd-nhom{letter-spacing:.04em}
+.sd-tbl thead th.sd-c{min-width:52px}
+.sd-tbl td{padding:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line);background:var(--surface)}
+.sd-tbl td.ck{padding:0 4px}
+.sd-tbl td.sd-x{padding:6px 8px;color:var(--muted);font-size:.84rem}
+.sd-tbl td.sd-ma{white-space:nowrap}
+.sd-tbl td.sd-ten{position:sticky;left:0;z-index:2;padding:6px 10px;min-width:170px;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;box-shadow:1px 0 0 var(--line)}
+.sd-tbl td.sd-dtb{text-align:center;font-weight:800;color:var(--brand);background:var(--soft);background:color-mix(in srgb,var(--brand) 9%,var(--surface));min-width:62px;padding:6px 4px}
+.sd-tbl td.sd-nx{min-width:200px}
+.sd-o{display:block;width:100%;min-width:50px;height:36px;margin:0;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;font-weight:600;text-align:center;padding:0 4px;outline:none}
+.sd-nx .sd-o{text-align:left;font-weight:400;padding:0 8px}
+.sd-o:hover{background:color-mix(in srgb,var(--brand) 6%,transparent)}
+.sd-o:focus{background:var(--surface);box-shadow:inset 0 0 0 2px var(--brand),0 0 12px color-mix(in srgb,var(--brand) 25%,transparent);position:relative;z-index:1}
+.sd-tbl td.tu-de{background:color-mix(in srgb,var(--teal) 12%,var(--surface))}
+.sd-tbl td.doi{background:color-mix(in srgb,var(--accent) 18%,var(--surface))}
+.sd-tbl td.sai{background:color-mix(in srgb,var(--bad) 16%,var(--surface))}
+.sd-tbl td.sai .sd-o{color:var(--bad);font-weight:800}
+.sd-tbl td.khoa{position:relative;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--muted) 12%,var(--surface)) 0 4px,var(--surface) 4px 8px)}
+.sd-tbl td.khoa .sd-o{color:var(--muted);cursor:not-allowed}
+.sd-tbl td.khoa::after{content:"🔒";position:absolute;top:1px;right:2px;font-size:9px;line-height:1;opacity:.75;pointer-events:none}
+.sd-tbl tbody tr:hover td{background-color:color-mix(in srgb,var(--brand) 4%,var(--surface))}
+.sd-tbl tbody tr:hover td.khoa{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--muted) 14%,var(--surface)) 0 4px,var(--surface) 4px 8px)}
+.sd-tbl tbody tr.chon td{background-color:color-mix(in srgb,#2563eb 8%,var(--surface))}
+.sd-tbl tbody tr.chon td.sd-ten{box-shadow:inset 3px 0 0 var(--brand),1px 0 0 var(--line)}
+.sd-goiy{margin:8px 2px 0;line-height:1.55}
+.sd-cots{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin:8px 0}
+.sd-cot{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:var(--surface);font-weight:700}
+.sd-cot input{accent-color:var(--brand);width:17px;height:17px}
+.sd-cot:has(input:checked){border-color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,var(--surface))}
+#sdChonDe{margin:4px 0 8px}
+/* ô "Ghi điểm vào Sổ điểm" trong màn soạn đề */
+.sd-de-o{flex-wrap:nowrap;gap:8px}.sd-de-o .inp{flex:1 1 0;min-width:0}
+@media (max-width:1100px){#vSD .sd-loc{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){#vSD .head{align-items:stretch}#vSD .sd-nut{width:100%}.sd-chu{margin-left:0}}
+@media (max-width:600px){
+  #vSD .sd-loc{grid-template-columns:1fr 1fr;padding:12px}
+  #vSD .sd-loc .sd-nam{grid-column:1/-1}
+  #vSD .sd-nut{display:grid;grid-template-columns:1fr 1fr}
+  #vSD .sd-nut .btn{white-space:normal;text-align:center;line-height:1.25;padding:8px 10px}
+  .sd-tbl td.sd-ten{min-width:130px;max-width:150px}
+  .sd-wrap{max-height:68vh}
+  .sd-de-o{flex-wrap:wrap}.sd-de-o .inp{flex:1 1 130px}
+}
+.sd-tc-xem{margin-top:8px}.sd-tc-bang{width:100%;border-collapse:collapse;font-size:14px}.sd-tc-bang th,.sd-tc-bang td{padding:6px 8px;border-bottom:1px solid var(--line,#e5e7eb);text-align:left}.sd-tc-bang td:nth-child(n+2),.sd-tc-bang th:nth-child(n+2){text-align:right;white-space:nowrap}.sd-tc-bang .pill{margin-left:6px}
+@media (max-width:560px){#vSD .sd-nut{grid-template-columns:1fr 1fr}.sd-tc-bang{font-size:13px}}
+
+/* đợt H: mục Luyện tập */
+.sd-lt .row{gap:8px;margin:8px 0}.sd-lt .row .inp{flex:1 1 200px}
+.sd-lt .tblwrap{max-height:min(60vh,520px);overflow:auto}
+.sd-lt-tbl{width:100%;border-collapse:collapse;font-size:.9rem}.sd-lt-tbl th,.sd-lt-tbl td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}.sd-lt-tbl th{position:sticky;top:0;background:var(--surface)}.sd-lt-tbl td.num{text-align:right;font-variant-numeric:tabular-nums}

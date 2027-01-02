@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Danh sách người làm muối · Giáo viên</title>
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;background:#fffaf0;color:#1d2b33}
+main{max-width:900px;margin:0 auto;padding:20px}
+h1{font-size:22px;color:#16597f;margin:0 0 4px}
+p{margin:6px 0 14px;font-size:14px;color:#4a5a63}
+form{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+input{font:inherit;padding:10px 12px;border:2px solid #cdb98f;border-radius:10px;min-width:220px}
+button{font:inherit;font-weight:600;padding:10px 16px;border:0;border-radius:10px;background:#16597f;color:#fff;cursor:pointer}
+button.alt{background:#f2b134;color:#1d2b33}button:disabled{opacity:.5;cursor:default}
+#msg{font-size:14px;margin:8px 0}.err{color:#b23a3a}
+.wrap{overflow:auto;background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid #eee;text-align:left;white-space:nowrap}th{background:#eaf4f9;color:#16597f}
+</style>
+</head>
+<body>
+<main>
+<h1>Danh sách người làm muối</h1>
+<p>Dữ liệu trong trò chơi Hành trình làm muối 3D. Máy chủ tự xóa mỗi lượt chơi sau 2 ngày.</p>
+<form id="f"><input id="ma" type="password" autocomplete="off" placeholder="Mã giáo viên" required aria-label="Mã giáo viên"><button>Xem danh sách</button><button type="button" class="alt" id="csv" disabled>Tải file CSV (Excel)</button></form>
+<div id="msg" role="status"></div>
+<div class="wrap"><table id="t" hidden><thead><tr><th>#</th><th>Tên</th><th>Nhân vật</th><th>Bắt đầu</th><th>Làm xong</th><th>Hột to (kg)</th><th>Hột vừa (kg)</th><th>Muối tinh (kg)</th><th>Tổng (kg)</th><th>Nhận chứng nhận</th></tr></thead><tbody></tbody></table></div>
+</main>
+<script>
+const SB={"url": "https://dtfdzuggnitsdnlutryn.supabase.co", "key": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR0ZmR6dWdnbml0c2RubHV0cnluIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5Mjk0NTAsImV4cCI6MjA5MDUwNTQ1MH0.9Ne1ONIO9-ASkThtFZJLxV42dbyIMGkHwweIjTZ5A6Q"};
+const NV={sport:'Áo khoác cam',boy:'Vest xanh',sport2:'Áo khoác xanh lá',girl:'Váy đồng phục',girl2:'Áo khoác hồng',girl3:'Áo khoác vàng'};
+const fmt=t=>t?new Date(t).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}):'';
+let rows=[];
+function cells(r,i){const tong=(r.muoi_hot_to??0)+(r.muoi_hot_vua??0)+(r.muoi_tinh??0);return[i+1,r.ten,NV[r.nhan_vat]||r.nhan_vat||'',fmt(r.bat_dau),fmt(r.lam_xong),r.muoi_hot_to??'',r.muoi_hot_vua??'',r.muoi_tinh??'',r.lam_xong?tong:'',r.nhan_chung_nhan?'Có':'Chưa'];}
+document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();const msg=document.getElementById('msg');msg.className='';msg.textContent='Đang tải…';
+ try{const r=await fetch(SB.url+'/rest/v1/rpc/muoi_xuat',{method:'POST',headers:{'apikey':SB.key,'Authorization':'Bearer '+SB.key,'Content-Type':'application/json'},body:JSON.stringify({p_ma:document.getElementById('ma').value.trim()})});
+  const j=await r.json();if(!r.ok)throw new Error(j&&j.message?j.message:'Lỗi '+r.status);rows=j;
+  const tb=document.querySelector('#t tbody');tb.textContent='';rows.forEach((x,i)=>{const tr=document.createElement('tr');cells(x,i).forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});tb.appendChild(tr);});
+  document.getElementById('t').hidden=false;document.getElementById('csv').disabled=!rows.length;msg.textContent=rows.length?rows.length+' em đã chơi trong 2 ngày gần đây.':'Chưa có em nào chơi trong 2 ngày gần đây.';
+ }catch(err){msg.className='err';msg.textContent=/mã/i.test(err.message)?'Mã giáo viên không đúng.':'Không tải được: '+err.message;}});
+document.getElementById('csv').onclick=()=>{const head=['STT','Tên','Nhân vật','Bắt đầu','Làm xong','Muối hột to (kg)','Muối hột vừa (kg)','Muối tinh (kg)','Tổng (kg)','Nhận chứng nhận'];
+ const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
+ const csv='﻿'+[head,...rows.map(cells)].map(r=>r.map(q).join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='nguoi-lam-muoi-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();};
+</script>
+</body>
+</html>
