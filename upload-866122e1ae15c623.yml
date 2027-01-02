@@ -1,0 +1,54 @@
+name: Dựng bản thử đợt BF2 ở thư mục thu/
+# Chạy một lần: chép trang đang chạy vào thu/, đè 11 tệp của gói (kiểm mã từng tệp), gắn nhãn "Bản thử", đẩy lên, rồi tự xóa tệp này.
+# Trang chính (ngoài thu/) không đổi.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/thu-dot-bf2.yml']
+permissions:
+  contents: write
+concurrency:
+  group: thu-dot-bf2
+  cancel-in-progress: false
+jobs:
+  thu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dựng thư mục thu/
+        run: |
+          set -euo pipefail
+          kiem() { h=$(git hash-object "$1"); case "$h" in "$2"*) ;; *) echo "Sai mã $1 ($h)"; exit 1;; esac; }
+          test -f upload-ce242dd553170033.zip || { echo 'Thiếu gói zip'; exit 1; }
+          rm -rf /tmp/z && mkdir -p /tmp/z && unzip -qo upload-ce242dd553170033.zip -d /tmp/z
+          test -d thu || { echo 'Chưa có thư mục thu/'; exit 1; }
+          kiem /tmp/z/mod/thi/thi.js 6112272b; mkdir -p "thu/$(dirname mod/thi/thi.js)"; cp -f /tmp/z/mod/thi/thi.js thu/mod/thi/thi.js
+          kiem /tmp/z/mod/thi/thi-nhanh.js ab10a934; mkdir -p "thu/$(dirname mod/thi/thi-nhanh.js)"; cp -f /tmp/z/mod/thi/thi-nhanh.js thu/mod/thi/thi-nhanh.js
+          kiem /tmp/z/mod/thi/qt-soan-de.js c7472b35; mkdir -p "thu/$(dirname mod/thi/qt-soan-de.js)"; cp -f /tmp/z/mod/thi/qt-soan-de.js thu/mod/thi/qt-soan-de.js
+          kiem /tmp/z/idx_faq18.js 1473e429; mkdir -p "thu/$(dirname idx_faq18.js)"; cp -f /tmp/z/idx_faq18.js thu/idx_faq18.js
+          kiem /tmp/z/mod/cham-phieu/omr.js 1b1b79a2; mkdir -p "thu/$(dirname mod/cham-phieu/omr.js)"; cp -f /tmp/z/mod/cham-phieu/omr.js thu/mod/cham-phieu/omr.js
+          kiem /tmp/z/mod/cham-phieu/qt.js a8a946aa; mkdir -p "thu/$(dirname mod/cham-phieu/qt.js)"; cp -f /tmp/z/mod/cham-phieu/qt.js thu/mod/cham-phieu/qt.js
+          kiem /tmp/z/tai-lieu/phieu-tra-loi-phong-edu.pdf 80735461; mkdir -p "thu/$(dirname tai-lieu/phieu-tra-loi-phong-edu.pdf)"; cp -f /tmp/z/tai-lieu/phieu-tra-loi-phong-edu.pdf thu/tai-lieu/phieu-tra-loi-phong-edu.pdf
+          kiem /tmp/z/thi.html 5053f0f3; mkdir -p "thu/$(dirname thi.html)"; cp -f /tmp/z/thi.html thu/thi.html
+          kiem /tmp/z/thi-nhanh.html 9b11b73a; mkdir -p "thu/$(dirname thi-nhanh.html)"; cp -f /tmp/z/thi-nhanh.html thu/thi-nhanh.html
+          kiem /tmp/z/core/be-bit.js 9bc141ab; mkdir -p "thu/$(dirname core/be-bit.js)"; cp -f /tmp/z/core/be-bit.js thu/core/be-bit.js
+          kiem /tmp/z/phien.json 78a7a687; mkdir -p "thu/$(dirname phien.json)"; cp -f /tmp/z/phien.json thu/phien.json
+          cat > thu/sw.js <<'EOF'
+          /* Bản thử: không lưu tệp nào, luôn tải bản mới nhất từ mạng. */
+          self.addEventListener("install", function () { self.skipWaiting(); });
+          self.addEventListener("activate", function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return /thu/.test(k); }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); })); });
+          EOF
+          sed -i 's/^          //' thu/sw.js
+          NHAN='<meta name="robots" content="noindex"><script>addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.id="banThu";d.textContent="BẢN THỬ · chưa gộp vào trang chính";d.style.cssText="position:fixed;left:8px;bottom:8px;z-index:2147483647;background:rgb(180,83,9);color:white;font:700 13px/1.2 system-ui,sans-serif;padding:7px 11px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.3);pointer-events:none";document.body.appendChild(d)})</script>'
+          for f in thu/*.html; do
+            grep -q 'banThu' "$f" && continue
+            sed -i "0,/<head>/s|<head>|<head>$NHAN|" "$f"
+          done
+          git add -A thu
+          git rm -q upload-ce242dd553170033.zip
+          git rm -q .github/workflows/thu-dot-bf2.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Bản thử BF: dạng số dùng dấu chấm, phiếu Phần III dấu chấm (bản thử ở thu/, 11 tệp mới)"
+          git push
